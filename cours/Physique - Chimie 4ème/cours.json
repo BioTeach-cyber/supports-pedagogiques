@@ -213,7 +213,7 @@
         {
           "statut": "actif",
           "id": "activité 01",
-          "titre": "Pur ou mélangé : à vous de trancher !",
+          "titre": "Pur ou mélange ?",
           "lottie": "assets/lotties/Numbers/01.json",
           "page": "Chapitre 04/cours/Activité_01.html",
           "objectifs pédagogiques": [
@@ -224,7 +224,7 @@
         {
           "statut": "inactif",
           "id": "activité 02",
-          "titre": "",
+          "titre": "Séparer le mélange : décanter, filtrer, évaporer.",
           "lottie": "assets/lotties/Numbers/02.json",
           "page": "Chapitre 04/cours/Activité_02.html",
           "objectifs pédagogiques": [
@@ -235,7 +235,7 @@
         {
           "statut": "inactif",
           "id": "activité 03",
-          "titre": "",
+          "titre": "Solubilité et masse volumique.",
           "lottie": "assets/lotties/Numbers/03.json",
           "page": "Chapitre 04/cours/Activité_03.html",
           "objectifs pédagogiques": [
