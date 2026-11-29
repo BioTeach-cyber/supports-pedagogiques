@@ -3,12 +3,108 @@
   "activiteId": "activite1",
   "exercices": [
     {
-      "themeId": "",
-      "titre": "",
-      "objectifId": "",
-      "enonce": "",
-      "question": "",
-      "reponse": ""
+      "themeId": "Natation",
+      "titre": "Natation : trois eaux à tester",
+      "objectifId": "obj1",
+      "enonce": "Après l'entraînement de natation, Léa fait une expérience. Elle met une goutte de trois eaux différentes sur trois coupelles. Elle chauffe les coupelles jusqu'à faire disparaître l'eau (l'eau s'évapore). Eau distillée (eau très pure vendue en magasin) : il ne reste rien. Eau du robinet : il reste une petite trace blanche. Eau de mer : il reste une grosse trace blanche.",
+      "question": "1. Classe ces trois eaux en deux groupes : corps pur ou mélange.\n2. Propose une règle pour reconnaître un mélange avec cette expérience.",
+      "reponse": "1. Corps pur : l'eau distillée, car il ne reste rien après l'évaporation. Elle contient seulement de l'eau. Mélanges : l'eau du robinet et l'eau de mer. Elles laissent une trace blanche. Elles contiennent donc de l'eau et d'autres substances (sels minéraux, sel).\n2. Règle : si un liquide laisse un dépôt après évaporation, alors c'est un mélange. Il contient plusieurs constituants. Ici, on part de trois observations pour trouver une règle générale."
+    },
+    {
+      "themeId": "Voiture",
+      "titre": "Voiture : le lave-glace qui bout",
+      "objectifId": "obj1",
+      "enonce": "Règle : un corps pur bout à une température qui reste fixe. Un mélange bout avec une température qui change. Mehdi chauffe de l'eau distillée : pendant l'ébullition (quand le liquide bout), le thermomètre reste à 100 °C. Il chauffe ensuite le lave-glace de la voiture de son père. Pendant l'ébullition, la température monte de 80 °C à 95 °C.",
+      "question": "Déduis si le lave-glace est un corps pur ou un mélange. Justifie avec la règle.",
+      "reponse": "Le lave-glace est un mélange. Pendant son ébullition, la température change : elle monte de 80 °C à 95 °C. Or la règle dit qu'un corps pur bout à température fixe. Donc le lave-glace n'est pas un corps pur. Il contient plusieurs constituants (par exemple de l'eau, de l'alcool et du parfum). L'eau distillée, elle, reste à 100 °C : c'est un corps pur."
+    },
+    {
+      "themeId": "Dessin",
+      "titre": "Dessin : le secret du feutre noir",
+      "objectifId": "obj1",
+      "enonce": "Inès dessine avec un feutre noir. Elle fait un point de feutre noir sur une bande de papier filtre. Elle trempe le bas du papier dans un peu d'eau. L'eau monte dans le papier. Le point noir se sépare en trois taches : une bleue, une jaune et une rouge.",
+      "question": "Propose l'explication la plus probable de cette observation. Dis si l'encre noire est un corps pur ou un mélange.",
+      "reponse": "L'explication la plus probable : l'encre noire contient en réalité trois encres de couleurs différentes. Ensemble, ces couleurs donnent du noir. L'eau entraîne chaque encre plus ou moins loin, donc elles se séparent. L'encre noire est donc un mélange, car elle est faite de plusieurs constituants. Un corps pur ne se séparerait pas en plusieurs taches."
+    },
+    {
+      "themeId": "Minecraft",
+      "titre": "Minecraft : coffres purs ou mélangés",
+      "objectifId": "obj1",
+      "enonce": "Dans Minecraft, Tom ouvre deux coffres. Le coffre A contient 64 blocs de pierre, et rien d'autre. Le coffre B contient des blocs de pierre, de terre et de sable. En chimie, un corps pur contient une seule sorte de constituant. Un mélange contient plusieurs sortes de constituants.",
+      "question": "Compare les deux coffres avec un corps pur et un mélange. Choisis ensuite le bon mot pour l'eau salée : corps pur ou mélange.",
+      "reponse": "Le coffre A ressemble à un corps pur : il contient une seule sorte de bloc, la pierre. Le coffre B ressemble à un mélange : il contient plusieurs sortes de blocs. L'eau salée contient deux constituants : de l'eau et du sel. Elle ressemble donc au coffre B : c'est un mélange. On transfère ici le raisonnement du jeu vers la chimie."
+    },
+    {
+      "themeId": "Piscine",
+      "titre": "Piscine : une eau pas si pure",
+      "objectifId": "obj1",
+      "enonce": "Règle : si une substance contient au moins deux constituants, c'est un mélange. Sarah nage à la piscine. L'eau est transparente. Le maître-nageur explique qu'il ajoute du chlore dans l'eau (un produit qui tue les microbes). Le chlore se dissout : on ne le voit plus.",
+      "question": "Déduis si l'eau de la piscine est un corps pur ou un mélange. Explique pourquoi la transparence ne suffit pas pour conclure.",
+      "reponse": "L'eau de la piscine est un mélange. Elle contient au moins deux constituants : l'eau et le chlore. D'après la règle, c'est donc un mélange. La transparence ne suffit pas : le chlore est dissous, il est invisible mais il est bien présent. Un liquide transparent peut donc être un mélange."
+    },
+    {
+      "themeId": "Cuisine",
+      "titre": "Cuisine : la vinaigrette se sépare",
+      "objectifId": "obj2",
+      "enonce": "Règle : un mélange est hétérogène si on voit au moins deux parties à l'œil nu. Il est homogène si on voit une seule partie. Hugo prépare une vinaigrette avec de l'huile et du vinaigre. Il secoue le pot. Après 2 minutes, il voit deux couches : l'huile en haut, le vinaigre en bas.",
+      "question": "Déduis si la vinaigrette est un mélange homogène ou hétérogène. Justifie avec la règle.",
+      "reponse": "Après 2 minutes, la vinaigrette est un mélange hétérogène. Hugo voit deux parties à l'œil nu : l'huile en haut et le vinaigre en bas. D'après la règle, si on voit au moins deux parties, le mélange est hétérogène."
+    },
+    {
+      "themeId": "Mécanique",
+      "titre": "Mécanique : une crème dans le moteur",
+      "objectifId": "obj2",
+      "enonce": "Yanis aide un mécanicien. L'huile du moteur est normalement un liquide marron, lisse et uniforme. Ce jour-là, sous le bouchon d'huile, Yanis voit une crème beige avec des petites gouttes. Le mécanicien rappelle que l'eau et l'huile ne se mélangent pas bien.",
+      "question": "Propose l'explication la plus probable de cette crème. Identifie le type de mélange observé.",
+      "reponse": "L'explication la plus probable : de l'eau est entrée dans l'huile du moteur. Comme l'eau et l'huile ne se mélangent pas bien, elles forment une crème avec des petites gouttes. On voit plusieurs parties : c'est un mélange hétérogène. L'huile normale, lisse et uniforme, montre une seule partie."
+    },
+    {
+      "themeId": "Pêche",
+      "titre": "Pêche : l'eau de la rivière",
+      "objectifId": "obj2",
+      "enonce": "Nathan va à la pêche deux fois. Il remplit un seau d'eau de rivière à chaque fois. Jour de beau temps : l'eau est claire, il ne voit aucune particule. Jour après un orage : l'eau est marron, il voit des grains de terre. Une heure plus tard, de la boue se dépose au fond de ce seau.",
+      "question": "1. Classe chaque eau : mélange homogène ou mélange hétérogène.\n2. Propose une règle pour reconnaître un mélange hétérogène.",
+      "reponse": "1. Eau du jour de beau temps : mélange homogène, car on voit une seule partie. Eau après l'orage : mélange hétérogène, car on voit des grains de terre et un dépôt de boue.\n2. Règle : un mélange est hétérogène si on voit plusieurs parties à l'œil nu (grains, dépôt, couches). On trouve cette règle à partir des observations."
+    },
+    {
+      "themeId": "Course à pied",
+      "titre": "Course à pied : la boisson maison",
+      "objectifId": "obj2",
+      "enonce": "Règle : un mélange est homogène si on voit une seule partie à l'œil nu. Avant sa course, Chloé prépare une boisson. Elle met de l'eau, du sucre en poudre et une pincée de sel. Elle mélange bien. Le liquide devient transparent, sans aucun grain visible.",
+      "question": "Identifie le type de mélange de cette boisson. Justifie avec la règle.",
+      "reponse": "La boisson est un mélange homogène. Le sucre et le sel sont dissous dans l'eau. On voit une seule partie : un liquide transparent, sans grain. D'après la règle, c'est donc un mélange homogène. C'est bien un mélange, car il contient trois constituants : eau, sucre et sel."
+    },
+    {
+      "themeId": "Musculation",
+      "titre": "Musculation : grumeaux dans le shaker",
+      "objectifId": "obj2",
+      "enonce": "Après la musculation, Karim met de la poudre de protéine et de l'eau dans un shaker (une bouteille pour mélanger). Il secoue 3 secondes. Il voit des grumeaux (petites boules de poudre). Il secoue encore 30 secondes. Il ne voit plus aucun grumeau.",
+      "question": "1. Classe la boisson après 3 secondes, puis après 30 secondes : homogène ou hétérogène.\n2. Propose une explication à la présence des grumeaux.",
+      "reponse": "1. Après 3 secondes : mélange hétérogène, car on voit des grumeaux et du liquide. Après 30 secondes : mélange homogène, car on voit une seule partie.\n2. Explication probable : après 3 secondes, la poudre n'a pas eu le temps de bien se mélanger avec l'eau. Une partie reste collée en petites boules. En secouant plus longtemps, la poudre se répartit partout."
+    },
+    {
+      "themeId": "Farming Simulator",
+      "titre": "Farming Simulator : ration ou pulvérisateur",
+      "objectifId": "obj2",
+      "enonce": "Dans Farming Simulator, Emma prépare deux choses. Dans la mélangeuse, elle met du foin, du maïs et de la paille pour les vaches : on voit chaque aliment. Dans le pulvérisateur, elle met de l'eau et de l'engrais liquide : on obtient un liquide de couleur uniforme.",
+      "question": "Compare ces deux préparations. Classe chacune : mélange homogène ou mélange hétérogène.",
+      "reponse": "La ration des vaches est un mélange hétérogène : on voit plusieurs parties (foin, maïs, paille). Le liquide du pulvérisateur est un mélange homogène : on voit une seule partie, de couleur uniforme. Dans la vraie ferme, c'est pareil : la ration se voit en morceaux, l'engrais dilué ne se voit plus."
+    },
+    {
+      "themeId": "Moto",
+      "titre": "Moto : le mélange deux-temps",
+      "objectifId": "obj2",
+      "enonce": "Règle : un mélange est homogène si on voit une seule partie à l'œil nu. Lucas a une petite moto à moteur deux-temps. Ce moteur fonctionne avec de l'essence et un peu d'huile spéciale. Lucas secoue le bidon. Le liquide a une seule couleur, sans couche ni goutte.",
+      "question": "Déduis le type de mélange dans le bidon. Justifie avec la règle.",
+      "reponse": "Le contenu du bidon est un mélange homogène. Lucas voit une seule partie : une seule couleur, sans couche ni goutte. D'après la règle, c'est donc un mélange homogène. C'est un mélange, car il contient deux constituants : l'essence et l'huile."
+    },
+    {
+      "themeId": "Manger",
+      "titre": "Manger : céréales ou chocolat chaud",
+      "objectifId": "obj2",
+      "enonce": "Au petit-déjeuner, Aya prépare un bol de céréales avec du lait. Elle voit les céréales flotter dans le lait. Son frère Malik prépare un chocolat chaud avec du lait et du cacao en poudre. Après avoir bien mélangé, il voit un liquide marron uniforme.",
+      "question": "Classe chaque bol : mélange homogène ou mélange hétérogène. Justifie ta réponse.",
+      "reponse": "Le bol de céréales est un mélange hétérogène : on voit deux parties, les céréales et le lait. Le chocolat chaud est un mélange homogène : on voit une seule partie, un liquide marron uniforme. Le critère est simple : on compte les parties visibles à l'œil nu."
     }
   ]
 }

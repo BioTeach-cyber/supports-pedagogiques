@@ -12,13 +12,14 @@
   <script src="../../../../assets/component/contexte-professionnel.js" defer></script>
   <script src="../../../../assets/component/problematique.js" defer></script>
   <script src="../../../../assets/component/questionnements-intermediaires.js" defer></script>
-  <script src="../../../../assets/component/documents-lycee.js" defer></script>
+    <script src="../../../../assets/component/documents-college.js" defer></script>
   <script src="../../../../assets/component/activite.js" defer></script>
+  <script src="../../../../assets/component/bibliotheque-exercice.js" defer></script>
 </head>
-<body data-course="ecologie">
+<body data-course="Physique - Chimie 4ème">
   <div class="site-shell">
     <header class="page-header" id="page-header">
-      <a class="brand-mark" id="course-link" href="../../cours/?cours=ecologie" aria-label="Retour au réseau du cours">
+      <a class="brand-mark" id="course-link" href="../../cours/?cours=Physique%20-%20Chimie%204ème" aria-label="Retour au réseau du cours">
         <span class="brand-animation" id="course-lottie" aria-hidden="true"></span>
       </a>
       <h1 id="activity-title">Chargement de l’activité…</h1>
@@ -34,81 +35,168 @@
     <main id="activity-content" class="page-content activity-page-content">
       <div data-component="contexte-professionnel" data-title="Contexte professionnel">
         <script type="text/markdown">
-Vous effectuez un stage dans un **accueil de jour pour personnes âgées**, installé près d’un grand parc.
-
-La responsable souhaite développer des ateliers *« nature et mémoire »*. Elle a remarqué que les résidents aiment reconnaître les plantes et les animaux qu’ils ont connus.
-
-Votre mission : préparer un jeu de cartes illustrées sur les êtres vivants du parc. Pour cela, vous devrez apprendre à les observer, à relever leurs caractéristiques et à identifier leur milieu de vie.
+On observe l'échantillon du ruisseau : l'eau est trouble, on voit des morceaux dedans. C'est un corps pur ? Et l'eau en bouteille d'un chapitre précédent, c'était un corps pur ? Et un jus d'orange avec pulpe ? Et sans pulpe ? Comment savoir si ce qu'on regarde est « pur » ou « mélangé » — et quel type de mélange ?
         </script>
       </div>
-      <div data-component="problematique" data-title="Problématique">
+
+      <section class="activity-section" data-activity-position>
+        <h2 class="activity-section-title">Application</h2>
+        <iframe class="activity-document-application" data-auto-height src="../../../../applications/physique - chimie/melanges.html" title="Application interactive sur les états de la matière" loading="lazy" scrolling="no" sandbox="allow-scripts allow-forms"></iframe>
+      </section>
+
+      <div data-component="problematique" data-title="Ce que je dois retenir">
         <script type="text/markdown">
-Comment aider les résidents à reconnaître les êtres vivants du parc et à les retrouver dans leur milieu de vie ?
+## 1. Corps pur ou mélange ?
+
+- Un **corps pur** contient **une seule substance**.
+  👉 Exemples : l'eau distillée, le sel, le sucre.
+
+- Un **mélange** contient **au moins deux substances différentes**.
+  👉 Exemples : l'eau du ruisseau, l'eau en bouteille, le jus d'orange.
+
+> ⚠️ **Attention :** l'eau en bouteille n'est **pas** un corps pur ! Elle contient de l'eau **et** des sels minéraux dissous (qu'on ne voit pas). C'est écrit sur l'étiquette.
+
+## 2. Deux types de mélanges
+
+| Mélange **homogène** | Mélange **hétérogène** |
+|---|---|
+| On voit **une seule partie** à l'œil nu | On voit **plusieurs parties** à l'œil nu |
+| On ne peut pas distinguer les substances | On peut distinguer les substances |
+| Ex. : eau salée, eau en bouteille, jus d'orange **sans** pulpe | Ex. : eau du ruisseau, jus d'orange **avec** pulpe, eau + huile, eau + sable |
+
+## 3. Ma méthode pour classer
+
+1. **Je regarde** : est-ce que je vois plusieurs parties ?
+   - **OUI** ➡️ c'est un **mélange hétérogène**.
+   - **NON** ➡️ je passe à l'étape 2.
+2. **Je me demande** : est-ce qu'il y a une seule substance ?
+   - **OUI** ➡️ c'est un **corps pur**.
+   - **NON** (ex. : quelque chose est dissous dedans) ➡️ c'est un **mélange homogène**.
+
+## 📖 Mots clés
+
+- **Substance** : une sorte de matière (eau, sel, sucre…).
+- **Dissous** : mélangé dans l'eau au point de ne plus être visible.
+- **À l'œil nu** : sans loupe ni microscope.
         </script>
       </div>
-      <div data-component="questionnements-intermediaires" data-title="Questionnements intermédiaires">
-        <script type="application/json">
-[
-  { "question": "Quelles caractéristiques permettent de distinguer les êtres vivants observés au parc ?" },
-  { "question": "Dans quels milieux de vie les différentes espèces ont-elles été observées ?" }
-]
-        </script>
-      </div>
-      <div data-component="documents-lycee" data-title="Documents">
-          <div data-document data-type="texte" data-title="Document texte">
-  <div data-document-content>
-Un texte en **Markdown**, avec une *mise en forme* et des listes :
+      <div data-component="bibliotheque-exercice" data-title="Bibliothèque d'exercices"></div>
+      <div data-component="documents-college" data-title="Ressources complémentaires">
 
-- Premier élément
-- Deuxième élément
-  </div>
-</div>
+        <div data-document data-type="audio" data-title="Bande son — Les 3 états de la matière" data-src="../../../../assets/sound/physique-chimie/Les_3_etats_de la_matiere.mp3">
+          <div data-transcription data-title="Transcription" data-open>
+Bonjour, et bienvenue dans ce podcast.
 
-<div data-document data-type="tableau" data-title="Tableau d’observations">
-  <div data-document-content>
-| Espèce | Caractéristique | Milieu |
-| --- | --- | --- |
-| À identifier | Feuilles dentées | Haie |
-| À identifier | Vit dans l’eau | Mare |
-  </div>
-</div>
+Tu peux t'arrêter quand tu veux. Tu peux aussi revenir en arrière et réécouter un passage. Prends une feuille et un stylo, ça t'aidera à retenir.
 
-<div data-document data-type="video" data-title="Vidéo d’observation"
-     data-src="https://youtu.be/fhtTr6chloo"
-     data-poster="../../../../assets/images/affiche.jpg">
-  <div data-transcription>
-La vidéo montre une **mare** et les espèces qui y vivent.
-  </div>
-</div>
+Le chapitre s'appelle : Mélanges et compagnie... quand la matière se mélange les pinceaux.
 
-<div data-document data-type="audio" data-title="Témoignage audio"
-     data-src="https://app.notion.com/p/vapremont/M-ne-l-enqu-te-qui-es-tu-petite-b-te-c19dca0d1c4282739c75811badcd4c5f?v=35adca0d1c428070b0d7000cb13b0c39&source=copy_link#3dedca0d1c4280e985b2f41aae7c663a">
-  <div data-transcription data-title="Lire la transcription">
-« Je venais souvent me promener près de cette mare… »
-  </div>
-</div>
+Aujourd'hui, on va répondre à une grande question : comment savoir si ce qu'on regarde est pur, ou mélangé ?
 
-<div data-document data-type="image matricielle" data-title="Photographie"
-     data-src="../../../../assets/images/vignettes/EP2-Ecologie.jpg"
-     data-alt="Photographie de la mare du parc">
-</div>
+Commençons par une histoire.
 
-<div data-document data-type="image vectorielle" data-title="Schéma SVG"
-     data-src="../../../../maquette_site.svg"
-     data-alt="Schéma des milieux de vie">
-</div>
+Des élèves sont allés sur le terrain. Après un orage, ils ont pris un échantillon d'eau dans un ruisseau. Ils l'ont rapporté en classe.
 
-<div data-document data-type="application" data-title="Application interactive"
-     data-src="https://bioteach-cyber.github.io/outils-pedagogiques/Physique-Chimie/Monopoly.html">
-</div>
+Imagine cette eau. Elle est brunâtre. Elle est trouble. On voit des petits morceaux qui flottent dedans, et même des feuilles mortes. Et elle sent la terre.
 
-<div data-document data-type="lien" data-title="Ressource complémentaire"
-     data-src="https://www.filets-de-peche.fr/109-bichette-demontable"
-     data-label="Consulter la ressource">
-</div>
+Le défi de la classe, c'est d'obtenir de l'eau la plus pure possible à partir de cet échantillon.
 
+Mais avant de nettoyer cette eau, il faut d'abord comprendre ce qu'il y a dedans. Et pour ça, il faut connaître deux mots importants : corps pur, et mélange.
+
+Premier mot : le corps pur.
+
+Un corps pur, c'est une matière qui contient une seule substance. Une seule. Pas deux, pas trois. Une seule.
+
+Une substance, c'est une sorte de matière. Par exemple : l'eau, le sel, le sucre. Chacun de ces trois est une substance différente.
+
+Si dans un récipient il n'y a que du sel, et rien d'autre, alors c'est un corps pur. Si dans un récipient il n'y a que de l'eau distillée, c'est aussi un corps pur.
+
+Deuxième mot : le mélange.
+
+Un mélange, c'est une matière qui contient au moins deux substances différentes. Deux, ou plus.
+
+Par exemple, l'eau du ruisseau. Il y a de l'eau, mais aussi de la terre, des feuilles, des petits cailloux. Il y a plusieurs substances. C'est donc un mélange.
+
+Je répète, pour bien retenir. Un corps pur : une seule substance. Un mélange : au moins deux substances.
+
+Maintenant, une question piège. Et je te conseille de réfléchir avant de continuer.
+
+L'eau en bouteille, celle qu'on boit tous les jours, est-ce un corps pur ?
+
+Tu as peut-être pensé : oui, c'est juste de l'eau. Mais regarde bien. Réfléchis une seconde.
+
+La réponse est : non. L'eau en bouteille n'est pas un corps pur.
+
+Pourquoi ? Parce que si tu lis l'étiquette, tu vois écrit : calcium, magnésium, sodium. Ce sont des sels minéraux. Ils sont dissous dans l'eau. Ils sont là, mais on ne les voit pas.
+
+Donc dans la bouteille, il y a de l'eau, et aussi des sels minéraux. Il y a plusieurs substances. C'est donc un mélange.
+
+Retiens bien ça : ce n'est pas parce qu'on ne voit pas quelque chose que ça n'existe pas.
+
+Maintenant, on va aller plus loin. Parmi les mélanges, il existe deux familles.
+
+Première famille : le mélange hétérogène.
+
+Le mot est un peu compliqué, alors je le décompose. Hétéro, ça veut dire : différent. Hétérogène, ça veut dire : on voit des parties différentes.
+
+Dans un mélange hétérogène, on voit plusieurs parties à l'œil nu. À l'œil nu, ça veut dire : sans loupe et sans microscope. Juste avec nos yeux.
+
+Par exemple, l'eau du ruisseau. On voit l'eau, et on voit les morceaux dedans. On distingue plusieurs choses. C'est un mélange hétérogène.
+
+Autre exemple : de l'eau avec de l'huile. L'huile reste au-dessus de l'eau. On voit deux couches. C'est hétérogène.
+
+Autre exemple : de l'eau avec du sable. Le sable tombe au fond. On voit deux parties. C'est hétérogène.
+
+Et le jus d'orange avec de la pulpe ? On voit la pulpe qui flotte dans le jus. On voit plusieurs parties. C'est aussi un mélange hétérogène.
+
+Deuxième famille : le mélange homogène.
+
+Homo, ça veut dire : pareil. Homogène, ça veut dire : tout paraît pareil.
+
+Dans un mélange homogène, on ne voit qu'une seule partie à l'œil nu. On ne peut pas distinguer les substances. Pourtant, il y en a plusieurs !
+
+Par exemple, de l'eau avec du sel, bien mélangé. Le sel disparaît dans l'eau. On voit juste un liquide transparent. Mais le sel est toujours là ! Si tu goûtes, tu sentiras qu'il est salé. C'est un mélange homogène.
+
+Autre exemple : l'eau en bouteille. On ne voit qu'un liquide transparent, mais il y a des sels minéraux dissous dedans. Homogène.
+
+Et le jus d'orange sans pulpe ? On ne voit qu'un liquide orange, sans morceaux. C'est un mélange homogène.
+
+Quand une substance disparaît dans l'eau, on dit qu'elle est dissoute. Le sel est dissous dans l'eau salée.
+
+Maintenant, je te donne une méthode, pour classer n'importe quelle matière en deux étapes. Tu peux la noter.
+
+Étape numéro un : je regarde. Est-ce que je vois plusieurs parties ?
+
+Si la réponse est oui, alors c'est un mélange hétérogène. C'est fini, tu as ta réponse.
+
+Si la réponse est non, tu passes à l'étape numéro deux.
+
+Étape numéro deux : je me demande s'il y a une seule substance, ou plusieurs substances cachées.
+
+S'il y a une seule substance, c'est un corps pur.
+
+S'il y a plusieurs substances, mais qu'on ne les voit pas, parce que l'une est dissoute dans l'autre, c'est un mélange homogène.
+
+Récapitulons ensemble.
+
+Un corps pur contient une seule substance.
+
+Un mélange contient au moins deux substances.
+
+Un mélange hétérogène : on voit plusieurs parties à l'œil nu.
+
+Un mélange homogène : on ne voit qu'une seule partie, mais il y a plusieurs substances, car une est dissoute dans l'autre.
+
+Et n'oublie pas la question piège : l'eau en bouteille n'est pas un corps pur. C'est un mélange homogène.
+
+Pour finir, relis ta fiche de cours. Si tu as un doute, n'hésite pas à poser tes questions à ton enseignant à ton retour en classe.
+
+Merci de ton écoute, et à très bientôt !
           </div>
         </div>
+        <div data-document data-type="video" data-title="Vidéo 1 — Mélange et corps pur" data-src="https://youtu.be/Bome0C4fVLs"></div>
+        <div data-document data-type="video" data-title="Vidéo 2 — Mélanges homogènes et hétérogènes" data-src="https://youtu.be/c8iLLhbtHaM"></div>
+        <div data-document data-type="video" data-title="Vidéo 3 — Mélange et corps pur" data-src="https://youtu.be/SxTUGTOVlR0"></div>
       </div>
     </main>
     <footer class="site-footer"><a id="footer-link" href="../../Chapitre.html">Retour au chapitre</a><span>Ressources pédagogiques</span></footer>

@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mélanges et compagnie – Activité 01 : Pur ou mélangé ?</title>
+  <style>
+    /* =========================================================
+       1. VARIABLES DE COULEURS (palette autorisée)
+       ========================================================= */
+    :root {
+      --bleu: #53a4db;
+      --vert: #7fbc48;
+      --violet: #a6539b;
+      --orange: #f3912b;
+      --gris: #b7b7b7;
+      --rouge: #e62d32;
+      --rose: #ee7bab;
+      --rose-genially: #161213;
+      --jaune: #f4d32e;
+      --marron: #a5706c;
+      --noir: #494949;
+      --fond: #ffffff;
+
+      /* Teintes très claires (palette + transparence) pour les fonds d'encadrés */
+      --bleu-clair: rgba(83, 164, 219, 0.12);
+      --vert-clair: rgba(127, 188, 72, 0.15);
+      --orange-clair: rgba(243, 145, 43, 0.15);
+      --rouge-clair: rgba(230, 45, 50, 0.10);
+      --jaune-clair: rgba(244, 211, 46, 0.25);
+
+      --rayon: 0.9rem;
+    }
+
+    /* =========================================================
+       2. BASE
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--fond);
+      color: var(--noir);
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+      line-height: 1.5;
+    }
+
+    .conteneur {
+      width: 100%;
+      max-width: 50rem;
+      margin: 0 auto;
+      padding: clamp(0.8rem, 2vw, 1.5rem);
+      background: var(--fond);
+    }
+
+    /* =========================================================
+       3. EN-TÊTE ET BARRE DE PROGRESSION
+       ========================================================= */
+    header {
+      border-bottom: 4px solid var(--bleu);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .chapitre {
+      font-size: 0.85em;
+      color: var(--noir);
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(1.3rem, 1rem + 1.5vw, 1.9rem);
+      margin: 0.2rem 0 0.6rem;
+      color: var(--noir);
+    }
+    h1 span { color: var(--bleu); }
+
+    .progression {
+      display: flex;
+      gap: 0.3rem;
+    }
+    .progression .pas {
+      flex: 1;
+      height: 0.6rem;
+      border-radius: 1rem;
+      background: var(--gris);
+      opacity: 0.4;
+      transition: all 0.3s;
+    }
+    .progression .pas.fait { background: var(--vert); opacity: 1; }
+    .progression .pas.actuel { background: var(--bleu); opacity: 1; }
+
+    /* =========================================================
+       4. CARTES ET TEXTES
+       ========================================================= */
+    h2 {
+      font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
+      margin: 0.5rem 0;
+    }
+    .badge-raisonnement {
+      display: inline-block;
+      background: var(--jaune);
+      color: var(--noir);
+      font-weight: bold;
+      font-size: 0.8em;
+      padding: 0.2rem 0.7rem;
+      border-radius: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .consigne {
+      background: var(--bleu-clair);
+      border-left: 5px solid var(--bleu);
+      padding: 0.7rem 1rem;
+      border-radius: 0 var(--rayon) var(--rayon) 0;
+      margin: 0.8rem 0;
+    }
+    .carte {
+      background: var(--fond);
+      border: 3px solid var(--bleu);
+      border-radius: var(--rayon);
+      padding: clamp(0.8rem, 2vw, 1.4rem);
+      margin: 1rem 0;
+      text-align: center;
+    }
+    .compteur {
+      font-size: 0.85em;
+      font-weight: bold;
+      text-align: right;
+      margin: 0;
+    }
+    .emoji-grand {
+      font-size: clamp(3rem, 2rem + 5vw, 4.5rem);
+      line-height: 1.2;
+      margin: 0.3rem 0;
+    }
+    .nom-echantillon {
+      font-size: 1.3em;
+      font-weight: bold;
+      margin: 0.2rem 0 0.6rem;
+    }
+    .observation {
+      text-align: left;
+      margin: 0.5rem auto;
+      max-width: 34rem;
+    }
+    .observation ul { margin: 0.3rem 0; padding-left: 1.3rem; }
+    .observation li { margin: 0.3rem 0; }
+
+    .indice {
+      background: var(--jaune-clair);
+      border: 2px dashed var(--jaune);
+      border-radius: var(--rayon);
+      padding: 0.6rem 0.9rem;
+      margin: 0.7rem auto;
+      max-width: 34rem;
+      text-align: left;
+    }
+
+    /* =========================================================
+       5. BOUTONS
+       ========================================================= */
+    button {
+      font-family: inherit;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline: 3px solid var(--violet);
+      outline-offset: 3px;
+    }
+
+    .bouton-principal {
+      background: var(--fond);
+      color: var(--noir);
+      border: 3px solid var(--bleu);
+      border-radius: 2rem;
+      padding: 0.7rem 1.6rem;
+      font-weight: bold;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .bouton-principal:hover { background: var(--bleu-clair); }
+    .bouton-principal:active { transform: scale(0.97); }
+
+    .bouton-indice {
+      background: var(--jaune);
+      color: var(--noir);
+      border: none;
+      border-radius: 2rem;
+      padding: 0.5rem 1.2rem;
+      font-weight: bold;
+      margin-top: 0.5rem;
+    }
+
+    /* Boutons de catégories */
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 0.7rem;
+      margin: 1rem 0;
+    }
+    .bouton-categorie {
+      background: var(--fond);
+      color: var(--noir);
+      border: 4px solid var(--gris);
+      border-radius: var(--rayon);
+      padding: 0.8rem 0.6rem;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .bouton-categorie .icone { font-size: 1.8em; }
+    .bouton-categorie:hover:not(:disabled) { transform: translateY(-2px); }
+    .bouton-categorie:disabled { cursor: default; opacity: 0.55; }
+    .bouton-categorie.choisi { opacity: 1; }
+
+    .cat-pur { border-color: var(--bleu); }
+    .cat-pur:hover:not(:disabled), .cat-pur.choisi { background: var(--bleu-clair); }
+    .cat-melange, .cat-homogene { border-color: var(--vert); }
+    .cat-melange:hover:not(:disabled), .cat-melange.choisi,
+    .cat-homogene:hover:not(:disabled), .cat-homogene.choisi { background: var(--vert-clair); }
+    .cat-heterogene { border-color: var(--orange); }
+    .cat-heterogene:hover:not(:disabled), .cat-heterogene.choisi { background: var(--orange-clair); }
+
+    /* Boutons de réponse aux questions */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin: 1rem 0;
+    }
+    .bouton-option {
+      background: var(--fond);
+      color: var(--noir);
+      border: 3px solid var(--bleu);
+      border-radius: var(--rayon);
+      padding: 0.8rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .bouton-option:hover:not(:disabled) { background: var(--bleu-clair); }
+    .bouton-option:disabled { cursor: default; }
+    .bouton-option.bonne { border-color: var(--vert); background: var(--vert-clair); }
+    .bouton-option.fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+
+    /* =========================================================
+       6. RETOURS (feedback)
+       ========================================================= */
+    .retour {
+      border-radius: var(--rayon);
+      padding: 0.8rem 1rem;
+      margin: 0.8rem 0;
+      text-align: left;
+      animation: apparition 0.3s ease;
+    }
+    .retour.correct { background: var(--vert-clair); border-left: 6px solid var(--vert); }
+    .retour.incorrect { background: var(--rouge-clair); border-left: 6px solid var(--rouge); }
+    .retour strong.titre-retour { display: block; font-size: 1.1em; margin-bottom: 0.3rem; }
+
+    @keyframes apparition {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .zone-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    /* =========================================================
+       7. ACCUEIL ET BILAN
+       ========================================================= */
+    .scene {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: clamp(2rem, 1.5rem + 3vw, 3rem);
+      margin: 0.5rem 0;
+    }
+    .resume {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+    .bloc-resume {
+      border: 3px solid var(--gris);
+      border-radius: var(--rayon);
+      padding: 0.8rem;
+      text-align: left;
+    }
+    .bloc-resume h3 { margin: 0 0 0.3rem; font-size: 1.05em; }
+    .bloc-resume.pur { border-color: var(--bleu); background: var(--bleu-clair); }
+    .bloc-resume.homogene { border-color: var(--vert); background: var(--vert-clair); }
+    .bloc-resume.heterogene { border-color: var(--orange); background: var(--orange-clair); }
+
+    .tableau-scores {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+    }
+    .tableau-scores th, .tableau-scores td {
+      border-bottom: 2px solid var(--gris);
+      padding: 0.5rem;
+      text-align: left;
+    }
+    .tableau-scores td:last-child { text-align: right; font-weight: bold; }
+
+    .score-final {
+      font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem);
+      font-weight: bold;
+      color: var(--noir);
+      text-align: center;
+      margin: 0.3rem 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75em;
+      margin-top: 1.5rem;
+      color: var(--noir);
+    }
+  </style>
+</head>
+<body>
+  <div class="conteneur">
+    <!-- ====== EN-TÊTE ====== -->
+    <header>
+      <p class="chapitre"></p>
+      <h1><span>Pur ou mélangé ?</span></h1>
+      <div class="progression" id="progression" aria-label="Progression dans l'activité"></div>
+    </header>
+
+    <!-- ====== ZONE PRINCIPALE (contenu généré en JavaScript) ====== -->
+    <main id="zone" aria-live="polite"></main>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       1. DONNÉES PÉDAGOGIQUES
+       ========================================================= */
+
+    // Définition des catégories (texte, icône, classe CSS)
+    const CATEGORIES = {
+      pur:        { texte: "Corps pur",          icone: "🔵", classe: "cat-pur" },
+      melange:    { texte: "Mélange",            icone: "🔀", classe: "cat-melange" },
+      homogene:   { texte: "Mélange homogène",   icone: "🟢", classe: "cat-homogene" },
+      heterogene: { texte: "Mélange hétérogène", icone: "🟠", classe: "cat-heterogene" }
+    };
+
+    // ÉTAPE 1 : corps pur ou mélange ?
+    const echantillonsTri1 = [
+      {
+        emoji: "💧", nom: "Eau distillée",
+        observation: ["Liquide transparent et incolore.", "Aucun goût."],
+        indice: "Étiquette : « Eau distillée, 100 % eau ». Elle ne contient qu'une seule substance : l'eau.",
+        reponse: "pur",
+        explication: "L'eau distillée ne contient qu'une seule substance (l'eau) : c'est un corps pur."
+      },
+      {
+        emoji: "🍶", nom: "Eau en bouteille",
+        observation: ["Liquide transparent et incolore.", "Elle ressemble beaucoup à l'eau distillée !"],
+        indice: "Étiquette : calcium 80 mg/L, magnésium 26 mg/L, sodium 6 mg/L, bicarbonates 360 mg/L…",
+        reponse: "melange",
+        explication: "Piège ! Elle a l'air pure, mais l'étiquette montre qu'elle contient des sels minéraux dissous. C'est un mélange. On ne peut pas toujours savoir à l'œil nu."
+      },
+      {
+        emoji: "🟤", nom: "Eau du ruisseau (après l'orage)",
+        observation: ["Eau brunâtre et trouble.", "On voit des particules et des feuilles mortes.", "Odeur de terre."],
+        indice: "On voit plusieurs choses différentes : de l'eau, de la terre, des feuilles…",
+        reponse: "melange",
+        explication: "On voit plusieurs constituants différents (eau, terre, feuilles) : c'est un mélange."
+      },
+      {
+        emoji: "🧂", nom: "Sel de cuisine",
+        observation: ["Petits cristaux blancs.", "À la loupe, tous les grains se ressemblent."],
+        indice: "Une seule substance : le chlorure de sodium.",
+        reponse: "pur",
+        explication: "Le sel (chlorure de sodium) est constitué d'une seule substance : c'est un corps pur."
+      },
+      {
+        emoji: "🍬", nom: "Sucre en poudre",
+        observation: ["Poudre blanche.", "À la loupe, tous les grains sont identiques."],
+        indice: "Une seule substance : le saccharose.",
+        reponse: "pur",
+        explication: "Le sucre (saccharose) est constitué d'une seule substance : c'est un corps pur."
+      },
+      {
+        emoji: "🍊", nom: "Jus d'orange avec pulpe",
+        observation: ["Liquide orange.", "On voit des morceaux de pulpe qui flottent."],
+        indice: "Étiquette : eau, sucres, vitamine C, pulpe d'orange…",
+        reponse: "melange",
+        explication: "Le jus contient de l'eau, des sucres, de la pulpe… Plusieurs substances : c'est un mélange."
+      },
+      {
+        emoji: "🥄", nom: "Eau salée",
+        observation: ["Liquide transparent et incolore.", "Goût salé."],
+        indice: "On a versé une cuillère de sel dans de l'eau et on a mélangé.",
+        reponse: "melange",
+        explication: "Il y a deux substances : l'eau et le sel dissous (qu'on ne voit plus). C'est un mélange."
+      },
+      {
+        emoji: "🔶", nom: "Fil de cuivre",
+        observation: ["Métal orangé et brillant.", "Il a le même aspect partout."],
+        indice: "Étiquette du fabricant : « cuivre pur à 99,9 % ».",
+        reponse: "pur",
+        explication: "Le fil est constitué d'une seule substance, le cuivre : c'est un corps pur."
+      },
+      {
+        emoji: "🌬️", nom: "L'air que l'on respire",
+        observation: ["Invisible, incolore, sans odeur."],
+        indice: "L'air contient environ 78 % de diazote, 21 % de dioxygène et d'autres gaz.",
+        reponse: "melange",
+        explication: "L'air contient plusieurs gaz (diazote, dioxygène…) : c'est un mélange."
+      },
+      {
+        emoji: "🥗", nom: "Vinaigrette",
+        observation: ["On voit des gouttes d'huile dans le vinaigre."],
+        indice: "Recette : huile + vinaigre + moutarde + sel.",
+        reponse: "melange",
+        explication: "La vinaigrette contient plusieurs substances (huile, vinaigre…) : c'est un mélange."
+      }
+    ];
+
+    // ÉTAPE 2 : questions pour trouver la règle (corps pur)
+    const questionsRegle1 = [
+      {
+        question: "D'après tes observations, un corps pur, c'est une matière…",
+        options: [
+          { texte: "…qui est propre, sans saleté.", correcte: false },
+          { texte: "…constituée d'une seule substance.", correcte: true },
+          { texte: "…qui est transparente.", correcte: false }
+        ],
+        explication: "Un corps pur est constitué d'une seule substance. Attention : en chimie, « pur » ne veut pas dire « propre » !"
+      },
+      {
+        question: "Un mélange, c'est une matière…",
+        options: [
+          { texte: "…constituée d'au moins deux substances différentes.", correcte: true },
+          { texte: "…qui est toujours trouble.", correcte: false },
+          { texte: "…qui est forcément sale.", correcte: false }
+        ],
+        explication: "Un mélange contient au moins deux substances. L'eau salée est transparente, et pourtant c'est un mélange."
+      },
+      {
+        question: "Peut-on toujours savoir à l'œil nu si une eau est un corps pur ?",
+        options: [
+          { texte: "Oui, si elle est transparente, elle est pure.", correcte: false },
+          { texte: "Non, il faut parfois lire l'étiquette ou faire une expérience.", correcte: true }
+        ],
+        explication: "Non ! L'eau en bouteille est transparente mais contient des sels minéraux. Il faut lire l'étiquette ou faire une expérience (évaporation, par exemple)."
+      }
+    ];
+
+    // ÉTAPE 3 : mélange homogène ou hétérogène ?
+    const echantillonsTri2 = [
+      {
+        emoji: "🟤", nom: "Eau du ruisseau",
+        observation: ["Eau trouble avec des particules et des feuilles."],
+        reponse: "heterogene",
+        explication: "On voit à l'œil nu plusieurs constituants (terre, feuilles) : mélange hétérogène."
+      },
+      {
+        emoji: "🍊", nom: "Jus d'orange avec pulpe",
+        observation: ["On voit les morceaux de pulpe."],
+        reponse: "heterogene",
+        explication: "On distingue la pulpe à l'œil nu : mélange hétérogène."
+      },
+      {
+        emoji: "🧃", nom: "Jus d'orange sans pulpe",
+        observation: ["Liquide orange, on ne voit aucun morceau."],
+        reponse: "homogene",
+        explication: "On ne distingue pas les constituants à l'œil nu : on le considère comme un mélange homogène."
+      },
+      {
+        emoji: "🥄", nom: "Eau salée",
+        observation: ["Liquide transparent, on ne voit plus le sel."],
+        reponse: "homogene",
+        explication: "Le sel est dissous, on ne le voit plus : mélange homogène."
+      },
+      {
+        emoji: "🫗", nom: "Eau + huile",
+        observation: ["Après agitation puis repos, l'huile remonte et forme une couche au-dessus de l'eau."],
+        reponse: "heterogene",
+        explication: "On voit deux couches bien séparées : mélange hétérogène."
+      },
+      {
+        emoji: "⏳", nom: "Eau + sable",
+        observation: ["Le sable tombe au fond du verre."],
+        reponse: "heterogene",
+        explication: "On voit le sable et l'eau séparément : mélange hétérogène."
+      },
+      {
+        emoji: "🌿", nom: "Sirop de menthe à l'eau",
+        observation: ["Liquide vert transparent, la même couleur partout."],
+        reponse: "homogene",
+        explication: "On ne distingue qu'une seule phase, de la même couleur partout : mélange homogène. Il peut être coloré !"
+      },
+      {
+        emoji: "🌬️", nom: "L'air",
+        observation: ["Invisible, on ne distingue pas les différents gaz."],
+        reponse: "homogene",
+        explication: "On ne distingue pas les différents gaz : mélange homogène."
+      },
+      {
+        emoji: "🥗", nom: "Vinaigrette",
+        observation: ["On voit des gouttes d'huile dans le vinaigre."],
+        reponse: "heterogene",
+        explication: "On distingue les gouttes d'huile : mélange hétérogène."
+      },
+      {
+        emoji: "🍶", nom: "Eau en bouteille",
+        observation: ["Transparente, on ne voit pas les sels minéraux."],
+        reponse: "homogene",
+        explication: "Les sels minéraux sont dissous et invisibles : mélange homogène."
+      }
+    ];
+
+    // ÉTAPE 4 : questions pour trouver la règle (homogène / hétérogène)
+    const questionsRegle2 = [
+      {
+        question: "Un mélange homogène, c'est un mélange…",
+        options: [
+          { texte: "…dans lequel on ne peut pas distinguer les constituants à l'œil nu.", correcte: true },
+          { texte: "…qui ne contient qu'une seule substance.", correcte: false },
+          { texte: "…qui est forcément incolore.", correcte: false }
+        ],
+        explication: "Dans un mélange homogène, on ne distingue pas les constituants à l'œil nu. Il peut être coloré (sirop de menthe). Il contient bien plusieurs substances, sinon ce serait un corps pur !"
+      },
+      {
+        question: "Un mélange hétérogène, c'est un mélange…",
+        options: [
+          { texte: "…dans lequel on voit au moins deux constituants différents à l'œil nu.", correcte: true },
+          { texte: "…qui contient du sel.", correcte: false },
+          { texte: "…qui est toujours liquide.", correcte: false }
+        ],
+        explication: "Dans un mélange hétérogène, on distingue au moins deux constituants à l'œil nu (pulpe, sable, couches d'huile…)."
+      }
+    ];
+
+    // ÉTAPE 5 : enquête des flacons mystères (3 catégories)
+    const flaconsMysteres = [
+      {
+        emoji: "🧪", nom: "Flacon A",
+        observation: [
+          "Liquide transparent et incolore.",
+          "On fait évaporer quelques gouttes : il reste des petits cristaux blancs au fond."
+        ],
+        reponse: "homogene",
+        explication: "Il reste des cristaux après évaporation : il y avait une substance dissoute dans l'eau. Comme on ne la voyait pas, c'est un mélange homogène (sûrement de l'eau salée)."
+      },
+      {
+        emoji: "🧪", nom: "Flacon B",
+        observation: [
+          "Liquide transparent et incolore.",
+          "Il bout à exactement 100 °C.",
+          "Après évaporation, il ne reste absolument rien."
+        ],
+        reponse: "pur",
+        explication: "Rien ne reste après évaporation et la température d'ébullition est celle de l'eau pure : c'est un corps pur (de l'eau distillée)."
+      },
+      {
+        emoji: "🧪", nom: "Flacon C",
+        observation: [
+          "Liquide jaune après avoir été secoué.",
+          "Après quelques minutes de repos, deux couches apparaissent."
+        ],
+        reponse: "heterogene",
+        explication: "On voit deux couches : mélange hétérogène (sûrement de l'eau et de l'huile)."
+      },
+      {
+        emoji: "🫙", nom: "Pot D",
+        observation: [
+          "Poudre blanche.",
+          "À la loupe, tous les grains sont identiques.",
+          "Elle fond toujours à la même température."
+        ],
+        reponse: "pur",
+        explication: "Les grains sont tous identiques et la poudre fond toujours à la même température : c'est un corps pur (sûrement du sucre)."
+      },
+      {
+        emoji: "🧪", nom: "Flacon E",
+        observation: [
+          "Liquide rose et transparent.",
+          "Même à la loupe, on ne voit aucune particule.",
+          "Il a un goût sucré (on ne goûte JAMAIS au labo, c'est le professeur qui le dit !)."
+        ],
+        reponse: "homogene",
+        explication: "Il est coloré et sucré : il contient plusieurs substances. On ne les distingue pas : mélange homogène (sûrement du sirop à l'eau)."
+      },
+      {
+        emoji: "🫙", nom: "Bocal F",
+        observation: [
+          "Eau du ruisseau laissée au repos une nuit.",
+          "Un dépôt brun s'est formé au fond, des feuilles flottent en surface."
+        ],
+        reponse: "heterogene",
+        explication: "On distingue un dépôt, des feuilles et de l'eau : mélange hétérogène. Le repos (la décantation) aide déjà à séparer… on y reviendra !"
+      }
+    ];
+
+    /* =========================================================
+       2. DÉROULEMENT DE L'ACTIVITÉ
+       ========================================================= */
+
+    // Liste ordonnée des étapes du parcours
+    const etapes = [
+      { id: "accueil" },
+      {
+        id: "tri1", type: "tri", titre: "Étape 1 : Pur ou mélangé ?",
+        raisonnement: "🧠 Je raisonne par induction : j'observe des exemples",
+        consigne: "Observe chaque échantillon de la paillasse. Si tu hésites, lis l'étiquette (bouton jaune). Puis choisis : corps pur ou mélange ?",
+        donnees: echantillonsTri1, categories: ["pur", "melange"]
+      },
+      {
+        id: "regle1", type: "questions", titre: "Étape 2 : Je trouve la règle",
+        raisonnement: "🧠 Je généralise : je passe des exemples à la règle",
+        consigne: "À partir de ce que tu viens d'observer, trouve les bonnes définitions.",
+        donnees: questionsRegle1
+      },
+      {
+        id: "tri2", type: "tri", titre: "Étape 3 : Homogène ou hétérogène ?",
+        raisonnement: "🧠 Je compare et je cherche des ressemblances (analogie)",
+        consigne: "Tous ces échantillons sont des mélanges. Regarde bien : est-ce qu'on voit les différents constituants à l'œil nu ?",
+        donnees: echantillonsTri2, categories: ["homogene", "heterogene"]
+      },
+      {
+        id: "regle2", type: "questions", titre: "Étape 4 : Je trouve la règle (bis)",
+        raisonnement: "🧠 Je généralise : je passe des exemples à la règle",
+        consigne: "Trouve les bonnes définitions.",
+        donnees: questionsRegle2
+      },
+      {
+        id: "enquete", type: "tri", titre: "Étape 5 : L'enquête des flacons mystères",
+        raisonnement: "🕵️ Je déduis à partir des indices, comme un détective",
+        consigne: "Ces flacons ont perdu leur étiquette ! Lis bien tous les indices, puis applique les règles que tu as trouvées.",
+        donnees: flaconsMysteres, categories: ["pur", "homogene", "heterogene"]
+      },
+      { id: "bilan" }
+    ];
+
+    // État de l'application
+    const etat = {
+      indexEtape: 0,          // étape en cours
+      indexElement: 0,        // échantillon ou question en cours
+      listeCourante: [],      // éléments mélangés de l'étape
+      scores: {}              // { idEtape: { bonnes: n, total: n } }
+    };
+
+    const zone = document.getElementById("zone");
+    const barreProgression = document.getElementById("progression");
+
+    /* =========================================================
+       3. OUTILS
+       ========================================================= */
+
+    // Mélange un tableau (algorithme de Fisher-Yates), renvoie une copie
+    function melanger(tableau) {
+      const copie = tableau.slice();
+      for (let i = copie.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copie[i], copie[j]] = [copie[j], copie[i]];
+      }
+      return copie;
+    }
+
+    // Crée un élément HTML rapidement
+    function creer(balise, classe, texte) {
+      const element = document.createElement(balise);
+      if (classe) element.className = classe;
+      if (texte !== undefined) element.textContent = texte;
+      return element;
+    }
+
+    // Met à jour la barre de progression
+    function majProgression() {
+      barreProgression.innerHTML = "";
+      etapes.forEach((etape, index) => {
+        const pas = creer("div", "pas");
+        if (index < etat.indexEtape) pas.classList.add("fait");
+        if (index === etat.indexEtape) pas.classList.add("actuel");
+        barreProgression.appendChild(pas);
+      });
+    }
+
+    // Affiche l'en-tête commun d'une étape
+    function afficherEnteteEtape(etape) {
+      zone.appendChild(creer("span", "badge-raisonnement", etape.raisonnement));
+      zone.appendChild(creer("h2", "", etape.titre));
+      zone.appendChild(creer("p", "consigne", etape.consigne));
+    }
+
+    // Ajoute un point au score de l'étape
+    function noterReponse(idEtape, estCorrecte) {
+      if (!etat.scores[idEtape]) etat.scores[idEtape] = { bonnes: 0, total: 0 };
+      etat.scores[idEtape].total++;
+      if (estCorrecte) etat.scores[idEtape].bonnes++;
+    }
+
+    // Affiche un bloc de retour (correct / incorrect)
+    function creerRetour(estCorrecte, explication, complement) {
+      const retour = creer("div", "retour " + (estCorrecte ? "correct" : "incorrect"));
+      retour.setAttribute("role", "status");
+      const titre = creer("strong", "titre-retour", estCorrecte ? "✅ Bravo !" : "❌ Pas tout à fait…");
+      retour.appendChild(titre);
+      if (complement) {
+        const paragrapheComplement = creer("p", "", complement);
+        paragrapheComplement.style.margin = "0.2rem 0";
+        paragrapheComplement.style.fontWeight = "bold";
+        retour.appendChild(paragrapheComplement);
+      }
+      const paragrapheExplication = creer("p", "", explication);
+      paragrapheExplication.style.margin = "0.2rem 0";
+      retour.appendChild(paragrapheExplication);
+      return retour;
+    }
+
+    // Crée le bouton « Suivant » ou « Étape suivante »
+    function creerBoutonSuivant(estDernierElement) {
+      const actions = creer("div", "zone-actions");
+      const bouton = creer("button", "bouton-principal",
+        estDernierElement ? "Étape suivante ➜" : "Suivant ➜");
+      bouton.type = "button";
+      bouton.addEventListener("click", () => {
+        if (estDernierElement) {
+          etapeSuivante();
+        } else {
+          etat.indexElement++;
+          afficherEtape();
+        }
+      });
+      actions.appendChild(bouton);
+      return { actions, bouton };
+    }
+
+    // Remonte en haut de la page (fonctionne dans une iframe sans toucher à la page parente)
+    function remonterEnHaut() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================
+       4. NAVIGATION ENTRE LES ÉTAPES
+       ========================================================= */
+
+    function etapeSuivante() {
+      etat.indexEtape++;
+      etat.indexElement = 0;
+      afficherEtape();
+    }
+
+    function recommencer() {
+      etat.indexEtape = 0;
+      etat.indexElement = 0;
+      etat.listeCourante = [];
+      etat.scores = {};
+      afficherEtape();
+    }
+
+    // Affiche l'étape en cours selon son type
+    function afficherEtape() {
+      const etape = etapes[etat.indexEtape];
+      majProgression();
+      zone.innerHTML = "";
+      remonterEnHaut();
+
+      if (etape.id === "accueil") { afficherAccueil(); return; }
+      if (etape.id === "bilan")   { afficherBilan();   return; }
+
+      // Préparation de la liste au début de chaque étape
+      if (etat.indexElement === 0) {
+        etat.listeCourante = (etape.type === "tri")
+          ? melanger(etape.donnees)   // échantillons dans un ordre aléatoire
+          : etape.donnees.slice();    // questions dans l'ordre prévu
+      }
+
+      afficherEnteteEtape(etape);
+      if (etape.type === "tri") afficherTri(etape);
+      if (etape.type === "questions") afficherQuestion(etape);
+    }
+
+    /* =========================================================
+       5. ÉCRAN D'ACCUEIL
+       ========================================================= */
+
+    function afficherAccueil() {
+      const scene = creer("div", "scene");
+      scene.setAttribute("aria-hidden", "true");
+      ["⛈️", "🏞️", "🟤", "🧂", "🍬", "⏳", "🫗", "🧪"].forEach(emoji => {
+        scene.appendChild(creer("span", "", emoji));
+      });
+      zone.appendChild(scene);
+
+      zone.appendChild(creer("h2", "", "La mission : l'eau du ruisseau"));
+
+      const contexte = creer("div", "consigne");
+      contexte.innerHTML =
+        "<p style='margin:0.2rem 0'>Après un orage, ta classe a prélevé de l'eau dans un ruisseau. " +
+        "Elle est <strong>brunâtre</strong>, avec des <strong>particules</strong>, des <strong>feuilles mortes</strong> " +
+        "et une <strong>odeur de terre</strong>.</p>" +
+        "<p style='margin:0.2rem 0'>Sur la paillasse, il y a aussi du sel, du sucre, du sable, de l'huile… " +
+        "et des flacons mystères !</p>";
+      zone.appendChild(contexte);
+
+      const questions = creer("div", "carte");
+      questions.style.textAlign = "left";
+      questions.innerHTML =
+        "<strong>🤔 Les questions à résoudre :</strong>" +
+        "<ul style='margin:0.4rem 0; padding-left:1.3rem'>" +
+        "<li>L'eau du ruisseau, c'est de l'eau « pure » ?</li>" +
+        "<li>Et l'eau en bouteille ?</li>" +
+        "<li>Un jus d'orange avec pulpe… et sans pulpe ?</li>" +
+        "<li>Comment savoir si une matière est <strong>pure</strong> ou <strong>mélangée</strong> ?</li>" +
+        "</ul>";
+      zone.appendChild(questions);
+
+      const actions = creer("div", "zone-actions");
+      const boutonDebut = creer("button", "bouton-principal", "🚀 Je commence l'enquête");
+      boutonDebut.type = "button";
+      boutonDebut.addEventListener("click", etapeSuivante);
+      actions.appendChild(boutonDebut);
+      zone.appendChild(actions);
+    }
+
+    /* =========================================================
+       6. ÉCRAN DE TRI (étapes 1, 3 et 5)
+       ========================================================= */
+
+    function afficherTri(etape) {
+      const liste = etat.listeCourante;
+      const echantillon = liste[etat.indexElement];
+      const estDernier = etat.indexElement === liste.length - 1;
+
+      const carte = creer("section", "carte");
+      carte.setAttribute("aria-label", "Échantillon à classer");
+
+      carte.appendChild(creer("p", "compteur",
+        "Échantillon " + (etat.indexElement + 1) + " / " + liste.length));
+
+      const emoji = creer("div", "emoji-grand", echantillon.emoji);
+      emoji.setAttribute("aria-hidden", "true");
+      carte.appendChild(emoji);
+
+      carte.appendChild(creer("p", "nom-echantillon", echantillon.nom));
+
+      // Observations
+      const blocObservation = creer("div", "observation");
+      blocObservation.appendChild(creer("strong", "", "👁️ J'observe :"));
+      const listeObs = creer("ul");
+      echantillon.observation.forEach(phrase => listeObs.appendChild(creer("li", "", phrase)));
+      blocObservation.appendChild(listeObs);
+      carte.appendChild(blocObservation);
+
+      // Indice facultatif (étiquette)
+      if (echantillon.indice) {
+        const boutonIndice = creer("button", "bouton-indice", "🏷️ Lire l'étiquette");
+        boutonIndice.type = "button";
+        boutonIndice.setAttribute("aria-expanded", "false");
+        boutonIndice.addEventListener("click", () => {
+          const blocIndice = creer("div", "indice", "🏷️ " + echantillon.indice);
+          boutonIndice.replaceWith(blocIndice);
+        });
+        carte.appendChild(boutonIndice);
+      }
+
+      // Boutons de catégories
+      const grille = creer("div", "categories");
+      grille.setAttribute("role", "group");
+      grille.setAttribute("aria-label", "Choisis une catégorie");
+      const zoneRetour = creer("div");
+
+      etape.categories.forEach(cle => {
+        const categorie = CATEGORIES[cle];
+        const bouton = creer("button", "bouton-categorie " + categorie.classe);
+        bouton.type = "button";
+        const icone = creer("span", "icone", categorie.icone);
+        icone.setAttribute("aria-hidden", "true");
+        bouton.appendChild(icone);
+        bouton.appendChild(creer("span", "", categorie.texte));
+
+        bouton.addEventListener("click", () => {
+          const estCorrecte = (cle === echantillon.reponse);
+          noterReponse(etape.id, estCorrecte);
+
+          // On bloque les boutons après la réponse
+          grille.querySelectorAll("button").forEach(b => { b.disabled = true; });
+          bouton.classList.add("choisi");
+
+          const complement = estCorrecte ? "" :
+            "La bonne réponse était : " + CATEGORIES[echantillon.reponse].texte + ".";
+          zoneRetour.appendChild(creerRetour(estCorrecte, echantillon.explication, complement));
+
+          const { actions, bouton: boutonSuivant } = creerBoutonSuivant(estDernier);
+          zoneRetour.appendChild(actions);
+          boutonSuivant.focus();
+        });
+
+        grille.appendChild(bouton);
+      });
+
+      carte.appendChild(grille);
+      carte.appendChild(zoneRetour);
+      zone.appendChild(carte);
+    }
+
+    /* =========================================================
+       7. ÉCRAN DE QUESTIONS (étapes 2 et 4)
+       ========================================================= */
+
+    function afficherQuestion(etape) {
+      const liste = etat.listeCourante;
+      const question = liste[etat.indexElement];
+      const estDernier = etat.indexElement === liste.length - 1;
+
+      const carte = creer("section", "carte");
+      carte.style.textAlign = "left";
+
+      carte.appendChild(creer("p", "compteur",
+        "Question " + (etat.indexElement + 1) + " / " + liste.length));
+
+      const titreQuestion = creer("h3", "", question.question);
+      titreQuestion.style.margin = "0.3rem 0";
+      carte.appendChild(titreQuestion);
+
+      const blocOptions = creer("div", "options");
+      blocOptions.setAttribute("role", "group");
+      blocOptions.setAttribute("aria-label", "Réponses possibles");
+      const zoneRetour = creer("div");
+
+      // Les propositions sont mélangées
+      melanger(question.options).forEach(option => {
+        const bouton = creer("button", "bouton-option", option.texte);
+        bouton.type = "button";
+        bouton.dataset.correcte = option.correcte ? "oui" : "non";
+
+        bouton.addEventListener("click", () => {
+          noterReponse(etape.id, option.correcte);
+
+          // On montre la bonne réponse en vert, et l'erreur éventuelle en rouge
+          blocOptions.querySelectorAll("button").forEach(b => {
+            b.disabled = true;
+            if (b.dataset.correcte === "oui") b.classList.add("bonne");
+          });
+          if (!option.correcte) bouton.classList.add("fausse");
+
+          zoneRetour.appendChild(creerRetour(option.correcte, question.explication));
+          const { actions, bouton: boutonSuivant } = creerBoutonSuivant(estDernier);
+          zoneRetour.appendChild(actions);
+          boutonSuivant.focus();
+        });
+
+        blocOptions.appendChild(bouton);
+      });
+
+      carte.appendChild(blocOptions);
+      carte.appendChild(zoneRetour);
+      zone.appendChild(carte);
+    }
+
+    /* =========================================================
+       8. BILAN FINAL
+       ========================================================= */
+
+    function afficherBilan() {
+      zone.appendChild(creer("h2", "", "🏁 Bilan de l'enquête"));
+
+      // Calcul du score total
+      let totalBonnes = 0;
+      let totalQuestions = 0;
+      const tableau = creer("table", "tableau-scores");
+      const corps = creer("tbody");
+
+      etapes.forEach(etape => {
+        const score = etat.scores[etape.id];
+        if (!score) return;
+        totalBonnes += score.bonnes;
+        totalQuestions += score.total;
+        const ligne = creer("tr");
+        ligne.appendChild(creer("td", "", etape.titre));
+        ligne.appendChild(creer("td", "", score.bonnes + " / " + score.total));
+        corps.appendChild(ligne);
+      });
+      tableau.appendChild(corps);
+
+      const pourcentage = totalQuestions ? Math.round((totalBonnes / totalQuestions) * 100) : 0;
+      zone.appendChild(creer("p", "score-final", totalBonnes + " / " + totalQuestions));
+
+      let message;
+      if (pourcentage >= 80) message = "🌟 Excellent ! Tu sais reconnaître un corps pur et les deux types de mélanges.";
+      else if (pourcentage >= 50) message = "👍 Bon travail ! Relis bien la carte-résumé ci-dessous pour être au top.";
+      else message = "💪 Continue ! Relis la carte-résumé, puis recommence l'activité.";
+      const blocMessage = creer("p", "consigne", message);
+      blocMessage.style.textAlign = "center";
+      zone.appendChild(blocMessage);
+
+      zone.appendChild(tableau);
+
+      // Carte-résumé (à recopier dans le cahier)
+      zone.appendChild(creer("h2", "", "📒 Je retiens"));
+      const resume = creer("div", "resume");
+      const blocs = [
+        { classe: "pur", titre: "🔵 Corps pur",
+          texte: "Constitué d'une seule substance. Ex : eau distillée, sel, sucre, cuivre." },
+        { classe: "homogene", titre: "🟢 Mélange homogène",
+          texte: "Plusieurs substances, mais on ne les distingue pas à l'œil nu. Ex : eau salée, eau en bouteille, air, sirop à l'eau." },
+        { classe: "heterogene", titre: "🟠 Mélange hétérogène",
+          texte: "Plusieurs substances, et on en distingue au moins deux à l'œil nu. Ex : eau du ruisseau, jus avec pulpe, eau + huile." }
+      ];
+      blocs.forEach(bloc => {
+        const div = creer("div", "bloc-resume " + bloc.classe);
+        div.appendChild(creer("h3", "", bloc.titre));
+        const p = creer("p", "", bloc.texte);
+        p.style.margin = "0";
+        div.appendChild(p);
+        resume.appendChild(div);
+      });
+      zone.appendChild(resume);
+
+      const attention = creer("div", "indice");
+      attention.style.maxWidth = "100%";
+      attention.textContent = "⚠️ Attention : « transparent » ne veut pas dire « pur » ! " +
+        "Pour savoir, on lit l'étiquette ou on fait une expérience (évaporation, température d'ébullition).";
+      zone.appendChild(attention);
+
+      // Retour au ruisseau et ouverture vers l'activité suivante
+      zone.appendChild(creer("h2", "", "🏞️ Et notre eau du ruisseau ?"));
+      zone.appendChild(creer("p", "consigne",
+        "L'eau du ruisseau est un mélange hétérogène : on y voit de la terre et des feuilles. " +
+        "Pour obtenir une eau la plus pure possible, il va falloir séparer ses constituants… " +
+        "C'est le défi de la prochaine activité !"));
+
+      const actions = creer("div", "zone-actions");
+      const boutonRecommencer = creer("button", "bouton-principal", "🔄 Recommencer");
+      boutonRecommencer.type = "button";
+      boutonRecommencer.addEventListener("click", recommencer);
+      actions.appendChild(boutonRecommencer);
+      zone.appendChild(actions);
+    }
+
+    /* =========================================================
+       9. LANCEMENT
+       ========================================================= */
+     const signalerHauteur = () => {
+       if (window.parent === window) return;
+       const height = Math.ceil(document.documentElement.scrollHeight);
+       window.parent.postMessage({ type: "application-height", height }, "*");
+     };
+
+     window.addEventListener("message", (event) => {
+       if (event.source === window.parent && event.data?.type === "application-height-request") signalerHauteur();
+     });
+     window.addEventListener("load", signalerHauteur);
+     window.addEventListener("resize", signalerHauteur);
+     new ResizeObserver(signalerHauteur).observe(document.body);
+
+     afficherEtape();
+
+  </script>
+</body>
+</html>
