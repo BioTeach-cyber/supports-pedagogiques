@@ -3,12 +3,92 @@
   "activiteId": "activite1",
   "exercices": [
     {
-      "themeId": "",
-      "titre": "",
-      "objectifId": "",
-      "enonce": "",
-      "question": "",
-      "reponse": ""
+      "themeId": "Vélo",
+      "titre": "La lumière de mon vélo",
+      "objectifId": "obj1",
+      "enonce": "Léo installe une lumière à piles sur son vélo. Le boîtier contient une pile, un interrupteur, une lampe et des fils. Règle : un circuit simple contient un générateur (il fournit l'énergie). Il contient aussi un récepteur (il reçoit l'énergie) et des fils de connexion.",
+      "question": "Identifie les éléments du circuit de Léo.\n1. Nomme le générateur.\n2. Nomme le récepteur.\n3. Schématise le circuit fermé avec les symboles normalisés.",
+      "reponse": "1. Le générateur est la pile. C'est elle qui fournit l'énergie électrique au circuit.\n2. Le récepteur est la lampe. Elle reçoit l'énergie et la transforme en lumière.\n3. Le schéma forme une boucle fermée, dessinée avec des traits droits. On y trouve :\n- la pile : un grand trait fin (borne +) et un petit trait épais (borne −) ;\n- l'interrupteur fermé : un trait continu ;\n- la lampe : un cercle avec une croix à l'intérieur.\nLes fils relient ces éléments les uns à la suite des autres."
+    },
+    {
+      "themeId": "Légo",
+      "titre": "Les moteurs Légo d'Inès",
+      "objectifId": "obj1",
+      "enonce": "Inès construit trois modèles Légo électriques. La grue contient un boîtier à piles, un interrupteur, un moteur et des fils. Le phare contient un boîtier à piles, un interrupteur, une lampe et des fils. La voiture contient un boîtier à piles, un interrupteur, un moteur, une lampe et des fils.",
+      "question": "Compare les trois modèles d'Inès.\n1. Cite les éléments présents dans tous les modèles.\n2. Déduis une règle sur la composition d'un circuit électrique simple.\n3. Schématise le circuit de la grue avec les symboles normalisés.",
+      "reponse": "1. Les trois modèles contiennent un boîtier à piles, un interrupteur et des fils. Ils contiennent aussi au moins un récepteur : un moteur ou une lampe.\n2. On observe trois cas qui se ressemblent. On en tire une règle générale : un circuit simple contient toujours un générateur, au moins un récepteur et des fils de connexion. Il contient souvent un interrupteur pour l'allumer ou l'éteindre.\n3. Le schéma est une boucle fermée avec :\n- la pile : un grand trait fin (+) et un petit trait épais (−) ;\n- l'interrupteur : un trait levé s'il est ouvert, un trait continu s'il est fermé ;\n- le moteur : un cercle avec la lettre M à l'intérieur.\nLes éléments sont reliés par des fils dessinés en traits droits."
+    },
+    {
+      "themeId": "Cabane dans les bois",
+      "titre": "Panne dans la cabane",
+      "objectifId": "obj1",
+      "enonce": "Jade installe une lampe dans sa cabane dans les bois. Elle dessine le schéma de son circuit. Le schéma montre une pile, une lampe et un interrupteur avec un trait levé. La lampe est neuve et la pile est chargée. Pourtant, la lampe reste éteinte.",
+      "question": "Propose l'explication la plus probable de la panne. Justifie ta réponse à l'aide du schéma.",
+      "reponse": "Sur le schéma, l'interrupteur est dessiné avec un trait levé. Ce symbole indique un interrupteur ouvert. Le circuit est donc ouvert : le courant ne peut pas circuler. La lampe est neuve et la pile est chargée, donc elles ne sont pas en cause. L'explication la plus probable est que l'interrupteur est ouvert. Jade doit le fermer. Sur le schéma, l'interrupteur fermé se dessine alors avec un trait continu."
+    },
+    {
+      "themeId": "Minecraft",
+      "titre": "Circuit de redstone dans Minecraft",
+      "objectifId": "obj1",
+      "enonce": "Dans Minecraft, Hugo construit un circuit de redstone. Un bloc de redstone donne l'énergie. Un levier permet d'allumer ou d'éteindre. La poudre de redstone transporte l'énergie. Une lampe de redstone s'allume au bout du circuit.",
+      "question": "Relie chaque élément du jeu à l'élément d'un vrai circuit électrique. Nomme ensuite le symbole normalisé de chaque élément réel.",
+      "reponse": "On compare le jeu à un vrai circuit, car chaque élément a le même rôle :\n- le bloc de redstone donne l'énergie : c'est le générateur (une pile). Symbole : un grand trait fin (+) et un petit trait épais (−) ;\n- le levier allume ou éteint : c'est l'interrupteur. Symbole : un trait levé (ouvert) ou continu (fermé) ;\n- la poudre de redstone transporte l'énergie : ce sont les fils de connexion. Symbole : des traits droits ;\n- la lampe de redstone reçoit l'énergie : c'est le récepteur, une lampe. Symbole : un cercle avec une croix à l'intérieur."
+    },
+    {
+      "themeId": "Musique (écouter)",
+      "titre": "Dans mon enceinte de musique",
+      "objectifId": "obj1",
+      "enonce": "Sarah ouvre son enceinte pour écouter de la musique. Dedans, elle trouve une batterie, un bouton marche-arrêt, une DEL (petite lumière qui indique que l'enceinte est allumée) et un haut-parleur. Règle : le générateur fournit l'énergie. Les récepteurs reçoivent l'énergie. L'interrupteur ouvre ou ferme le circuit.",
+      "question": "Classe les éléments de l'enceinte en trois groupes : générateur, récepteurs, interrupteur.",
+      "reponse": "On applique la règle donnée à chaque élément :\n- Générateur : la batterie. Elle fournit l'énergie électrique.\n- Récepteurs : la DEL et le haut-parleur. Ils reçoivent l'énergie. La DEL produit de la lumière, le haut-parleur produit du son.\n- Interrupteur : le bouton marche-arrêt. Il ouvre ou ferme le circuit."
+    },
+    {
+      "themeId": "Voiture",
+      "titre": "Tester la batterie d'une voiture",
+      "objectifId": "obj2",
+      "enonce": "Kenza veut mesurer la tension (la « force » électrique) de la batterie d'une voiture. La batterie indique 12 V. Règle : on branche un voltmètre en dérivation (aux deux bornes du dipôle). La borne V va vers la borne + du dipôle. La borne COM va vers la borne − du dipôle.",
+      "question": "Explique comment Kenza doit brancher son voltmètre. Indique la valeur qu'elle doit lire si la batterie est en bon état.",
+      "reponse": "D'après la règle, Kenza branche le voltmètre en dérivation, directement sur les deux bornes de la batterie. Elle relie la borne V du voltmètre à la borne + de la batterie. Elle relie la borne COM du voltmètre à la borne − de la batterie. Si la batterie est en bon état, elle lit environ 12 V, la valeur indiquée sur la batterie. La valeur affichée est positive car les bornes sont dans le bon sens."
+    },
+    {
+      "themeId": "Moto",
+      "titre": "Un signe moins sur la moto",
+      "objectifId": "obj2",
+      "enonce": "Yanis mesure la tension de la batterie de sa moto. Il branche son voltmètre aux deux bornes de la batterie. L'écran affiche −12,6 V. La batterie est pourtant en bon état.",
+      "question": "Propose une explication au signe moins affiché. Indique comment Yanis doit corriger son branchement.",
+      "reponse": "La batterie est en bon état et la valeur 12,6 V est normale. Le seul problème est le signe moins. L'explication la plus probable est que Yanis a inversé les fils. La borne COM du voltmètre est reliée à la borne + de la batterie. La borne V est reliée à la borne −. Pour corriger, Yanis doit relier la borne V à la borne + et la borne COM à la borne −. L'écran affichera alors 12,6 V."
+    },
+    {
+      "themeId": "Camion",
+      "titre": "Le bon calibre pour le camion",
+      "objectifId": "obj2",
+      "enonce": "Lucas mesure la tension de la batterie d'un camion. Cette batterie fournit environ 24 V. Son voltmètre propose trois calibres (valeurs maximales mesurables) : 2 V, 20 V et 200 V. Règle : on choisit le plus petit calibre supérieur à la tension à mesurer.",
+      "question": "Choisis le calibre que Lucas doit utiliser. Justifie ton choix.",
+      "reponse": "La tension à mesurer vaut environ 24 V. Le calibre 2 V est trop petit : 24 V est plus grand que 2 V. Le calibre 20 V est aussi trop petit : 24 V est plus grand que 20 V. Le calibre 200 V est plus grand que 24 V. C'est donc le plus petit calibre supérieur à 24 V. Lucas doit choisir le calibre 200 V. Il branche ensuite le voltmètre en dérivation, borne V vers le +, borne COM vers le −."
+    },
+    {
+      "themeId": "Mécanique",
+      "titre": "Trois essais à l'atelier mécanique",
+      "objectifId": "obj2",
+      "enonce": "À l'atelier de mécanique, Nathan teste le phare d'un scooter. Essai 1 : voltmètre branché aux deux bornes de la lampe. La lampe brille et l'écran affiche 6,0 V. Essai 2 : voltmètre branché aux deux bornes de la pile. L'écran affiche 6,2 V. Essai 3 : voltmètre placé dans la boucle, à la place d'un fil. La lampe s'éteint.",
+      "question": "Compare les trois essais de Nathan. Déduis-en la règle pour bien brancher un voltmètre.",
+      "reponse": "Dans les essais 1 et 2, le voltmètre est branché aux deux bornes d'un dipôle. Le circuit fonctionne et la mesure est correcte. Dans l'essai 3, le voltmètre est placé dans la boucle, en série. La lampe s'éteint : ce branchement empêche le circuit de fonctionner normalement. On en tire une règle générale : un voltmètre se branche en dérivation, aux deux bornes du dipôle étudié. Il ne doit jamais remplacer un fil du circuit."
+    },
+    {
+      "themeId": "Pêche",
+      "titre": "Lampe frontale pour la pêche",
+      "objectifId": "obj2",
+      "enonce": "Tom part à la pêche de nuit avec sa lampe frontale. La lampe éclaire très faiblement. Sur sa pile, il est écrit 4,5 V. Tom branche correctement un voltmètre aux bornes de la pile. L'écran affiche 2,1 V.",
+      "question": "Propose l'explication la plus probable de la faible lumière. Justifie avec la mesure.",
+      "reponse": "Une pile neuve de ce modèle doit donner environ 4,5 V. Le voltmètre est bien branché et il affiche seulement 2,1 V. La tension de la pile est donc beaucoup plus faible que la normale. L'explication la plus probable est que la pile est usée. Elle ne fournit plus assez d'énergie à la lampe. Tom doit remplacer la pile."
+    },
+    {
+      "themeId": "Escalade",
+      "titre": "Escalade et tension électrique",
+      "objectifId": "obj2",
+      "enonce": "En escalade, Maëlys veut connaître la hauteur entre le pied du mur et le sommet. Elle a besoin de deux points : le départ et l'arrivée. En électricité, une tension se mesure aussi entre deux points. Ces deux points sont les deux bornes d'un dipôle.",
+      "question": "Explique, avec l'exemple de l'escalade, pourquoi le voltmètre se branche aux deux bornes d'un dipôle.",
+      "reponse": "Pour connaître la hauteur du mur, Maëlys compare deux points : le pied du mur et le sommet. Un seul point ne suffit pas. La tension électrique fonctionne de la même façon. C'est une différence entre deux points du circuit. Le voltmètre doit donc toucher ces deux points en même temps. C'est pour cela qu'on le branche en dérivation, avec un fil sur chaque borne du dipôle. La borne V va vers le + et la borne COM va vers le −."
     }
   ]
 }

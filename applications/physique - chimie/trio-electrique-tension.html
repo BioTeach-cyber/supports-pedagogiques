@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le trio électrique – Mission Sono</title>
+<style>
+/* =========================================================
+   1. VARIABLES DE COULEURS (charte graphique)
+   ========================================================= */
+:root {
+  --bleu: #53a4db;
+  --vert: #7fbc48;
+  --violet: #a6539b;
+  --orange: #f3912b;
+  --gris: #b7b7b7;
+  --rouge: #e62d32;
+  --rose: #ee7bab;
+  --rose-genially: #161213;
+  --jaune: #f4d32e;
+  --marron: #a5706c;
+  --noir: #494949;
+  --fond: #ffffff;
+  --rayon: 0.8rem;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; min-height: 100%; }
+body.embedded { overflow: hidden; }
+body {
+  background: var(--fond);
+  color: var(--noir);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+  line-height: 1.5;
+}
+.conteneur { width: 100%; max-width: 62rem; margin: 0 auto; padding: 0.8rem; background: var(--fond); }
+h1, h2, h3 { line-height: 1.25; }
+button { font-family: inherit; font-size: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* =========================================================
+   3. EN-TÊTE ET NAVIGATION
+   ========================================================= */
+header { text-align: center; padding: 0.6rem 0 0.8rem; border-bottom: 4px solid var(--vert); }
+header h1 { font-size: clamp(1.3rem, 4.5vw, 2rem); color: var(--noir); }
+header h1 span { color: var(--vert); }
+.sous-titre { font-size: 0.95em; }
+
+nav.onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0.8rem 0; }
+.onglet {
+  border: 2px solid var(--vert); background: var(--fond); color: var(--noir);
+  border-radius: var(--rayon); padding: 0.5rem 0.3rem; font-weight: 600; font-size: 0.9em;
+}
+.onglet.actif { background: var(--vert); color: #fff; }
+.onglet .fait { color: var(--vert); font-weight: bold; }
+.onglet.actif .fait { color: #fff; }
+@media (max-width: 34rem) { nav.onglets { grid-template-columns: repeat(2, 1fr); } }
+
+/* =========================================================
+   4. BLOCS GÉNÉRIQUES
+   ========================================================= */
+.mission { display: none; }
+.mission.visible { display: block; animation: apparition 0.3s ease; }
+@keyframes apparition { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.contexte {
+  border-left: 6px solid var(--orange); background: var(--fond);
+  padding: 0.7rem 0.9rem; margin-bottom: 0.9rem; border-radius: 0 var(--rayon) var(--rayon) 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.contexte strong { color: var(--noir); }
+.titre-mission { color: var(--vert); font-size: clamp(1.15rem, 3.5vw, 1.5rem); margin-bottom: 0.4rem; }
+.consigne { font-weight: 600; margin-bottom: 0.7rem; }
+
+.bouton {
+  background: var(--vert); color: #fff; border: none; border-radius: var(--rayon);
+  padding: 0.6rem 1.1rem; font-weight: bold;
+}
+.bouton.secondaire { background: var(--fond); color: var(--noir); border: 2px solid var(--vert); }
+.bouton:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.retour {
+  margin-top: 0.8rem; padding: 0.7rem 0.9rem; border-radius: var(--rayon);
+  border: 2px solid var(--gris); min-height: 2.8rem;
+}
+.retour.ok { border-color: var(--vert); }
+.retour.ko { border-color: var(--rouge); }
+.retour.info { border-color: var(--orange); }
+.retour:empty { display: none; }
+
+.badge {
+  display: inline-block; background: var(--jaune); color: var(--noir);
+  font-weight: bold; padding: 0.15rem 0.6rem; border-radius: 1rem; font-size: 0.9em;
+}
+
+/* =========================================================
+   5. MISSION 1 : ASSOCIATIONS
+   ========================================================= */
+.grille-association { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.colonne h3 { font-size: 1em; color: var(--vert); margin-bottom: 0.4rem; text-align: center; }
+.liste-cartes { display: grid; gap: 0.45rem; }
+.colonne-symboles .liste-cartes { grid-template-columns: repeat(2, 1fr); }
+.carte {
+  background: var(--fond); border: 2px solid var(--gris); border-radius: var(--rayon);
+  padding: 0.45rem; color: var(--noir); text-align: left; min-height: 3.2rem;
+  display: flex; align-items: center; gap: 0.4rem; transition: transform 0.15s;
+}
+.carte small { display: block; font-size: 0.8em; }
+.carte svg { width: 100%; max-width: 6rem; height: auto; margin: 0 auto; display: block; }
+.carte.selection { border-color: var(--vert); border-width: 3px; transform: scale(1.03); }
+.carte.trouvee { border-color: var(--vert); opacity: 0.55; cursor: default; }
+.carte.erreur { border-color: var(--rouge); animation: secousse 0.35s; }
+@keyframes secousse { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* =========================================================
+   6. MISSION 2 : DÉTECTIVE
+   ========================================================= */
+.cadre-schema {
+  border: 2px solid var(--vert); border-radius: var(--rayon); padding: 0.5rem;
+  max-width: 26rem; margin: 0 auto 0.7rem;
+}
+.cadre-schema svg { width: 100%; height: auto; display: block; }
+.choix-reponse { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+.choix-reponse .bouton { min-width: 8rem; }
+.compteur { text-align: center; margin-bottom: 0.4rem; }
+
+/* =========================================================
+   7. MISSION 3 : LABO VOLTMÈTRE
+   ========================================================= */
+.labo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0.9rem; }
+@media (max-width: 44rem) { .labo { grid-template-columns: 1fr; } }
+
+.panneau { border: 2px solid var(--vert); border-radius: var(--rayon); padding: 0.6rem; }
+.panneau svg { width: 100%; height: auto; display: block; }
+
+.multimetre {
+  border: 3px solid var(--noir); border-radius: 1rem; padding: 0.6rem;
+  margin-top: 0.6rem; text-align: center;
+}
+.ecran {
+  font-family: "Courier New", monospace; font-size: clamp(1.8rem, 7vw, 2.6rem); font-weight: bold;
+  background: var(--fond); border: 3px solid var(--vert); border-radius: 0.5rem;
+  padding: 0.2rem 0.5rem; letter-spacing: 0.1em; color: var(--noir);
+}
+.ecran-unite { font-size: 0.9em; }
+
+.reglage { margin-bottom: 0.65rem; }
+.reglage-titre { font-weight: 700; font-size: 0.92em; margin-bottom: 0.25rem; }
+.segments { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.segment {
+  flex: 1 1 auto; border: 2px solid var(--vert); background: var(--fond); color: var(--noir);
+  border-radius: 0.6rem; padding: 0.35rem 0.5rem; font-size: 0.9em; font-weight: 600;
+}
+.segment.actif { background: var(--vert); color: #fff; }
+
+table.mesures { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.92em; }
+table.mesures th, table.mesures td { border: 2px solid var(--gris); padding: 0.35rem; text-align: center; }
+table.mesures th { color: var(--noir); background: var(--fond); }
+table.mesures td.rempli { border-color: var(--vert); font-weight: bold; }
+
+#zoneInduction { margin-top: 0.8rem; }
+
+/* =========================================================
+   8. MISSION 4 : QUIZ
+   ========================================================= */
+.question-quiz { font-weight: 700; margin-bottom: 0.6rem; }
+.liste-propositions { display: grid; gap: 0.45rem; }
+.proposition {
+  text-align: left; background: var(--fond); color: var(--noir);
+  border: 2px solid var(--vert); border-radius: var(--rayon); padding: 0.55rem 0.8rem;
+}
+.proposition.bonne { border-color: var(--vert); border-width: 3px; }
+.proposition.mauvaise { border-color: var(--rouge); border-width: 3px; }
+.diplome {
+  text-align: center; border: 4px dashed var(--jaune); border-radius: 1rem; padding: 1rem; margin-top: 0.8rem;
+}
+.diplome h3 { color: var(--vert); font-size: 1.3em; }
+
+footer { text-align: center; font-size: 0.8em; margin-top: 1.2rem; padding-top: 0.5rem; border-top: 2px solid var(--gris); }
+</style>
+</head>
+<body>
+<div class="conteneur">
+
+  <!-- ===================== EN-TÊTE ===================== -->
+  <header>
+    <h1>⚡ Le trio électrique : <span>Mission Sono</span></h1>
+    <p class="sous-titre">Avant de brancher, on comprend ! Score : <span class="badge" id="scoreGlobal">0 ⭐</span></p>
+  </header>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav class="onglets" aria-label="Missions">
+    <button class="onglet actif" data-cible="mission1">🔌 1. Le matériel <span class="fait" id="fait1"></span></button>
+    <button class="onglet" data-cible="mission2">🔍 2. Détective <span class="fait" id="fait2"></span></button>
+    <button class="onglet" data-cible="mission3">📟 3. Voltmètre <span class="fait" id="fait3"></span></button>
+    <button class="onglet" data-cible="mission4">🎤 4. Bilan <span class="fait" id="fait4"></span></button>
+  </nav>
+
+  <main>
+    <!-- ===================== MISSION 1 ===================== -->
+    <section class="mission visible" id="mission1" aria-labelledby="t1">
+      <div class="contexte">
+        🎶 <strong>Fête de fin d'année :</strong> le matériel est arrivé sous le préau. Le prof de physique annonce :
+        « Pour dessiner un circuit, on n'utilise pas des dessins d'enceintes ou de guirlandes. On utilise des
+        <strong>symboles normalisés</strong>, les mêmes dans le monde entier ! »
+      </div>
+      <h2 class="titre-mission" id="t1">Mission 1 : Reconnais le matériel</h2>
+      <p class="consigne">👉 Clique sur un <u>nom</u>, puis sur le <u>symbole</u> qui lui correspond.</p>
+      <div class="grille-association">
+        <div class="colonne">
+          <h3>Le matériel</h3>
+          <div class="liste-cartes" id="listeNoms"></div>
+        </div>
+        <div class="colonne colonne-symboles">
+          <h3>Le symbole</h3>
+          <div class="liste-cartes" id="listeSymboles"></div>
+        </div>
+      </div>
+      <div class="retour" id="retour1" aria-live="polite"></div>
+    </section>
+
+    <!-- ===================== MISSION 2 ===================== -->
+    <section class="mission" id="mission2" aria-labelledby="t2">
+      <div class="contexte">
+        🕵️ <strong>Le proviseur adjoint</strong> a retrouvé les schémas de l'an dernier. Avant de brancher quoi que ce soit,
+        il faut savoir <strong>lire un schéma</strong>. Rappel de la règle : <em>pour qu'une lampe s'allume, il faut un générateur
+        et une <strong>boucle fermée</strong>, sans coupure.</em>
+      </div>
+      <h2 class="titre-mission" id="t2">Mission 2 : Le détective du circuit</h2>
+      <p class="compteur" id="compteur2"></p>
+      <div class="cadre-schema" id="schema2"></div>
+      <p class="consigne" style="text-align:center">La lampe va-t-elle s'allumer ?</p>
+      <div class="choix-reponse">
+        <button class="bouton" id="btnOui">💡 Oui</button>
+        <button class="bouton secondaire" id="btnNon">⚫ Non</button>
+      </div>
+      <div class="retour" id="retour2" aria-live="polite"></div>
+      <p style="text-align:center;margin-top:0.6rem">
+        <button class="bouton" id="btnSuivant2" hidden>Schéma suivant ➜</button>
+      </p>
+    </section>
+
+    <!-- ===================== MISSION 3 ===================== -->
+    <section class="mission" id="mission3" aria-labelledby="t3">
+      <div class="contexte">
+        📟 <strong>Labo :</strong> on teste d'abord avec une pile de <strong>4,5 V</strong>, comme dans une télécommande. Ton outil :
+        le <strong>multimètre</strong> réglé en <strong>voltmètre</strong>. Rappel : la tension se mesure <strong>aux bornes</strong> d'un dipôle,
+        donc le voltmètre se branche <strong>en dérivation</strong>.
+      </div>
+      <h2 class="titre-mission" id="t3">Mission 3 : Mesure la tension</h2>
+      <p class="consigne">👉 Règle le voltmètre, puis enregistre <strong>6 mesures correctes</strong> : chaque dipôle, interrupteur fermé ET ouvert.</p>
+
+      <div class="labo">
+        <!-- Schéma + multimètre -->
+        <div class="panneau">
+          <div id="circuit3" role="img" aria-label="Schéma du circuit avec le voltmètre"></div>
+          <div class="multimetre">
+            <div class="ecran" aria-live="polite"><span id="ecran">0,00</span> <span class="ecran-unite" id="ecranUnite">V</span></div>
+            <p id="indicateurLampe" aria-live="polite">Lampe allumée</p>
+          </div>
+        </div>
+
+        <!-- Réglages -->
+        <div class="panneau">
+          <div class="reglage">
+            <p class="reglage-titre">① Interrupteur</p>
+            <div class="segments" data-reglage="ferme">
+              <button class="segment actif" data-valeur="oui">Fermé</button>
+              <button class="segment" data-valeur="non">Ouvert</button>
+            </div>
+          </div>
+          <div class="reglage">
+            <p class="reglage-titre">② Je mesure la tension aux bornes de…</p>
+            <div class="segments" data-reglage="dipole">
+              <button class="segment actif" data-valeur="pile">la pile</button>
+              <button class="segment" data-valeur="lampe">la lampe</button>
+              <button class="segment" data-valeur="interrupteur">l'interrupteur</button>
+            </div>
+          </div>
+          <div class="reglage">
+            <p class="reglage-titre">③ Je branche le voltmètre…</p>
+            <div class="segments" data-reglage="branchement">
+              <button class="segment" data-valeur="serie">en série</button>
+              <button class="segment actif" data-valeur="derivation">en dérivation</button>
+            </div>
+          </div>
+          <div class="reglage">
+            <p class="reglage-titre">④ Du côté de la borne + de la pile, je branche la borne…</p>
+            <div class="segments" data-reglage="sens">
+              <button class="segment actif" data-valeur="V">V (fil rouge)</button>
+              <button class="segment" data-valeur="COM">COM (fil noir)</button>
+            </div>
+          </div>
+          <div class="reglage">
+            <p class="reglage-titre">⑤ Position du bouton (calibre)</p>
+            <div class="segments" data-reglage="calibre">
+              <button class="segment" data-valeur="mv">V⎓ 200 mV</button>
+              <button class="segment actif" data-valeur="v20">V⎓ 20 V</button>
+              <button class="segment" data-valeur="vac">V~ 600 V</button>
+              <button class="segment" data-valeur="a">A⎓ 10 A</button>
+            </div>
+          </div>
+          <button class="bouton" id="btnEnregistrer" style="width:100%">📝 Enregistrer la mesure</button>
+        </div>
+      </div>
+
+      <div class="retour" id="retour3" aria-live="polite"></div>
+
+      <table class="mesures" aria-label="Tableau des mesures">
+        <thead><tr><th>Interrupteur</th><th>U pile</th><th>U lampe</th><th>U interrupteur</th></tr></thead>
+        <tbody>
+          <tr><th>Fermé</th><td id="m-oui-pile">?</td><td id="m-oui-lampe">?</td><td id="m-oui-interrupteur">?</td></tr>
+          <tr><th>Ouvert</th><td id="m-non-pile">?</td><td id="m-non-lampe">?</td><td id="m-non-interrupteur">?</td></tr>
+        </tbody>
+      </table>
+
+      <div id="zoneInduction" hidden>
+        <p class="question-quiz">🧠 Observe ton tableau. Interrupteur <u>ouvert</u> : quel dipôle, en plus de la pile, présente la même tension que la pile ?</p>
+        <div class="liste-propositions" id="propositionsInduction"></div>
+        <div class="retour" id="retourInduction" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===================== MISSION 4 ===================== -->
+    <section class="mission" id="mission4" aria-labelledby="t4">
+      <div class="contexte">
+        🎤 <strong>Dernière vérification</strong> avant le feu vert du proviseur adjoint : 4,5 V ou 230 V, quelle différence ?
+        Prouve que tu « branches uniquement ce que tu comprends » !
+      </div>
+      <h2 class="titre-mission" id="t4">Mission 4 : Le bilan du 230 V</h2>
+      <p class="compteur" id="compteur4"></p>
+      <div id="zoneQuiz">
+        <p class="question-quiz" id="question4"></p>
+        <div class="liste-propositions" id="propositions4"></div>
+        <div class="retour" id="retour4" aria-live="polite"></div>
+        <p style="text-align:center;margin-top:0.6rem">
+          <button class="bouton" id="btnSuivant4" hidden>Question suivante ➜</button>
+        </p>
+      </div>
+      <div id="diplome" class="diplome" hidden></div>
+    </section>
+  </main>
+
+  <footer>Physique-chimie 3e · Tension, intensité, résistance : le trio électrique</footer>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   0. OUTILS ET SCORE GLOBAL
+   ========================================================= */
+let scoreGlobal = 0;
+const missionsTerminees = new Set();
+
+function ajouterPoints(points) {
+  scoreGlobal += points;
+  document.getElementById("scoreGlobal").textContent = scoreGlobal + " ⭐";
+}
+function terminerMission(numero) {
+  if (missionsTerminees.has(numero)) return;
+  missionsTerminees.add(numero);
+  document.getElementById("fait" + numero).textContent = "✔";
+}
+function melanger(tableau) {
+  const copie = [...tableau];
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+  }
+  return copie;
+}
+function afficherRetour(id, texte, type) {
+  const zone = document.getElementById(id);
+  zone.className = "retour " + (type || "");
+  zone.innerHTML = texte;
+}
+function nombreFrancais(valeur) {
+  return valeur.toFixed(2).replace(".", ",");
+}
+
+const applicationIntegree = window.parent !== window;
+function signalerHauteurApplication() {
+  if (!applicationIntegree) return;
+  const hauteur = Math.ceil(document.documentElement.scrollHeight);
+  window.parent.postMessage({ type: "application-height", height: hauteur }, window.location.origin);
+}
+
+if (applicationIntegree) {
+  document.body.classList.add("embedded");
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || event.data?.type !== "application-height-request") return;
+    signalerHauteurApplication();
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(signalerHauteurApplication).observe(document.body);
+  window.addEventListener("load", signalerHauteurApplication);
+  window.addEventListener("resize", signalerHauteurApplication);
+}
+
+/* =========================================================
+   1. NAVIGATION PAR ONGLETS
+   ========================================================= */
+document.querySelectorAll(".onglet").forEach((onglet) => {
+  onglet.addEventListener("click", () => {
+    document.querySelectorAll(".onglet").forEach((o) => o.classList.remove("actif"));
+    document.querySelectorAll(".mission").forEach((m) => m.classList.remove("visible"));
+    onglet.classList.add("actif");
+    document.getElementById(onglet.dataset.cible).classList.add("visible");
+    requestAnimationFrame(signalerHauteurApplication);
+  });
+});
+
+/* =========================================================
+   2. BIBLIOTHÈQUE DE SYMBOLES NORMALISÉS (SVG)
+   Chaque symbole est dessiné horizontalement, centré sur (0,0),
+   et s'étend de x = -30 à x = +30 (bornes de branchement).
+   ========================================================= */
+const C = {
+  noir: "#494949", rouge: "#e62d32", jaune: "#f4d32e",
+  vert: "#53a4db", vert: "#7fbc48", blanc: "#ffffff"
+};
+const TRAIT = `stroke="${C.noir}" stroke-width="3" fill="none" stroke-linecap="round"`;
+
+/* Texte qui reste lisible même si le symbole est tourné */
+function texteDroit(contenu, x, y, rotation, taille) {
+  return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"
+    font-family="Arial" font-weight="bold" font-size="${taille || 15}" fill="${C.noir}"
+    transform="rotate(${-rotation} ${x} ${y})">${contenu}</text>`;
+}
+
+/* Renvoie le dessin d'un composant (coordonnées locales) */
+function composant(type, options) {
+  const rot = (options && options.rot) || 0;
+  const allumee = options && options.allumee;
+  switch (type) {
+    case "pile":
+      return `<line x1="-30" y1="0" x2="-5" y2="0" ${TRAIT}/>
+        <line x1="-5" y1="-16" x2="-5" y2="16" ${TRAIT}/>
+        <line x1="5" y1="-9" x2="5" y2="9" stroke="${C.noir}" stroke-width="6"/>
+        <line x1="5" y1="0" x2="30" y2="0" ${TRAIT}/>
+        ${texteDroit("+", 15, -13, rot, 14)}`;
+    case "lampe":
+      return `<line x1="-30" y1="0" x2="-14" y2="0" ${TRAIT}/>
+        ${allumee ? `<circle r="21" fill="none" stroke="${C.jaune}" stroke-width="5" opacity="0.7"/>` : ""}
+        <circle r="14" fill="${allumee ? C.jaune : C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        <line x1="-9.9" y1="-9.9" x2="9.9" y2="9.9" ${TRAIT}/>
+        <line x1="-9.9" y1="9.9" x2="9.9" y2="-9.9" ${TRAIT}/>
+        <line x1="14" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+    case "interOuvert":
+      return `<line x1="-30" y1="0" x2="-14" y2="0" ${TRAIT}/>
+        <circle cx="-14" r="2.5" fill="${C.noir}"/>
+        <line x1="-14" y1="0" x2="11" y2="-15" ${TRAIT}/>
+        <circle cx="14" r="2.5" fill="${C.noir}"/>
+        <line x1="14" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+    case "interFerme":
+      return `<line x1="-30" y1="0" x2="30" y2="0" ${TRAIT}/>
+        <circle cx="-14" r="2.5" fill="${C.noir}"/>
+        <circle cx="14" r="2.5" fill="${C.noir}"/>`;
+    case "moteur":
+      return `<line x1="-30" y1="0" x2="-14" y2="0" ${TRAIT}/>
+        <circle r="14" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        ${texteDroit("M", 0, 1, rot)}
+        <line x1="14" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+    case "del":
+      return `<line x1="-30" y1="0" x2="-9" y2="0" ${TRAIT}/>
+        <polygon points="-9,-11 -9,11 9,0" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="9" y1="-11" x2="9" y2="11" ${TRAIT}/>
+        <line x1="9" y1="0" x2="30" y2="0" ${TRAIT}/>
+        <line x1="0" y1="-13" x2="8" y2="-22" stroke="${C.noir}" stroke-width="2"/>
+        <polyline points="3,-22 8,-22 8,-17" fill="none" stroke="${C.noir}" stroke-width="2"/>
+        <line x1="7" y1="-11" x2="15" y2="-20" stroke="${C.noir}" stroke-width="2"/>
+        <polyline points="10,-20 15,-20 15,-15" fill="none" stroke="${C.noir}" stroke-width="2"/>`;
+    case "resistance":
+      return `<line x1="-30" y1="0" x2="-16" y2="0" ${TRAIT}/>
+        <rect x="-16" y="-7" width="32" height="14" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        <line x1="16" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+    case "voltmetre":
+    case "amperemetre":
+      return `<line x1="-30" y1="0" x2="-14" y2="0" ${TRAIT}/>
+        <circle r="14" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        ${texteDroit(type === "voltmetre" ? "V" : "A", 0, 1, rot)}
+        <line x1="14" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+    case "coupure":
+      return `<line x1="-30" y1="0" x2="-12" y2="0" ${TRAIT}/>
+        <circle cx="-12" r="3" fill="${C.noir}"/>
+        <circle cx="12" r="3" fill="${C.noir}"/>
+        <line x1="12" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+    default:
+      return `<line x1="-30" y1="0" x2="30" y2="0" ${TRAIT}/>`;
+  }
+}
+
+/* Place un composant à une position (cx, cy) avec une rotation */
+function placer(type, cx, cy, rotation, options) {
+  const opts = Object.assign({}, options, { rot: rotation });
+  return `<g transform="translate(${cx} ${cy}) rotate(${rotation})">${composant(type, opts)}</g>`;
+}
+
+/* Dessine un circuit rectangulaire : chaque côté reçoit un composant ou un simple fil */
+function circuitRectangle(cotes, limites, options) {
+  const { G, D, H, B } = limites;
+  const milieuX = (G + D) / 2, milieuY = (H + B) / 2;
+  const segments = {
+    haut:   { horizontal: true,  fixe: H, debut: G, fin: D, centre: milieuX },
+    bas:    { horizontal: true,  fixe: B, debut: G, fin: D, centre: milieuX },
+    gauche: { horizontal: false, fixe: G, debut: H, fin: B, centre: milieuY },
+    droite: { horizontal: false, fixe: D, debut: H, fin: B, centre: milieuY }
+  };
+  let dessin = "";
+  Object.entries(segments).forEach(([nomCote, s]) => {
+    const type = cotes[nomCote] || "fil";
+    const ligne = (a, b) => s.horizontal
+      ? `<line x1="${a}" y1="${s.fixe}" x2="${b}" y2="${s.fixe}" ${TRAIT}/>`
+      : `<line x1="${s.fixe}" y1="${a}" x2="${s.fixe}" y2="${b}" ${TRAIT}/>`;
+    if (type === "fil") {
+      dessin += ligne(s.debut, s.fin);
+    } else {
+      dessin += ligne(s.debut, s.centre - 30) + ligne(s.centre + 30, s.fin);
+      dessin += s.horizontal
+        ? placer(type, s.centre, s.fixe, 0, options)
+        : placer(type, s.fixe, s.centre, 90, options);
+    }
+  });
+  return dessin;
+}
+
+/* =========================================================
+   3. MISSION 1 : ASSOCIER MATÉRIEL ET SYMBOLE
+   ========================================================= */
+const MATERIEL = [
+  { id: "pile", nom: "Pile 4,5 V (générateur)", aide: "comme dans la télécommande", indice: "deux traits : un grand (+) et un petit épais (−)" },
+  { id: "lampe", nom: "Lampe", aide: "une ampoule de la guirlande", indice: "un rond avec une croix dedans" },
+  { id: "interOuvert", nom: "Interrupteur ouvert", aide: "le circuit est coupé", indice: "un trait levé, comme une porte ouverte" },
+  { id: "interFerme", nom: "Interrupteur fermé", aide: "le courant passe", indice: "un trait continu entre deux points" },
+  { id: "moteur", nom: "Moteur", aide: "le ventilateur de la machine à brouillard", indice: "un rond avec la lettre M" },
+  { id: "del", nom: "DEL", aide: "les jeux de lumière LED", indice: "un triangle, une barre et deux flèches (la lumière qui sort)" },
+  { id: "resistance", nom: "Résistance", aide: "elle freine le courant", indice: "un petit rectangle" },
+  { id: "voltmetre", nom: "Voltmètre", aide: "il mesure la tension", indice: "un rond avec la lettre V" }
+];
+let nomSelectionne = null;
+let associationsTrouvees = 0;
+
+function initMission1() {
+  const listeNoms = document.getElementById("listeNoms");
+  const listeSymboles = document.getElementById("listeSymboles");
+
+  melanger(MATERIEL).forEach((element) => {
+    const carte = document.createElement("button");
+    carte.className = "carte";
+    carte.dataset.id = element.id;
+    carte.innerHTML = `<span><strong>${element.nom}</strong><small>${element.aide}</small></span>`;
+    carte.addEventListener("click", () => choisirNom(carte));
+    listeNoms.appendChild(carte);
+  });
+
+  melanger(MATERIEL).forEach((element, index) => {
+    const carte = document.createElement("button");
+    carte.className = "carte";
+    carte.dataset.id = element.id;
+    carte.setAttribute("aria-label", "Symbole numéro " + (index + 1));
+    carte.innerHTML = `<svg viewBox="-36 -26 72 52" aria-hidden="true">${composant(element.id, {})}</svg>`;
+    carte.addEventListener("click", () => choisirSymbole(carte));
+    listeSymboles.appendChild(carte);
+  });
+}
+
+function choisirNom(carte) {
+  if (carte.classList.contains("trouvee")) return;
+  document.querySelectorAll("#listeNoms .carte").forEach((c) => c.classList.remove("selection"));
+  carte.classList.add("selection");
+  nomSelectionne = carte;
+}
+
+function choisirSymbole(carteSymbole) {
+  if (carteSymbole.classList.contains("trouvee")) return;
+  if (!nomSelectionne) {
+    afficherRetour("retour1", "👆 Clique d'abord sur un <strong>nom</strong> dans la colonne de gauche.", "info");
+    return;
+  }
+  const element = MATERIEL.find((m) => m.id === nomSelectionne.dataset.id);
+
+  if (carteSymbole.dataset.id === nomSelectionne.dataset.id) {
+    [nomSelectionne, carteSymbole].forEach((c) => {
+      c.classList.remove("selection");
+      c.classList.add("trouvee");
+      c.disabled = true;
+    });
+    associationsTrouvees++;
+    ajouterPoints(1);
+    afficherRetour("retour1", `✅ Bravo ! C'est bien le symbole : <strong>${element.nom}</strong>.`, "ok");
+    nomSelectionne = null;
+
+    if (associationsTrouvees === MATERIEL.length) {
+      terminerMission(1);
+      afficherRetour("retour1",
+        `🎉 <strong>Mission 1 réussie !</strong> Tu connais les symboles normalisés.<br>
+        À retenir : un <strong>dipôle</strong> est un composant qui a <strong>2 bornes</strong> (2 « pattes » de branchement).
+        Tous les symboles ci-dessus sont des dipôles. ➜ Passe à la mission 2.`, "ok");
+    }
+  } else {
+    carteSymbole.classList.add("erreur");
+    setTimeout(() => carteSymbole.classList.remove("erreur"), 400);
+    afficherRetour("retour1",
+      `❌ Le symbole choisi ne correspond pas à « ${element.nom} ».<br>💡 Indice : cherche ${element.indice}.`, "ko");
+  }
+}
+
+/* =========================================================
+   4. MISSION 2 : DÉTECTIVE DU CIRCUIT (raisonnement déductif)
+   ========================================================= */
+const LIMITES_M2 = { G: 60, D: 240, H: 60, B: 170 };
+const CAS_DETECTIVE = [
+  { cotes: { gauche: "pile", haut: "lampe", droite: "interFerme" }, allume: true,
+    explication: "Il y a un générateur (la pile), et la boucle est fermée : l'interrupteur est fermé. Le courant circule." },
+  { cotes: { gauche: "pile", haut: "lampe", droite: "interOuvert" }, allume: false,
+    explication: "L'interrupteur est <strong>ouvert</strong> : la boucle est coupée, le courant ne circule pas." },
+  { cotes: { haut: "lampe", droite: "interFerme" }, allume: false,
+    explication: "Il n'y a <strong>aucun générateur</strong> ! Sans pile ni prise, rien ne fait circuler le courant." },
+  { cotes: { gauche: "pile", haut: "lampe", bas: "coupure" }, allume: false,
+    explication: "Un fil est <strong>débranché</strong> en bas : la boucle est ouverte. C'est comme une rallonge mal enfoncée dans la prise." },
+  { cotes: { gauche: "pile", haut: "lampe", droite: "interFerme", bas: "moteur" }, allume: true,
+    explication: "La boucle est fermée, avec une pile. Le courant traverse la lampe ET le moteur, l'un après l'autre." },
+  { cotes: { gauche: "pile", haut: "lampe", droite: "interFerme" }, courtCircuit: true, allume: false,
+    explication: "Un fil relie directement les deux bornes de la lampe : c'est un <strong>court-circuit</strong>. Le courant passe par le fil et évite la lampe. ⚠️ Avec une prise, c'est ce qui fait chauffer les fils et disjoncter !" },
+  { cotes: { gauche: "pile", haut: "interFerme", droite: "lampe", bas: "interOuvert" }, allume: false,
+    explication: "Il y a deux interrupteurs. Celui du bas est <strong>ouvert</strong> : il suffit d'une seule coupure pour que tout s'arrête." },
+  { cotes: { gauche: "pile", haut: "interFerme", droite: "lampe", bas: "resistance" }, allume: true,
+    explication: "La boucle est fermée, avec une pile. La résistance freine un peu le courant, mais elle ne le coupe pas : la lampe brille (un peu moins fort)." }
+];
+let ordreCas = melanger(CAS_DETECTIVE);
+let indexCas = 0;
+let bonnesReponses2 = 0;
+let casRepondu = false;
+
+function dessinerCas(cas, allumee) {
+  let dessin = circuitRectangle(cas.cotes, LIMITES_M2, { allumee: allumee });
+  if (cas.courtCircuit) {
+    dessin += `<path d="M 130 60 V 18 H 170 V 60" ${TRAIT}/>
+      <circle cx="130" cy="60" r="4" fill="${C.noir}"/><circle cx="170" cy="60" r="4" fill="${C.noir}"/>`;
+  }
+  return `<svg viewBox="0 0 300 200" role="img" aria-label="Schéma de circuit électrique">${dessin}</svg>`;
+}
+
+function afficherCas2() {
+  const cas = ordreCas[indexCas];
+  casRepondu = false;
+  document.getElementById("compteur2").innerHTML = `Schéma <span class="badge">${indexCas + 1} / ${ordreCas.length}</span>`;
+  document.getElementById("schema2").innerHTML = dessinerCas(cas, false);
+  document.getElementById("btnOui").disabled = false;
+  document.getElementById("btnNon").disabled = false;
+  document.getElementById("btnSuivant2").hidden = true;
+  afficherRetour("retour2", "", "");
+}
+
+function repondre2(reponseOui) {
+  if (casRepondu || indexCas >= ordreCas.length) return;
+  casRepondu = true;
+  const cas = ordreCas[indexCas];
+  const juste = (reponseOui === cas.allume);
+
+  document.getElementById("schema2").innerHTML = dessinerCas(cas, cas.allume);
+  document.getElementById("btnOui").disabled = true;
+  document.getElementById("btnNon").disabled = true;
+
+  if (juste) {
+    bonnesReponses2++;
+    ajouterPoints(2);
+    afficherRetour("retour2", `✅ <strong>Bien vu !</strong> ${cas.explication}`, "ok");
+  } else {
+    afficherRetour("retour2", `❌ <strong>Pas tout à fait.</strong> ${cas.explication}`, "ko");
+  }
+
+  const btn = document.getElementById("btnSuivant2");
+  btn.hidden = false;
+  btn.textContent = (indexCas === ordreCas.length - 1) ? "Voir mon résultat ➜" : "Schéma suivant ➜";
+}
+
+function suivant2() {
+  if (!casRepondu || indexCas >= ordreCas.length) return;
+  if (indexCas < ordreCas.length - 1) {
+    indexCas++;
+    afficherCas2();
+  } else {
+    terminerMission(2);
+    document.getElementById("btnOui").disabled = true;
+    document.getElementById("btnNon").disabled = true;
+    document.getElementById("btnSuivant2").hidden = true;
+    afficherRetour("retour2",
+      `🏁 <strong>Mission 2 terminée : ${bonnesReponses2} / ${ordreCas.length}</strong>.<br>
+      <strong>La règle à retenir :</strong> pour qu'un courant circule, il faut une <strong>boucle fermée</strong>
+      contenant un <strong>générateur</strong>, sans coupure et sans court-circuit. ➜ Passe au labo voltmètre !`, "ok");
+  }
+}
+
+/* =========================================================
+   5. MISSION 3 : LABO VOLTMÈTRE (simulateur)
+   ========================================================= */
+const TENSION_PILE = 4.5;
+const LIMITES_M3 = { G: 70, D: 270, H: 60, B: 190 };
+
+const DIPOLES = {
+  pile: { nom: "la pile" },
+  lampe: { nom: "la lampe" },
+  interrupteur: { nom: "l'interrupteur" }
+};
+
+const etat = {
+  ferme: true,
+  dipole: "pile",
+  branchement: "derivation",
+  mode: "continu",
+  calibre: 20,
+  inverse: false
+};
+let mesuresReleves = [];
+let inductionRepondue = false;
+
+/* Calcule ce que le voltmètre doit afficher */
+function calculerAffichage() {
+  if (etat.mode === "intensite") {
+    if (etat.branchement === "derivation") {
+      return { texte: "ERREUR", lampe: false, court: true, valide: false,
+        message: "⚠️ <strong>Court-circuit !</strong> Le calibre A⎓ placé en dérivation se comporte comme un fil. Dans la réalité, le fusible du multimètre pourrait griller. Pour mesurer une tension, choisis V⎓." };
+    }
+    return { texte: "---", lampe: etat.ferme, court: false, valide: false,
+      message: "ℹ️ Le calibre A⎓ mesure l'intensité en série, pas la tension. Choisis un calibre V⎓ et branche le multimètre en dérivation." };
+  }
+
+  /* Voltmètre en série : il bloque le courant */
+  if (etat.branchement === "serie") {
+    const valeurSerie = etat.dipole === "pile" ? TENSION_PILE : 0;
+    return { texte: "0.00", lampe: false, court: false, valide: false, valeur: valeurSerie,
+      message: "🤔 Le branchement en série est incorrect : un voltmètre a une <strong>très grande résistance</strong> et bloque presque tout le courant. Il se branche <strong>en dérivation</strong> (en parallèle), aux bornes du dipôle." };
+  }
+
+  /* Mode alternatif sur une pile */
+  if (etat.mode === "alternatif") {
+    return { texte: "0.00", lampe: etat.ferme, court: false, valide: false,
+      message: "🤔 Le voltmètre affiche 0 alors que la pile fonctionne ! Tu es en mode <strong>alternatif (V~)</strong> : ce mode sert pour la prise de courant (230 V). Une pile délivre une tension <strong>continue</strong> : choisis le mode <strong>V⎓</strong>." };
+  }
+
+  const interrupteurOuvert = !etat.ferme;
+  const tensions = {
+    pile: TENSION_PILE,
+    lampe: etat.ferme ? TENSION_PILE : 0,
+    interrupteur: interrupteurOuvert ? TENSION_PILE : 0
+  };
+  let valeur = tensions[etat.dipole];
+
+  /* Calibre trop petit */
+  if (Math.abs(valeur) > etat.calibre) {
+      return { texte: "1.", lampe: etat.ferme, court: false, valide: false,
+        message: "🤔 L'écran affiche <strong>« 1. »</strong> : le calibre est trop petit pour cette tension (" + nombreFrancais(Math.abs(valeur)) + " V). Choisis un calibre <strong>plus grand</strong>." };
+  }
+  const valeurAbsolue = Math.abs(valeur);
+  if (etat.inverse && valeurAbsolue > 0) valeur = -valeur;
+  const decimales = etat.calibre <= 0.2 ? 3 : etat.calibre <= 20 ? 2 : 1;
+  let texte = valeur.toFixed(decimales);
+  if (valeur >= 0) texte = " " + texte;
+  const juste = !etat.inverse || valeurAbsolue === 0;
+  let message = "✅ Mesure correcte : <strong>U = " + nombreFrancais(valeurAbsolue) + " V</strong> aux bornes de " + DIPOLES[etat.dipole].nom + ".";
+  if (etat.inverse && valeurAbsolue > 0) {
+    message = "ℹ️ Le signe <strong>−</strong> apparaît : la borne <strong>COM</strong> est reliée au côté <strong>+</strong> de la pile. La valeur est bonne (" + nombreFrancais(valeurAbsolue) + " V), mais on préfère brancher <strong>V vers le +</strong> et <strong>COM vers le −</strong>.";
+  }
+  return { texte: texte.trim(), lampe: etat.ferme, court: false, valide: juste, valeur: valeurAbsolue, message: message };
+}
+
+/* Dessine le circuit du labo */
+function dessinerLabo() {
+  const { G, D, H, B } = LIMITES_M3;
+  const centreY = (H + B) / 2;
+  const cotes = {
+    gauche: "pile",
+    haut: "lampe",
+    droite: etat.ferme ? "interFerme" : "interOuvert"
+  };
+  const schema = circuitRectangle(cotes, LIMITES_M3, {
+    allumee: etat.ferme && etat.branchement !== "serie"
+  });
+  let branchement = "";
+
+  if (etat.branchement === "derivation") {
+    if (etat.dipole === "pile") {
+      const yHaut = centreY - 30, yBas = centreY + 30;
+      const yV = etat.inverse ? yBas : yHaut;
+      const yCom = etat.inverse ? yHaut : yBas;
+      branchement = `
+        <circle cx="${G}" cy="${yHaut}" r="4" fill="${C.noir}"/>
+        <circle cx="${G}" cy="${yBas}" r="4" fill="${C.noir}"/>
+        <path d="M ${G} ${yV} H 66 V ${centreY - 13}" stroke="${C.rouge}" stroke-width="3" fill="none"/>
+        <path d="M ${G} ${yCom} H 66 V ${centreY + 13}" stroke="${C.noir}" stroke-width="3" fill="none"/>
+        <rect x="6" y="${centreY - 13}" width="60" height="26" rx="5" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        <text x="36" y="${centreY}" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-weight="bold" font-size="14" fill="${C.noir}">V</text>`;
+    } else if (etat.dipole === "interrupteur") {
+      const yHaut = centreY - 30, yBas = centreY + 30;
+      const yV = etat.inverse ? yBas : yHaut;
+      const yCom = etat.inverse ? yHaut : yBas;
+      branchement = `
+        <circle cx="${D}" cy="${yHaut}" r="4" fill="${C.noir}"/>
+        <circle cx="${D}" cy="${yBas}" r="4" fill="${C.noir}"/>
+        <path d="M ${D} ${yV} H 274 V ${centreY - 13}" stroke="${C.rouge}" stroke-width="3" fill="none"/>
+        <path d="M ${D} ${yCom} H 274 V ${centreY + 13}" stroke="${C.noir}" stroke-width="3" fill="none"/>
+        <rect x="274" y="${centreY - 13}" width="60" height="26" rx="5" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        <text x="304" y="${centreY}" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-weight="bold" font-size="14" fill="${C.noir}">V</text>`;
+    } else {
+      const centreX = (G + D) / 2;
+      const xGauche = centreX - 30, xDroite = centreX + 30;
+      const xV = etat.inverse ? xDroite : xGauche;
+      const xCom = etat.inverse ? xGauche : xDroite;
+      branchement = `
+        <circle cx="${xGauche}" cy="${H}" r="4" fill="${C.noir}"/>
+        <circle cx="${xDroite}" cy="${H}" r="4" fill="${C.noir}"/>
+        <path d="M ${xV} ${H} V 28" stroke="${C.rouge}" stroke-width="3" fill="none"/>
+        <path d="M ${xCom} ${H} V 28" stroke="${C.noir}" stroke-width="3" fill="none"/>
+        <rect x="${centreX - 34}" y="2" width="68" height="26" rx="5" fill="${C.blanc}" stroke="${C.noir}" stroke-width="3"/>
+        <text x="${centreX}" y="16" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-weight="bold" font-size="14" fill="${C.noir}">V</text>`;
+    }
+  } else {
+    branchement = `<text x="${(G + D) / 2}" y="${B + 28}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="14" fill="${C.orange}">En série</text>`;
+  }
+
+  if (etat.mode === "intensite" && etat.branchement === "derivation") {
+    branchement += `<text x="${(G + D) / 2}" y="${B + 48}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="14" fill="${C.rouge}">Court-circuit</text>`;
+  }
+  return `<svg viewBox="0 0 340 240" role="img" aria-label="Circuit électrique et branchement du multimètre">${schema}${branchement}</svg>`;
+}
+
+/* Met à jour l'écran du voltmètre, le circuit et le message */
+function actualiserLabo() {
+  const affichage = calculerAffichage();
+  document.getElementById("circuit3").innerHTML = dessinerLabo();
+  document.getElementById("ecran").textContent = affichage.texte;
+  document.getElementById("indicateurLampe").textContent = affichage.lampe ? "Lampe allumée" : "Lampe éteinte";
+  document.getElementById("btnEnregistrer").disabled = affichage.valide !== true;
+  afficherRetour("retour3", affichage.message, affichage.valide ? "ok" : (affichage.court ? "ko" : "info"));
+}
+
+/* Gestion des boutons du labo */
+function initLabo() {
+  document.querySelectorAll("[data-reglage]").forEach((groupe) => {
+    groupe.querySelectorAll("[data-valeur]").forEach((bouton) => {
+      bouton.addEventListener("click", () => {
+        const cle = groupe.dataset.reglage;
+        const valeur = bouton.dataset.valeur;
+        if (cle === "calibre") {
+          etat.mode = valeur === "vac" ? "alternatif" : valeur === "a" ? "intensite" : "continu";
+          etat.calibre = valeur === "mv" ? 0.2 : valeur === "v20" ? 20 : 600;
+        } else if (cle === "sens") {
+          etat.inverse = valeur === "COM";
+        } else if (cle === "ferme") {
+          etat.ferme = valeur === "oui";
+        } else {
+          etat[cle] = valeur;
+        }
+        groupe.querySelectorAll("[data-valeur]").forEach((option) => option.classList.remove("actif"));
+        bouton.classList.add("actif");
+        actualiserLabo();
+      });
+    });
+  });
+  document.getElementById("btnEnregistrer").addEventListener("click", noterMesure);
+  actualiserLabo();
+}
+
+/* Enregistre une mesure dans le tableau (raisonnement inductif) */
+function noterMesure() {
+  const affichage = calculerAffichage();
+  if (!affichage.valide) return;
+  const cle = etat.ferme ? "oui" : "non";
+  const identifiant = `m-${cle}-${etat.dipole}`;
+  if (mesuresReleves.some((mesure) => mesure.id === identifiant)) {
+    afficherRetour("retour3", `ℹ️ Cette mesure est déjà enregistrée.`, "info");
+    return;
+  }
+  mesuresReleves.push({ id: identifiant, dipole: etat.dipole, ferme: etat.ferme, valeur: affichage.valeur });
+  ajouterPoints(2);
+
+  const cellule = document.getElementById(identifiant);
+  cellule.textContent = nombreFrancais(affichage.valeur) + " V";
+  cellule.classList.add("rempli");
+
+  if (mesuresReleves.length === 6) {
+    terminerMission(3);
+    document.getElementById("zoneInduction").hidden = false;
+    afficherRetour("retour3",
+      `🎉 <strong>Les 6 mesures sont enregistrées !</strong> Compare les tensions interrupteur fermé et ouvert, puis réponds à la question ci-dessous.`, "ok");
+    afficherQuestionsInduction();
+  }
+}
+
+function afficherQuestionsInduction() {
+  const zone = document.getElementById("propositionsInduction");
+  zone.innerHTML = "";
+  inductionRepondue = false;
+  ["Dans la pile", "Dans la lampe", "Dans l'interrupteur"].forEach((texte, index) => {
+    const bouton = document.createElement("button");
+    bouton.className = "proposition";
+    bouton.textContent = texte;
+    bouton.addEventListener("click", () => {
+      if (inductionRepondue) return;
+      inductionRepondue = true;
+      zone.querySelectorAll("button").forEach((option) => { option.disabled = true; });
+      if (index === 2) {
+        bouton.classList.add("bonne");
+        ajouterPoints(2);
+        afficherRetour("retourInduction", "✅ Exact ! Interrupteur ouvert, toute la tension de la pile se retrouve aux bornes de l'interrupteur.", "ok");
+      } else {
+        bouton.classList.add("mauvaise");
+        zone.querySelectorAll("button")[2].classList.add("bonne");
+        afficherRetour("retourInduction", "❌ La lampe ne reçoit pas de tension lorsque l'interrupteur est ouvert : la tension de la pile se retrouve aux bornes de l'interrupteur.", "ko");
+      }
+    });
+    zone.appendChild(bouton);
+  });
+}
+
+/* =========================================================
+   6. MISSION 4 : BILAN 230 V (quiz + analogie)
+   ========================================================= */
+const QUESTIONS = [
+  { texte: "Quel appareil permet de mesurer une tension ?",
+    choix: ["L'ampèremètre", "Le voltmètre", "L'ohmmètre"], bonne: 1,
+    explication: "Le <strong>voltmètre</strong> mesure la tension, en volts (V)." },
+  { texte: "Comment branche-t-on un voltmètre pour mesurer la tension aux bornes d'une lampe ?",
+    choix: ["En série avec la lampe", "En dérivation, aux bornes de la lampe", "N'importe comment"], bonne: 1,
+    explication: "Le voltmètre se branche <strong>en dérivation</strong> (en parallèle), directement aux bornes du dipôle." },
+  { texte: "Quelle est l'unité de la tension électrique ?",
+    choix: ["Le volt (V)", "L'ampère (A)", "L'ohm (Ω)"], bonne: 0,
+    explication: "La tension s'exprime en <strong>volts (V)</strong>. L'ampère mesure l'intensité, l'ohm la résistance." },
+  { texte: "Quelle tension trouve-t-on sur une prise murale en France ?",
+    choix: ["4,5 V", "12 V", "230 V"], bonne: 2,
+    explication: "La prise délivre <strong>230 V</strong> : c'est dangereux pour le corps humain." },
+  { texte: "Pourquoi le 230 V est-il mortel alors que le 4,5 V ne fait rien ?",
+    choix: ["La tension est beaucoup plus grande, donc le courant qui traverse le corps peut devenir dangereux",
+            "Parce que le 230 V est plus chaud",
+            "Il n'y a aucune différence"], bonne: 0,
+    explication: "Plus la tension est grande, plus le courant qui traverse le corps peut être fort. <strong>Analogie :</strong> la tension, c'est la hauteur de la chute d'eau. Une chute de 4,5 cm ne fait rien, une chute de 230 mètres est dangereuse !" },
+  { texte: "Tu veux mesurer 9 V avec un voltmètre qui propose les calibres 2 V, 20 V et 200 V. Lequel choisis-tu ?",
+    choix: ["2 V", "20 V", "200 V"], bonne: 1,
+    explication: "Le calibre doit être <strong>juste au-dessus</strong> de la valeur à mesurer : 20 V pour 9 V. Avec 2 V l'appareil affiche « 1. », avec 200 V la mesure est moins précise." }
+];
+let ordreQuestions = melanger(QUESTIONS);
+let indexQuestion = 0;
+let scoreQuiz = 0;
+let questionRepondue = false;
+
+function afficherQuestion() {
+  const q = ordreQuestions[indexQuestion];
+  questionRepondue = false;
+  document.getElementById("compteur4").innerHTML = `Question <span class="badge">${indexQuestion + 1} / ${ordreQuestions.length}</span>`;
+  document.getElementById("question4").textContent = q.texte;
+  const zone = document.getElementById("propositions4");
+  zone.innerHTML = "";
+  q.choix.forEach((texte, index) => {
+    const bouton = document.createElement("button");
+    bouton.className = "proposition";
+    bouton.textContent = texte;
+    bouton.addEventListener("click", () => repondreQuiz(index, bouton));
+    zone.appendChild(bouton);
+  });
+  document.getElementById("btnSuivant4").hidden = true;
+  afficherRetour("retour4", "", "");
+}
+
+function repondreQuiz(index, bouton) {
+  if (questionRepondue || bouton.disabled) return;
+  questionRepondue = true;
+  const q = ordreQuestions[indexQuestion];
+  const boutons = document.querySelectorAll("#propositions4 .proposition");
+  boutons.forEach((b) => (b.disabled = true));
+  boutons[q.bonne].classList.add("bonne");
+
+  if (index === q.bonne) {
+    scoreQuiz++;
+    ajouterPoints(2);
+    afficherRetour("retour4", "✅ <strong>Exact !</strong> " + q.explication, "ok");
+  } else {
+    bouton.classList.add("mauvaise");
+    afficherRetour("retour4", "❌ <strong>Pas tout à fait.</strong> " + q.explication, "ko");
+  }
+  const suivant = document.getElementById("btnSuivant4");
+  suivant.hidden = false;
+  suivant.textContent = (indexQuestion === ordreQuestions.length - 1) ? "Voir mon diplôme ➜" : "Question suivante ➜";
+}
+
+function suivant4() {
+  if (!questionRepondue || indexQuestion >= ordreQuestions.length) return;
+  if (indexQuestion < ordreQuestions.length - 1) {
+    indexQuestion++;
+    afficherQuestion();
+  } else {
+    terminerMission(4);
+    document.getElementById("zoneQuiz").hidden = true;
+    const diplome = document.getElementById("diplome");
+    diplome.hidden = false;
+    const tout = missionsTerminees.size === 4;
+    diplome.innerHTML = `
+      <h3>🎓 Diplôme de technicien son & lumière</h3>
+      <p>Quiz final : <strong>${scoreQuiz} / ${ordreQuestions.length}</strong> · Score total : <strong>${scoreGlobal} ⭐</strong></p>
+      <p>${tout
+        ? "Bravo ! Tu as terminé les 4 missions. Le proviseur adjoint peut te faire confiance : tu sais lire un circuit et mesurer une tension."
+        : "Il te reste des missions à terminer (regarde les onglets avec ✔). Reviens les faire !"}</p>
+      <p><strong>À retenir :</strong></p>
+      <ul style="text-align:left;display:inline-block">
+        <li>Un circuit = <strong>boucle fermée</strong> avec un générateur.</li>
+        <li>La tension se note <strong>U</strong>, s'exprime en <strong>volts (V)</strong>.</li>
+        <li>Le voltmètre se branche <strong>en dérivation</strong>, bornes <strong>V</strong> et <strong>COM</strong>.</li>
+        <li>Une pile de 4,5 V présente un risque bien inférieur à une prise secteur de 230 V, qui peut provoquer une électrocution mortelle.</li>
+      </ul>
+      <p><button class="bouton" id="btnRecommencer">🔄 Recommencer le quiz</button></p>`;
+    document.getElementById("btnRecommencer").addEventListener("click", () => {
+      ordreQuestions = melanger(QUESTIONS);
+      indexQuestion = 0;
+      scoreQuiz = 0;
+      questionRepondue = false;
+      diplome.hidden = true;
+      document.getElementById("zoneQuiz").hidden = false;
+      afficherQuestion();
+    });
+  }
+}
+
+/* =========================================================
+   7. DÉMARRAGE DE L'APPLICATION
+   ========================================================= */
+document.getElementById("btnOui").addEventListener("click", () => repondre2(true));
+document.getElementById("btnNon").addEventListener("click", () => repondre2(false));
+document.getElementById("btnSuivant2").addEventListener("click", suivant2);
+document.getElementById("btnSuivant4").addEventListener("click", suivant4);
+
+initMission1();
+afficherCas2();
+  initLabo();
+  afficherQuestion();
+  if (applicationIntegree) {
+    window.addEventListener("load", signalerHauteurApplication);
+    signalerHauteurApplication();
+  }
+</script>
+</body>
+</html>

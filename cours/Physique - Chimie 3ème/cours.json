@@ -128,15 +128,15 @@
       ]
     },
     {
-      "statut": "inactif",
+      "statut": "actif",
       "id": "Chapitre 12",
       "page": "Chapitre 12/Chapitre.html",
       "type": "chapitre",
       "Periode": "01",
       "start": "null",
       "end": "null",
-      "titre": "",
-      "description": "",
+      "titre": "Tension, intensité, résistance : le trio électrique",
+      "description": "La fête de fin d'année approche. Les élèves d'une école sont chargés d'installer eux-mêmes la sono dans la cour : enceintes, guirlandes lumineuses, jeux de lumière LED et machine à brouillard. Le problème, c'est qu'il n'y a que deux prises disponibles sous le préau et une rallonge de 50 mètres pour atteindre la scène. L'an dernier, tout a disjoncté au bout de dix minutes — la rallonge était brûlante. Le proviseur adjoint prévient : « Cette année, pas de bricolage. Vous branchez uniquement ce que vous comprenez. » Le prof de physique-chimie saute sur l'occasion : avant de brancher le moindre câble, on va comprendre ce qui circule dans un fil électrique, comment le mesurer, et pourquoi certains montages font tout sauter.",
       "couleur": "#7fbc48",
       "lottie": "assets/lotties/voltmeter.json",
 
@@ -152,36 +152,36 @@
 
       "activité": [
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 01",
-          "titre": "",
+          "titre": "Dessiner l'invisible : le circuit et la tension",
           "lottie": "assets/lotties/Numbers/01.json",
           "page": "Chapitre 12/cours/Activité_01.html",
           "objectifs pédagogiques": [
-            { "id": "obj01", "libelle": "" },
-            { "id": "obj02", "libelle": "" }
+            { "id": "obj01", "libelle": "Identifier les éléments d'un circuit électrique simple et les représenter à l'aide de symboles normalisés" },
+            { "id": "obj02", "libelle": "Mesurer une tension électrique aux bornes d'un dipôle à l'aide d'un voltmètre correctement branché" }
           ]
         },
         {
           "statut": "inactif",
           "id": "activité 02",
-          "titre": "",
+          "titre": "L'intensité et les lois du circuit série",
           "lottie": "assets/lotties/Numbers/02.json",
           "page": "Chapitre 12/cours/Activité_02.html",
           "objectifs pédagogiques": [
-            { "id": "obj03", "libelle": "" },
-            { "id": "obj04", "libelle": "" }
+            { "id": "obj03", "libelle": "Mesurer l'intensité du courant dans un circuit à l'aide d'un ampèremètre correctement branché" },
+            { "id": "obj04", "libelle": "Appliquer les lois de l'électricité (additivité des tensions en série, unicité de l'intensité en série) dans un circuit simple" }
           ]
         },
         {
           "statut": "inactif",
           "id": "activité 03",
-          "titre": "",
+          "titre": "La résistance : pourquoi la rallonge chauffait ?",
           "lottie": "assets/lotties/Numbers/03.json",
           "page": "Chapitre 12/cours/Activité_03.html",
           "objectifs pédagogiques": [
-            { "id": "obj05", "libelle": "" },
-            { "id": "obj06", "libelle": "" }
+            { "id": "obj05", "libelle": "Définir la résistance électrique et préciser son unité (ohm)" },
+            { "id": "obj06", "libelle": "Appliquer la loi d'Ohm (U = R × I) pour calculer une grandeur manquante dans un circuit résistif" }
           ]
         }
       ]
