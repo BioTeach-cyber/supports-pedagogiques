@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b7b7b7">
+  <title>Activité — Mes ressources pédagogiques</title>
+  <link rel="stylesheet" href="../../../../assets/css/cours.css">
+  <link rel="stylesheet" href="../../../../assets/component/activite.css">
+  <script src="../../../../assets/js/lib/lottie.min.js" defer></script>
+  <script src="../../../../assets/js/lib/qrcode.min.js" defer></script>
+  <script src="../../../../assets/component/contexte-professionnel.js" defer></script>
+  <script src="../../../../assets/component/problematique.js" defer></script>
+  <script src="../../../../assets/component/questionnements-intermediaires.js" defer></script>
+  <script src="../../../../assets/component/documents-lycee.js" defer></script>
+  <script src="../../../../assets/component/activite.js" defer></script>
+</head>
+<body data-course="EP2 - Ecologie">
+  <div class="site-shell">
+    <header class="page-header" id="page-header">
+      <a class="brand-mark" id="course-link" href="../../?cours=EP2%20-%20Ecologie" aria-label="Retour au réseau du cours">
+        <span class="brand-animation" id="course-lottie" aria-hidden="true"></span>
+      </a>
+      <h1 id="activity-title">Chargement de l’activité…</h1>
+      <button class="qr-wrap" id="qr-open" type="button" aria-label="Agrandir le QR code de cette page" aria-haspopup="dialog">
+        <span id="page-qr" class="page-qr" aria-hidden="true"></span>
+      </button>
+      <dialog class="qr-dialog" id="qr-dialog" aria-label="QR code de cette page">
+        <button class="qr-dialog-close" id="qr-close" type="button" aria-label="Fermer le QR code">×</button>
+        <div id="page-qr-large" class="page-qr-large" aria-label="QR code agrandi"></div>
+        <p>Scannez pour ouvrir cette page</p>
+      </dialog>
+    </header>
+    <main id="activity-content" class="page-content activity-page-content">
+      <div data-component="contexte-professionnel" data-title="Contexte professionnel">
+        <script type="text/markdown">
+Tu es en stage dans un EHPAD (établissement pour personnes âgées) qui possède un jardin partagé. Une fois par semaine, l'animatrice organise un atelier « jardin » avec les résidents. Ils y plantent, arrosent, récoltent et observent la nature.
+
+Lors du dernier atelier, M. Durand, 82 ans, ancien agriculteur, a fait une remarque : « Il y a des pucerons sur les rosiers, mais aussi des coccinelles. Et sous le tas de feuilles, il y a plein de petites bêtes. Tout cela se mange entre eux, non ? »
+
+Les résidents sont curieux et posent beaucoup de questions. L'animatrice te demande de préparer un support simple, avec les espèces du jardin, pour expliquer qui mange qui et pourquoi chaque être vivant a sa place.
+
+Ton rôle est d'aider à expliquer. Tu n'interviens pas sur les traitements du jardin : c'est le jardinier de l'établissement qui s'en occupe.
+        </script>
+      </div>
+      <div data-component="problematique" data-title="Problématique">
+        <script type="text/markdown">
+Comment les êtres vivants du jardin sont-ils liés par leur alimentation, et comment peut-on représenter ces liens ?
+        </script>
+      </div>
+      <div data-component="questionnements-intermediaires" data-title="Questionnements intermédiaires">
+        <script type="application/json">
+[
+  { "question": "Nommer les espèces vivantes présentes dans le jardin à partir du document 1." },
+  { "question": "Classer ces espèces dans un tableau selon ce qu'elles mangent (elles fabriquent leur propre matière, elles mangent d'autres êtres vivants, elles se nourrissent de restes)." },
+  { "question": "Définir les mots « producteur », « consommateur » et « décomposeur » à l'aide du document 2." },
+  { "question": "Associer chaque espèce du jardin à son niveau trophique (producteur, consommateur ou décomposeur)." },
+  { "question": "Construire une chaîne alimentaire de 4 maillons à partir des espèces du jardin, en utilisant des flèches qui indiquent « est mangé par »." },
+  { "question": "Schématiser un réseau trophique en reliant toutes les chaînes alimentaires possibles, puis prévoir ce qui arriverait aux autres espèces si les pucerons disparaissaient." }
+]
+        </script>
+      </div>
+      <div data-component="documents-lycee" data-title="Documents">
+
+          <div data-document data-type="texte" data-title="Les 10 habitants du jardin">
+  <div data-document-content>
+## 1. Le rosier
+
+![Rosier](../../../../assets/images/Cours/EP2-Ecologie/Rosier.jpg)
+
+**Ce qu'il mange :** Le rosier fabrique sa propre matière grâce à la lumière du soleil, à l'eau et aux minéraux du sol.
+
+---
+
+## 2. La salade (laitue)
+
+![Salade](../../../../assets/images/Cours/EP2-Ecologie/Salade.jpg)
+
+**Ce qu'elle mange :** La salade fabrique sa propre matière grâce à la lumière du soleil, à l'eau et aux minéraux du sol.
+
+---
+
+## 3. L'herbe
+
+![Herbe](../../../../assets/images/Cours/EP2-Ecologie/Gazon.jpg)
+
+**Ce qu'elle mange :** L'herbe fabrique sa propre matière grâce à la lumière du soleil, à l'eau et aux minéraux du sol.
+
+---
+
+## 4. Le puceron
+
+![Puceron](../../../../assets/images/Cours/EP2-Ecologie/Puceron.jpg)
+
+**Ce qu'il mange :** Le puceron pique les tiges du rosier et boit sa sève (le « jus » de la plante).
+
+---
+
+## 5. La coccinelle
+
+![Coccinelle](../../../../assets/images/Cours/EP2-Ecologie/Coccinelle.jpg)
+
+**Ce qu'elle mange :** La coccinelle mange des pucerons. Une seule coccinelle peut en manger plusieurs dizaines par jour.
+
+---
+
+## 6. L'escargot
+
+![Escargot](../../../../assets/images/Cours/EP2-Ecologie/Escargot.jpg)
+
+**Ce qu'il mange :** L'escargot mange les feuilles de la salade et de l'herbe.
+
+---
+
+## 7. Le merle
+
+![Merle](../../../../assets/images/Cours/EP2-Ecologie/Merle.jpg)
+
+**Ce qu'il mange :** Le merle mange des escargots, des vers de terre et des insectes.
+
+---
+
+## 8. Le ver de terre
+
+![Ver de terre](../../../../assets/images/Cours/EP2-Ecologie/Ver-de-terre.jpg)
+
+**Ce qu'il mange :** Le ver de terre mange des feuilles mortes tombées sur le sol.
+
+---
+
+## 9. Le champignon
+
+![Champignon](../../../../assets/images/Cours/EP2-Ecologie/Champignon.jpg)
+
+**Ce qu'il mange :** Le champignon se nourrit de feuilles mortes et de bois mort. Il les fait pourrir doucement.
+
+---
+
+## 10. Les bactéries
+
+![Bactéries](../../../../assets/images/Cours/EP2-Ecologie/Bacteria-gram.jpg)
+
+**Ce qu'elles mangent :** Les bactéries sont de très petits êtres vivants, visibles seulement au microscope. Elles se nourrissent de restes : feuilles mortes et animaux morts.
+  </div>
+</div>
+
+<div data-document data-type="audio" data-title="Les trois métiers de la nature"
+      data-src="../../../../assets/sound/EP2 - Ecologie/Les-trois-metiers-de-la-nature.mp3">
+  <div data-transcription data-title="Lire la transcription">
+Bonjour, et bienvenue dans cet épisode. Aujourd'hui, nous allons découvrir les trois métiers de la nature.
+
+Oui, vous avez bien entendu. Dans la nature, chaque être vivant a un métier. Un métier, c'est un rôle, une mission. Et il y en a trois. Le producteur. Le consommateur. Et le décomposeur.
+
+Pour bien comprendre, imaginez une grande cuisine. Dans cette cuisine, il y a quelqu'un qui prépare la nourriture. Quelqu'un qui la mange. Et quelqu'un qui nettoie et recycle les restes. Dans la nature, c'est exactement pareil.
+
+Commençons par le premier métier : le producteur.
+
+Le producteur, c'est un être vivant qui fabrique sa propre matière. Autrement dit, il se fabrique sa propre nourriture. Il n'a besoin de manger personne. Pour cela, il utilise trois choses : la lumière du soleil, l'eau, et les minéraux. Les minéraux, ce sont de petits éléments qui se trouvent dans le sol.
+
+Un exemple simple ? Le blé, dans un champ. Le blé reçoit la lumière du soleil. Il boit l'eau de la pluie. Il prend des minéraux dans la terre. Et avec tout cela, il fabrique sa propre matière. Il grandit, et il fait des grains. Le blé est donc un producteur.
+
+Les producteurs, ce sont presque toujours des plantes. Retenez bien cette phrase : le producteur fabrique sa propre nourriture avec la lumière, l'eau et les minéraux.
+
+Passons maintenant au deuxième métier : le consommateur.
+
+Le consommateur, lui, ne sait pas fabriquer sa propre nourriture. Alors il mange d'autres êtres vivants. Il peut manger des plantes. Il peut aussi manger des animaux. Il consomme, c'est pour cela qu'on l'appelle consommateur.
+
+Un exemple simple ? Le lapin, dans un pré. Le lapin mange de l'herbe. Il mange donc une plante. C'est un consommateur. Et le renard, lui, mange le lapin. Il mange un animal. Le renard est donc, lui aussi, un consommateur.
+
+Vous le voyez : un consommateur peut manger une plante, ou manger un autre animal. L'important, c'est qu'il mange un être vivant. Retenez bien cette phrase : le consommateur mange d'autres êtres vivants, des plantes ou des animaux.
+
+Enfin, voici le troisième métier : le décomposeur.
+
+Le décomposeur est un peu le nettoyeur de la nature. Il se nourrit des restes. Quels restes ? Les feuilles mortes. Le bois mort. Les animaux morts. Il mange tout cela, petit à petit, et il le transforme en une matière toute simple, qui retourne dans le sol. Cette matière sert ensuite de nourriture aux plantes. C'est donc un vrai recyclage.
+
+Un exemple simple ? Le champignon que l'on trouve en forêt, sur un tronc d'arbre tombé par terre. Il se nourrit de ce bois mort. Il le fait pourrir doucement. Le champignon est donc un décomposeur.
+
+Retenez bien cette phrase : le décomposeur se nourrit de restes, comme les feuilles mortes et les animaux morts.
+
+Faisons un petit résumé, pour que tout soit bien clair.
+
+Le producteur fabrique sa propre matière avec la lumière, l'eau et les minéraux. Exemple : le blé.
+
+Le consommateur mange d'autres êtres vivants, des plantes ou des animaux. Exemples : le lapin et le renard.
+
+Le décomposeur se nourrit de restes, comme les feuilles mortes ou les animaux morts. Exemple : le champignon sur un tronc d'arbre.
+
+Maintenant, un petit défi pour vous. Pensez à un être vivant que vous connaissez bien, par exemple une vache, un arbre, ou un oiseau. Posez-vous trois questions. Est-ce qu'il fabrique sa propre nourriture ? Est-ce qu'il mange d'autres êtres vivants ? Est-ce qu'il se nourrit de restes ? La réponse vous donnera son métier dans la nature.
+
+Un dernier conseil. Si vous hésitez, regardez ce que l'être vivant mange. C'est toujours cela qui donne la réponse.
+  </div>
+</div>
+
+<div data-document data-type="image vectorielle" data-title="Exemple de chaine alimentaire"
+     data-src="../../../../assets/images/Cours/EP2-Ecologie/Exemple-de-chaine-alimentaire.svg"
+      data-alt="">
+</div>
+
+<div data-document data-type="image matricielle" data-title="Exemple de réseau trophique"
+     data-src="../../../../assets/images/Cours/EP2-Ecologie/Reseau_trophic.jpg"
+      data-alt="">
+</div>
+
+
+
+      </div>
+    </main>
+    <footer class="site-footer"><a id="footer-link" href="../Chapitre.html">Retour au chapitre</a><span>Ressources pédagogiques</span></footer>
+  </div>
+</body>
+</html>

@@ -161,7 +161,7 @@
           ]
         },
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 03",
           "titre": "À table dans la nature !",
           "lottie": "assets/lotties/Numbers/03.json",

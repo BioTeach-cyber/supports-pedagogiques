@@ -187,15 +187,15 @@
       ]
     },
     {
-      "statut": "inactif",
+      "statut": "actif",
       "id": "Chapitre 04",
       "page": "Chapitre 04/Chapitre.html",
       "type": "chapitre",
       "Periode": "01",
       "start": "null",
       "end": "null",
-      "titre": "",
-      "description": "",
+      "titre": "Mélanges et compagnie : quand la matière se mélange les pinceaux",
+      "description": "Lors d'une sortie sur le terrain, les élèves ont ramené un échantillon d'eau prélevé dans un ruisseau après un orage. L'eau est brunâtre, avec des particules en suspension, des feuilles mortes et une odeur terreuse. Le défi : obtenir de l'eau la plus pure possible à partir de cet échantillon, et au passage comprendre ce qu'on y trouve — des mélanges, des corps purs, des substances dissoutes. Sur la paillasse, on trouve aussi du sel, du sucre, du sable, de l'huile, et divers objets mystérieux à identifier…",
       "couleur": "#53a4db",
       "lottie": "assets/lotties/bubble-tea.json",
 
@@ -211,36 +211,36 @@
 
       "activité": [
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 01",
-          "titre": "",
+          "titre": "Pur ou mélange ?",
           "lottie": "assets/lotties/Numbers/01.json",
           "page": "Chapitre 04/cours/Activité_01.html",
           "objectifs pédagogiques": [
-            { "id": "obj01", "libelle": "" },
-            { "id": "obj02", "libelle": "" }
+            { "id": "obj01", "libelle": "Distinguer un corps pur d'un mélange à partir d'observations expérimentales simples" },
+            { "id": "obj02", "libelle": "Différencier un mélange homogène d'un mélange hétérogène en s'appuyant sur des exemples courants" }
           ]
         },
         {
           "statut": "inactif",
           "id": "activité 02",
-          "titre": "",
+          "titre": "Séparer le mélange : décanter, filtrer, évaporer.",
           "lottie": "assets/lotties/Numbers/02.json",
           "page": "Chapitre 04/cours/Activité_02.html",
           "objectifs pédagogiques": [
-            { "id": "obj03", "libelle": "" },
-            { "id": "obj04", "libelle": "" }
+            { "id": "obj03", "libelle": "Décrire les étapes d'une technique de séparation (décantation, filtration, évaporation) en lien avec une situation donnée" },
+            { "id": "obj04", "libelle": "Définir la dissolution en identifiant soluté, solvant et solution" }
           ]
         },
         {
           "statut": "inactif",
           "id": "activité 03",
-          "titre": "",
+          "titre": "Solubilité et masse volumique.",
           "lottie": "assets/lotties/Numbers/03.json",
           "page": "Chapitre 04/cours/Activité_03.html",
           "objectifs pédagogiques": [
-            { "id": "obj05", "libelle": "" },
-            { "id": "obj06", "libelle": "" }
+            { "id": "obj05", "libelle": "Expliquer la notion de solubilité à partir d'une expérience simple (limite de dissolution du sucre dans l'eau)" },
+            { "id": "obj06", "libelle": "Calculer une masse volumique et l'utiliser pour identifier un matériau ou prévoir s'il flotte ou coule" }
           ]
         }
       ]
