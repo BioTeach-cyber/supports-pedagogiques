@@ -163,7 +163,7 @@
           ]
         },
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 02",
           "titre": "L'intensité et les lois du circuit série",
           "lottie": "assets/lotties/Numbers/02.json",
@@ -174,7 +174,7 @@
           ]
         },
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 03",
           "titre": "La résistance : pourquoi la rallonge chauffait ?",
           "lottie": "assets/lotties/Numbers/03.json",
