@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La station de traitement du ruisseau</title>
+  <style>
+    /* ===== 1. VARIABLES DE COULEURS ===== */
+    :root {
+      --bleu: #53a4db;
+      --vert: #7fbc48;
+      --violet: #a6539b;
+      --orange: #f3912b;
+      --gris: #b7b7b7;
+      --rouge: #e62d32;
+      --rose: #ee7bab;
+      --rose-genially: #161213;
+      --jaune: #f4d32e;
+      --marron: #a5706c;
+      --noir: #494949;
+      --fond: #ffffff;
+      --bleu-clair: #eaf4fb; /* teinte très légère du bleu pour les encadrés */
+      --rayon: 0.8rem;
+    }
+
+    /* ===== 2. BASE ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--fond);
+      color: var(--noir);
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: clamp(15px, 2.2vw, 18px);
+      line-height: 1.5;
+    }
+    .conteneur {
+      width: 100%;
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: 1rem;
+      background: var(--fond);
+    }
+
+    /* ===== 3. EN-TÊTE ET PROGRESSION ===== */
+    header { text-align: center; margin-bottom: 1rem; }
+    header h1 {
+      color: var(--bleu);
+      font-size: clamp(1.3rem, 4vw, 2rem);
+      line-height: 1.2;
+    }
+    header p.sous-titre { color: var(--marron); font-weight: 600; }
+
+    .progression {
+      display: flex;
+      gap: 0.3rem;
+      margin: 0.8rem 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pastille {
+      flex: 1 1 4rem;
+      max-width: 9rem;
+      padding: 0.3rem 0.4rem;
+      border-radius: 2rem;
+      border: 2px solid var(--gris);
+      font-size: 0.8rem;
+      text-align: center;
+      font-weight: 600;
+    }
+    .pastille.active { border-color: var(--bleu); background: var(--bleu); color: var(--fond); }
+    .pastille.faite { border-color: var(--vert); color: var(--noir); background: var(--fond); }
+
+    /* ===== 4. ÉCRANS ===== */
+    .ecran { display: none; animation: apparition 0.4s ease; }
+    .ecran.visible { display: block; }
+    @keyframes apparition { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
+
+    h2 {
+      color: var(--bleu);
+      font-size: clamp(1.15rem, 3.2vw, 1.5rem);
+      margin-bottom: 0.6rem;
+      border-left: 0.4rem solid var(--marron);
+      padding-left: 0.6rem;
+    }
+    h3 { color: var(--marron); margin: 1rem 0 0.4rem; font-size: 1.05rem; }
+
+    .encadre {
+      border: 2px solid var(--bleu);
+      border-radius: var(--rayon);
+      padding: 0.8rem 1rem;
+      margin: 0.8rem 0;
+      background: var(--fond);
+    }
+    .encadre.consigne { background: var(--bleu-clair); }
+    .encadre.definition { border-color: var(--vert); }
+    .encadre.definition strong { color: var(--noir); }
+    .badge {
+      display: inline-block;
+      background: var(--jaune);
+      color: var(--noir);
+      font-weight: 700;
+      padding: 0.1rem 0.6rem;
+      border-radius: 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+
+    /* Mise en page 2 colonnes (illustration + activité) */
+    .deux-colonnes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) { .deux-colonnes { grid-template-columns: 1fr; } }
+
+    .illustration { width: 100%; max-width: 20rem; margin: 0 auto; display: block; }
+
+    /* ===== 5. BOUTONS ===== */
+    button { font-family: inherit; font-size: 1rem; cursor: pointer; }
+    .bouton {
+      background: var(--bleu);
+      color: var(--fond);
+      border: none;
+      border-radius: var(--rayon);
+      padding: 0.7rem 1.2rem;
+      font-weight: 700;
+      margin: 0.3rem 0.2rem;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .bouton:hover:not(:disabled) { transform: translateY(-2px); }
+    .bouton:disabled { opacity: 0.45; cursor: not-allowed; }
+    .bouton.secondaire { background: var(--fond); color: var(--noir); border: 2px solid var(--bleu); }
+    .bouton.marron { background: var(--marron); }
+
+    .navigation { display: flex; justify-content: flex-end; margin-top: 1rem; }
+
+    /* Choix de QCM */
+    .choix { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.5rem 0; }
+    .choix button {
+      text-align: left;
+      background: var(--fond);
+      color: var(--noir);
+      border: 2px solid var(--gris);
+      border-radius: var(--rayon);
+      padding: 0.6rem 0.8rem;
+    }
+    .choix button:hover:not(:disabled) { border-color: var(--bleu); }
+    .choix button.correct { border-color: var(--vert); background: #f0f8e9; }
+    .choix button.faux { border-color: var(--rouge); background: #fdecec; }
+
+    /* Messages de retour */
+    .retour { margin-top: 0.5rem; font-weight: 600; min-height: 1.5rem; }
+    .retour.ok { color: #3f7a1c; }      /* vert foncé pour le contraste */
+    .retour.erreur { color: var(--rouge); }
+    .retour.info { color: var(--noir); }
+
+    /* ===== 6. FILTRATION : remise en ordre ===== */
+    .liste-etapes { display: flex; flex-direction: column; gap: 0.4rem; }
+    .liste-etapes button {
+      background: var(--fond);
+      border: 2px dashed var(--bleu);
+      border-radius: var(--rayon);
+      padding: 0.6rem;
+      color: var(--noir);
+      text-align: left;
+    }
+    .liste-etapes button.placee { border-style: solid; border-color: var(--vert); opacity: 0.5; }
+    ol.ordre-eleve { margin: 0.5rem 0 0.5rem 1.5rem; }
+    ol.ordre-eleve li { margin: 0.2rem 0; }
+
+    /* ===== 7. DISSOLUTION : cartes substances ===== */
+    .grille-substances {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.8rem;
+    }
+    .carte {
+      border: 2px solid var(--bleu);
+      border-radius: var(--rayon);
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .carte .icone { font-size: 2.2rem; }
+    .carte .nom { font-weight: 700; margin-bottom: 0.4rem; }
+    .carte .boutons-prediction { display: flex; gap: 0.3rem; justify-content: center; flex-wrap: wrap; }
+    .carte .boutons-prediction button {
+      border: 2px solid var(--bleu);
+      background: var(--fond);
+      color: var(--noir);
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.85rem;
+    }
+    .carte .resultat { font-size: 0.9rem; margin-top: 0.5rem; }
+    .carte.reussie { border-color: var(--vert); }
+    .carte.ratee { border-color: var(--orange); }
+
+    /* ===== 8. VOCABULAIRE : étiquettes et zones ===== */
+    .banque-mots { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0.6rem 0; }
+    .etiquette {
+      background: var(--jaune);
+      color: var(--noir);
+      border: 3px solid transparent;
+      border-radius: 2rem;
+      padding: 0.4rem 1rem;
+      font-weight: 700;
+    }
+    .etiquette.selectionnee { border-color: var(--bleu); transform: scale(1.08); }
+    .etiquette.utilisee { opacity: 0.35; }
+
+    .schema-dissolution {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 0.8rem 0;
+    }
+    .element-schema { text-align: center; flex: 0 1 9rem; }
+    .element-schema .icone { font-size: 2.5rem; }
+    .signe { font-size: 2rem; color: var(--bleu); font-weight: 700; }
+    .zone-depot {
+      margin-top: 0.3rem;
+      min-height: 2.5rem;
+      border: 2px dashed var(--bleu);
+      border-radius: var(--rayon);
+      background: var(--fond);
+      color: var(--noir);
+      width: 100%;
+      font-weight: 700;
+    }
+    .zone-depot.correct { border-style: solid; border-color: var(--vert); background: #f0f8e9; }
+    .zone-depot.faux { border-style: solid; border-color: var(--rouge); background: #fdecec; }
+
+    /* ===== 9. BILAN : texte à trous ===== */
+    .texte-trous p { margin: 0.6rem 0; }
+    .texte-trous select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.2rem;
+      border: 2px solid var(--bleu);
+      border-radius: 0.4rem;
+      color: var(--noir);
+      background: var(--fond);
+    }
+    .texte-trous select.correct { border-color: var(--vert); background: #f0f8e9; }
+    .texte-trous select.faux { border-color: var(--rouge); background: #fdecec; }
+
+    .cache { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="conteneur">
+
+    <!-- ========== EN-TÊTE ========== -->
+    <header>
+      <h1>💧 La station de traitement du ruisseau</h1>
+      <p class="sous-titre"></p>
+      <nav class="progression" aria-label="Progression de l'activité">
+        <span class="pastille" data-index="0">Départ</span>
+        <span class="pastille" data-index="1">1. Décanter</span>
+        <span class="pastille" data-index="2">2. Filtrer</span>
+        <span class="pastille" data-index="3">3. Évaporer</span>
+        <span class="pastille" data-index="4">4. Dissoudre</span>
+        <span class="pastille" data-index="5">Bilan</span>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ========== ÉCRAN 0 : ACCUEIL ========== -->
+      <section class="ecran" id="ecran-0" aria-labelledby="titre-0">
+        <h2 id="titre-0">La mission</h2>
+        <div class="encadre consigne">
+          <p>Après l'orage, tu as prélevé de l'eau dans le ruisseau. Elle est <strong>brunâtre</strong>, pleine de <strong>terre</strong>, de <strong>sable</strong> et de <strong>feuilles mortes</strong>.</p>
+          <p>Tu sais déjà que c'est un <strong>mélange hétérogène</strong> : on voit plusieurs constituants à l'œil nu.</p>
+        </div>
+        <p>🎯 <strong>Ta mission :</strong> rendre cette eau la plus claire possible, étape par étape, comme dans une <strong>station de traitement de l'eau</strong>.</p>
+        <p>❓ Et à la fin, une grande question : <em>si l'eau est claire, est-elle vraiment pure ?</em></p>
+        <div class="navigation">
+          <button class="bouton" data-aller="1">Commencer la mission ➜</button>
+        </div>
+      </section>
+
+      <!-- ========== ÉCRAN 1 : DÉCANTATION ========== -->
+      <section class="ecran" id="ecran-1" aria-labelledby="titre-1">
+        <h2 id="titre-1">Étape 1 : la décantation</h2>
+        <div class="deux-colonnes">
+          <div>
+            <svg class="illustration" viewBox="0 0 200 240" role="img" aria-label="Bocal d'eau du ruisseau">
+              <rect id="eau-bocal" x="42" y="60" width="116" height="163" fill="#a5706c" fill-opacity="0.75"/>
+              <g id="particules"></g>
+              <g id="feuilles">
+                <ellipse cx="70" cy="62" rx="12" ry="4" fill="#7fbc48"/>
+                <ellipse cx="125" cy="61" rx="10" ry="3.5" fill="#a5706c"/>
+              </g>
+              <path d="M40 20 L40 210 Q40 225 55 225 L145 225 Q160 225 160 210 L160 20"
+                    fill="none" stroke="#494949" stroke-width="3"/>
+            </svg>
+            <p style="text-align:center">
+              <button class="bouton marron" id="bouton-reposer">⏳ Laisser reposer 30 minutes</button>
+            </p>
+          </div>
+          <div>
+            <div class="encadre consigne">
+              <p>On verse l'eau du ruisseau dans un bocal. Puis on <strong>attend sans toucher</strong>.</p>
+              <p>Clique sur le bouton et <strong>observe bien</strong> ce qui se passe.</p>
+            </div>
+            <div id="bloc-qcm-decantation" class="cache">
+              <h3>Qu'observes-tu ?</h3>
+              <div class="choix" id="qcm-decantation"></div>
+              <div class="retour" id="retour-decantation" aria-live="polite"></div>
+              <h3 class="cache" id="titre-qcm-feuilles">Et les feuilles mortes ?</h3>
+              <div class="choix" id="qcm-feuilles"></div>
+              <div class="retour" id="retour-feuilles" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="encadre definition cache" id="def-decantation">
+          <span class="badge">📌 À retenir</span>
+          <p>La <strong>décantation</strong> consiste à laisser reposer un mélange. Les particules solides les plus lourdes tombent au fond et forment un <strong>dépôt</strong>. On peut ensuite verser doucement le liquide du dessus dans un autre récipient.</p>
+          <p>⚠️ Le liquide est plus clair, mais <strong>pas encore limpide</strong> : il reste de petites particules.</p>
+        </div>
+        <div class="navigation">
+          <button class="bouton" id="suivant-1" data-aller="2" disabled>Étape suivante ➜</button>
+        </div>
+      </section>
+
+      <!-- ========== ÉCRAN 2 : FILTRATION ========== -->
+      <section class="ecran" id="ecran-2" aria-labelledby="titre-2">
+        <h2 id="titre-2">Étape 2 : la filtration</h2>
+        <div class="deux-colonnes">
+          <div>
+            <div class="encadre consigne">
+              <p>Pour enlever les petites particules qui restent, on va <strong>filtrer</strong>.</p>
+              <p>Clique sur les étapes <strong>dans le bon ordre</strong>.</p>
+            </div>
+            <div class="liste-etapes" id="liste-etapes-filtration"></div>
+            <h3>Ton ordre :</h3>
+            <ol class="ordre-eleve" id="ordre-eleve"></ol>
+            <button class="bouton secondaire" id="bouton-effacer-ordre">↺ Recommencer l'ordre</button>
+            <div class="retour" id="retour-filtration" aria-live="polite"></div>
+          </div>
+          <div>
+            <svg class="illustration" viewBox="0 0 200 260" role="img" aria-label="Montage de filtration">
+              <!-- Papier filtre et résidu -->
+              <path d="M50 30 L150 30 L100 110 Z" fill="#ffffff" stroke="#b7b7b7" stroke-width="2"/>
+              <path id="residu" d="M85 85 L115 85 L100 108 Z" fill="#a5706c" opacity="0"/>
+              <!-- Entonnoir -->
+              <path d="M40 25 L160 25 L108 115 L108 150 L92 150 L92 115 Z" fill="none" stroke="#494949" stroke-width="3"/>
+              <!-- Gouttes -->
+              <circle id="goutte" cx="100" cy="160" r="4" fill="#53a4db" opacity="0"/>
+              <!-- Bécher et filtrat -->
+              <rect id="filtrat" x="57" y="245" width="86" height="0" fill="#53a4db" fill-opacity="0.35"/>
+              <path d="M55 140 L55 245 L145 245 L145 140" fill="none" stroke="#494949" stroke-width="3"/>
+            </svg>
+            <p style="text-align:center">
+              <button class="bouton" id="bouton-filtrer" disabled>🫗 Verser et filtrer</button>
+            </p>
+          </div>
+        </div>
+        <div class="encadre definition cache" id="def-filtration">
+          <span class="badge">📌 À retenir</span>
+          <p>La <strong>filtration</strong> sépare un liquide des particules solides grâce à un <strong>papier filtre</strong> placé dans un entonnoir.</p>
+          <p>Ce qui reste dans le filtre s'appelle le <strong>résidu</strong>. Le liquide qui passe s'appelle le <strong>filtrat</strong>.</p>
+        </div>
+        <div id="bloc-hypothese" class="cache">
+          <h3>🤔 Le filtrat est limpide. À ton avis, est-ce de l'eau pure ?</h3>
+          <div class="choix" id="qcm-hypothese"></div>
+          <div class="retour" id="retour-hypothese" aria-live="polite"></div>
+        </div>
+        <div class="navigation">
+          <button class="bouton" id="suivant-2" data-aller="3" disabled>Vérifier mon hypothèse ➜</button>
+        </div>
+      </section>
+
+      <!-- ========== ÉCRAN 3 : ÉVAPORATION ========== -->
+      <section class="ecran" id="ecran-3" aria-labelledby="titre-3">
+        <h2 id="titre-3">Étape 3 : l'évaporation, le test de pureté</h2>
+        <div class="encadre consigne">
+          <p>On dépose <strong>une goutte de filtrat</strong> sur un verre de montre. À côté, pour comparer, on dépose <strong>une goutte d'eau distillée</strong> : c'est de l'eau pure, notre <strong>témoin</strong>.</p>
+          <p>On chauffe doucement les deux gouttes jusqu'à ce que l'eau disparaisse.</p>
+        </div>
+        <svg class="illustration" style="max-width:30rem" viewBox="0 0 320 170" role="img" aria-label="Deux verres de montre chauffés">
+          <!-- Verre 1 : filtrat -->
+          <text x="80" y="20" text-anchor="middle" font-size="13" fill="#494949" font-weight="bold">Filtrat</text>
+          <path d="M30 60 Q80 95 130 60" fill="none" stroke="#494949" stroke-width="3"/>
+          <ellipse id="goutte-filtrat" cx="80" cy="74" rx="22" ry="5" fill="#53a4db"/>
+          <g id="traces" opacity="0">
+            <circle cx="68" cy="76" r="2.5" fill="#b7b7b7" stroke="#494949" stroke-width="0.6"/>
+            <circle cx="78" cy="77" r="2" fill="#b7b7b7" stroke="#494949" stroke-width="0.6"/>
+            <circle cx="88" cy="76" r="2.8" fill="#b7b7b7" stroke="#494949" stroke-width="0.6"/>
+            <circle cx="95" cy="75" r="1.8" fill="#b7b7b7" stroke="#494949" stroke-width="0.6"/>
+            <circle cx="74" cy="74" r="1.6" fill="#b7b7b7" stroke="#494949" stroke-width="0.6"/>
+          </g>
+          <!-- Verre 2 : eau distillée -->
+          <text x="240" y="20" text-anchor="middle" font-size="13" fill="#494949" font-weight="bold">Eau distillée</text>
+          <path d="M190 60 Q240 95 290 60" fill="none" stroke="#494949" stroke-width="3"/>
+          <ellipse id="goutte-distillee" cx="240" cy="74" rx="22" ry="5" fill="#53a4db"/>
+          <!-- Flammes -->
+          <g id="flammes" opacity="0.25">
+            <path d="M80 150 Q65 125 80 105 Q95 125 80 150 Z" fill="#f3912b"/>
+            <path d="M240 150 Q225 125 240 105 Q255 125 240 150 Z" fill="#f3912b"/>
+          </g>
+        </svg>
+        <p style="text-align:center">
+          <button class="bouton" id="bouton-chauffer">🔥 Chauffer les deux gouttes</button>
+        </p>
+        <div id="bloc-qcm-evaporation" class="cache">
+          <h3>🔎 Sur le filtrat, il reste des traces blanchâtres. Sur l'eau distillée, rien. Quelle est la meilleure explication ?</h3>
+          <div class="choix" id="qcm-evaporation"></div>
+          <div class="retour" id="retour-evaporation" aria-live="polite"></div>
+        </div>
+        <div class="encadre definition cache" id="def-evaporation">
+          <span class="badge">📌 À retenir</span>
+          <p>L'<strong>évaporation</strong> fait disparaître l'eau sous forme de vapeur. S'il reste des traces, c'est que des substances étaient <strong>dissoutes</strong> dans l'eau : elles étaient invisibles, mais bien présentes.</p>
+          <p>👉 Un liquide <strong>limpide</strong> n'est donc pas forcément <strong>pur</strong> ! Le filtrat est un <strong>mélange homogène</strong>.</p>
+        </div>
+        <div class="navigation">
+          <button class="bouton" id="suivant-3" data-aller="4" disabled>Étape suivante ➜</button>
+        </div>
+      </section>
+
+      <!-- ========== ÉCRAN 4 : DISSOLUTION ========== -->
+      <section class="ecran" id="ecran-4" aria-labelledby="titre-4">
+        <h2 id="titre-4">Étape 4 : la dissolution</h2>
+        <div class="encadre consigne">
+          <p>Quelles substances peuvent « disparaître » dans l'eau ? Sur la paillasse, il y a du sel, du sucre, du sable et de l'huile.</p>
+          <p>Pour chacune : <strong>fais ta prédiction</strong>, puis découvre le résultat.</p>
+        </div>
+        <div class="grille-substances" id="grille-substances"></div>
+        <div class="retour" id="retour-substances" aria-live="polite"></div>
+
+        <div id="bloc-vocabulaire" class="cache">
+          <h3>🧩 Les mots de la dissolution</h3>
+          <div class="encadre consigne">
+            <p>On dissout du sel dans de l'eau. Clique sur un <strong>mot</strong>, puis sur la <strong>case</strong> où il doit aller.</p>
+          </div>
+          <div class="banque-mots" id="banque-mots"></div>
+          <div class="schema-dissolution">
+            <div class="element-schema">
+              <div class="icone" aria-hidden="true">🧂</div>
+              <div>Le sel</div>
+              <button class="zone-depot" data-attendu="soluté" aria-label="Case pour le sel">?</button>
+            </div>
+            <span class="signe" aria-hidden="true">+</span>
+            <div class="element-schema">
+              <div class="icone" aria-hidden="true">💧</div>
+              <div>L'eau</div>
+              <button class="zone-depot" data-attendu="solvant" aria-label="Case pour l'eau">?</button>
+            </div>
+            <span class="signe" aria-hidden="true">=</span>
+            <div class="element-schema">
+              <div class="icone" aria-hidden="true">🥛</div>
+              <div>L'eau salée</div>
+              <button class="zone-depot" data-attendu="solution" aria-label="Case pour l'eau salée">?</button>
+            </div>
+          </div>
+          <div class="retour" id="retour-vocabulaire" aria-live="polite"></div>
+        </div>
+
+        <div class="encadre definition cache" id="def-dissolution">
+          <span class="badge">📌 À retenir</span>
+          <p>La <strong>dissolution</strong>, c'est quand une substance (le <strong>soluté</strong>) se mélange dans un liquide (le <strong>solvant</strong>) au point de ne plus être visible. On obtient une <strong>solution</strong>, qui est un mélange homogène.</p>
+          <p>💡 <em>Comme le sirop dans l'eau : le sirop est le soluté, l'eau est le solvant et la boisson est la solution.</em></p>
+          <p>⚠️ Le sable ne se dissout pas : il est <strong>insoluble</strong>. L'huile ne se mélange pas à l'eau : elle est <strong>non miscible</strong>.</p>
+        </div>
+        <div class="navigation">
+          <button class="bouton" id="suivant-4" data-aller="5" disabled>Faire le bilan ➜</button>
+        </div>
+      </section>
+
+      <!-- ========== ÉCRAN 5 : BILAN ========== -->
+      <section class="ecran" id="ecran-5" aria-labelledby="titre-5">
+        <h2 id="titre-5">Bilan : ma trace écrite</h2>
+        <div class="encadre consigne">
+          <p>Complète le texte avec les bons mots, puis clique sur « Vérifier ».</p>
+        </div>
+        <div class="texte-trous" id="texte-trous">
+          <p>1. Pendant la <select data-reponse="décantation"></select>, on laisse reposer le mélange : les particules lourdes tombent au fond.</p>
+          <p>2. Pendant la <select data-reponse="filtration"></select>, le papier filtre retient les petites particules solides. Le liquide récupéré s'appelle le <select data-reponse="filtrat"></select>.</p>
+          <p>3. L'<select data-reponse="évaporation"></select> permet de vérifier si des substances sont dissoutes dans l'eau.</p>
+          <p>4. Quand on dissout du sel dans l'eau, le sel est le <select data-reponse="soluté"></select>, l'eau est le <select data-reponse="solvant"></select> et l'eau salée est la <select data-reponse="solution"></select>.</p>
+          <p>5. Un liquide limpide n'est pas forcément <select data-reponse="pur"></select>.</p>
+        </div>
+        <button class="bouton" id="bouton-verifier-bilan">✔ Vérifier</button>
+        <div class="retour" id="retour-bilan" aria-live="polite"></div>
+        <div class="encadre definition cache" id="message-final">
+          <span class="badge">🏆 Mission accomplie</span>
+          <p>Bravo ! Tu as rendu l'eau du ruisseau limpide grâce à la <strong>décantation</strong> et à la <strong>filtration</strong>. Tu as aussi découvert, grâce à l'<strong>évaporation</strong>, qu'elle contient encore des substances <strong>dissoutes</strong>.</p>
+          <p>🚱 Attention : même claire, cette eau <strong>n'est pas potable</strong> ! Elle peut contenir des microbes invisibles.</p>
+        </div>
+        <div class="navigation">
+          <button class="bouton secondaire" id="bouton-recommencer">↺ Recommencer l'activité</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       0. OUTILS GÉNÉRAUX
+       ========================================================= */
+    const recupererElement = (identifiant) => document.getElementById(identifiant);
+
+    /** Affiche un message de retour coloré */
+    function afficherRetour(identifiant, texte, type) {
+      const zone = recupererElement(identifiant);
+      zone.textContent = texte;
+      zone.className = "retour " + type;
+    }
+
+    /** Mélange un tableau (algorithme de Fisher-Yates) */
+    function melanger(tableau) {
+      const copie = [...tableau];
+      for (let i = copie.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copie[i], copie[j]] = [copie[j], copie[i]];
+      }
+      return copie;
+    }
+
+    /** Animation simple : appelle "miseAJour(progression)" de 0 à 1 */
+    function animer(dureeMs, miseAJour, quandFini) {
+      const debut = performance.now();
+      function image(maintenant) {
+        const progression = Math.min((maintenant - debut) / dureeMs, 1);
+        miseAJour(progression);
+        if (progression < 1) requestAnimationFrame(image);
+        else if (quandFini) quandFini();
+      }
+      requestAnimationFrame(image);
+    }
+
+    /**
+     * Crée un QCM.
+     * questions : [{texte, correct, explication}]
+     * siReussi : fonction appelée quand la bonne réponse est trouvée
+     */
+    function creerQcm(idConteneur, idRetour, propositions, siReussi) {
+      const conteneur = recupererElement(idConteneur);
+      conteneur.innerHTML = "";
+      melanger(propositions).forEach((proposition) => {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.textContent = proposition.texte;
+        bouton.addEventListener("click", () => {
+          if (proposition.correct) {
+            bouton.classList.add("correct");
+            conteneur.querySelectorAll("button").forEach((b) => (b.disabled = true));
+            afficherRetour(idRetour, "✅ " + proposition.explication, "ok");
+            if (siReussi) siReussi();
+          } else {
+            bouton.classList.add("faux");
+            bouton.disabled = true;
+            afficherRetour(idRetour, "❌ " + proposition.explication, "erreur");
+          }
+        });
+        conteneur.appendChild(bouton);
+      });
+    }
+
+    /* =========================================================
+       1. NAVIGATION ENTRE LES ÉCRANS
+       ========================================================= */
+    let ecranActuel = 0;
+
+    const signalerHauteurApplication = () => {
+      if (window.parent === window) return;
+      const conteneur = document.querySelector(".conteneur");
+      const height = Math.ceil(conteneur.getBoundingClientRect().height);
+      window.parent.postMessage({ type: "application-height", height }, "*");
+    };
+
+    window.addEventListener("message", (event) => {
+      if (event.source === window.parent && event.data?.type === "application-height-request") signalerHauteurApplication();
+    });
+
+    function allerA(numero) {
+      document.querySelectorAll(".ecran").forEach((e) => e.classList.remove("visible"));
+      recupererElement("ecran-" + numero).classList.add("visible");
+      document.querySelectorAll(".pastille").forEach((pastille) => {
+        const index = Number(pastille.dataset.index);
+        pastille.classList.toggle("active", index === numero);
+        pastille.classList.toggle("faite", index < numero);
+      });
+      ecranActuel = numero;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      requestAnimationFrame(signalerHauteurApplication);
+    }
+
+    document.querySelectorAll("[data-aller]").forEach((bouton) => {
+      bouton.addEventListener("click", () => allerA(Number(bouton.dataset.aller)));
+    });
+
+    /* =========================================================
+       2. ÉTAPE 1 : DÉCANTATION
+       ========================================================= */
+    const groupeParticules = recupererElement("particules");
+    let listeParticules = [];
+
+    function creerParticules() {
+      groupeParticules.innerHTML = "";
+      listeParticules = [];
+      for (let i = 0; i < 60; i++) {
+        const particule = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        const depart = { x: 50 + Math.random() * 100, y: 70 + Math.random() * 140 };
+        const rayon = 1.5 + Math.random() * 2.5;
+        particule.setAttribute("cx", depart.x);
+        particule.setAttribute("cy", depart.y);
+        particule.setAttribute("r", rayon);
+        particule.setAttribute("fill", i % 3 === 0 ? "#494949" : "#a5706c");
+        groupeParticules.appendChild(particule);
+        // Les grosses particules tombent tout au fond, les petites restent un peu en suspension
+        const arrivee = rayon > 2.3 ? 214 + Math.random() * 7 : depart.y + (214 - depart.y) * 0.5;
+        listeParticules.push({ element: particule, depart: depart.y, arrivee });
+      }
+    }
+
+    recupererElement("bouton-reposer").addEventListener("click", (evenement) => {
+      evenement.target.disabled = true;
+      evenement.target.textContent = "⏳ On attend...";
+      const eau = recupererElement("eau-bocal");
+      animer(3500, (p) => {
+        listeParticules.forEach((part) => {
+          part.element.setAttribute("cy", part.depart + (part.arrivee - part.depart) * p);
+        });
+        eau.setAttribute("fill-opacity", 0.75 - 0.5 * p);
+      }, () => {
+        evenement.target.textContent = "✔ 30 minutes plus tard...";
+        recupererElement("bloc-qcm-decantation").classList.remove("cache");
+        lancerQcmDecantation();
+      });
+    });
+
+    function lancerQcmDecantation() {
+      creerQcm("qcm-decantation", "retour-decantation", [
+        { texte: "Les particules les plus lourdes sont tombées au fond.", correct: true,
+          explication: "Exact ! Elles forment un dépôt au fond du bocal." },
+        { texte: "Les particules ont disparu.", correct: false,
+          explication: "Regarde bien le fond du bocal : elles sont toujours là !" },
+        { texte: "Les particules sont montées à la surface.", correct: false,
+          explication: "Non, regarde où sont les points marron maintenant." },
+        { texte: "Rien n'a changé.", correct: false,
+          explication: "Observe la couleur de l'eau et le fond du bocal." }
+      ], () => {
+        recupererElement("titre-qcm-feuilles").classList.remove("cache");
+        creerQcm("qcm-feuilles", "retour-feuilles", [
+          { texte: "Elles flottent à la surface : on peut les retirer à la main ou avec une passoire.", correct: true,
+            explication: "Oui ! Les feuilles sont plus légères que l'eau, elles flottent." },
+          { texte: "Elles sont tombées au fond avec le sable.", correct: false,
+            explication: "Regarde le haut du bocal : où sont les feuilles ?" },
+          { texte: "Elles se sont dissoutes dans l'eau.", correct: false,
+                      explication: "Non, les feuilles ne disparaissent pas : elles sont toujours bien visibles." }
+        ], () => {
+          recupererElement("def-decantation").classList.remove("cache");
+          recupererElement("suivant-1").disabled = false;
+        });
+      });
+    }
+
+    /* =========================================================
+       3. ÉTAPE 2 : FILTRATION
+       ========================================================= */
+    const etapesFiltration = [
+      "Plier le papier filtre en forme de cône",
+      "Placer le papier filtre dans l'entonnoir",
+      "Poser l'entonnoir au-dessus du bécher",
+      "Verser doucement l'eau décantée dans le filtre"
+    ];
+    let ordreEleve = [];
+
+    /** Affiche les étapes de filtration dans le désordre */
+    function preparerFiltration() {
+      ordreEleve = [];
+      recupererElement("ordre-eleve").innerHTML = "";
+      afficherRetour("retour-filtration", "", "info");
+      const liste = recupererElement("liste-etapes-filtration");
+      liste.innerHTML = "";
+      melanger(etapesFiltration).forEach((etape) => {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.textContent = etape;
+        bouton.addEventListener("click", () => choisirEtape(bouton, etape));
+        liste.appendChild(bouton);
+      });
+    }
+
+    /** Ajoute une étape à l'ordre proposé par l'élève */
+    function choisirEtape(bouton, etape) {
+      ordreEleve.push(etape);
+      bouton.disabled = true;
+      bouton.classList.add("placee");
+      const ligne = document.createElement("li");
+      ligne.textContent = etape;
+      recupererElement("ordre-eleve").appendChild(ligne);
+
+      if (ordreEleve.length === etapesFiltration.length) verifierOrdreFiltration();
+    }
+
+    /** Vérifie l'ordre complet proposé par l'élève */
+    function verifierOrdreFiltration() {
+      const nombreBienPlaces = ordreEleve.filter((etape, i) => etape === etapesFiltration[i]).length;
+      if (nombreBienPlaces === etapesFiltration.length) {
+        afficherRetour("retour-filtration", "✅ Bravo, le montage est prêt ! Clique sur « Verser et filtrer ».", "ok");
+        recupererElement("bouton-filtrer").disabled = false;
+        recupererElement("bouton-effacer-ordre").disabled = true;
+      } else {
+        afficherRetour("retour-filtration",
+          "❌ " + nombreBienPlaces + " étape(s) bien placée(s) sur 4. Réfléchis : peut-on verser avant que le filtre soit en place ? Clique sur « Recommencer l'ordre ».",
+          "erreur");
+      }
+    }
+
+    recupererElement("bouton-effacer-ordre").addEventListener("click", preparerFiltration);
+
+    recupererElement("bouton-filtrer").addEventListener("click", (evenement) => {
+      evenement.target.disabled = true;
+      const residu = recupererElement("residu");
+      const goutte = recupererElement("goutte");
+      const filtrat = recupererElement("filtrat");
+      animer(3500, (p) => {
+        residu.setAttribute("opacity", p);
+        // La goutte tombe plusieurs fois de suite
+        const chute = (p * 8) % 1;
+        goutte.setAttribute("cy", 155 + chute * 80);
+        goutte.setAttribute("opacity", p < 1 ? 1 : 0);
+        filtrat.setAttribute("height", 60 * p);
+        filtrat.setAttribute("y", 245 - 60 * p);
+      }, () => {
+        evenement.target.textContent = "✔ Filtration terminée";
+        recupererElement("def-filtration").classList.remove("cache");
+        recupererElement("bloc-hypothese").classList.remove("cache");
+        preparerHypothese();
+      });
+    });
+
+    /**
+     * Hypothèse : il n'y a pas de "mauvaise" réponse ici.
+     * L'élève s'engage, puis l'étape suivante permet de vérifier.
+     */
+    function preparerHypothese() {
+      const conteneur = recupererElement("qcm-hypothese");
+      conteneur.innerHTML = "";
+      const propositions = [
+        "Oui, elle est claire donc elle est pure.",
+        "Non, il reste peut-être des choses qu'on ne voit pas.",
+        "Je ne sais pas, il faut faire un test."
+      ];
+      propositions.forEach((texte) => {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.textContent = texte;
+        bouton.addEventListener("click", () => {
+          conteneur.querySelectorAll("button").forEach((b) => (b.disabled = true));
+          bouton.classList.add("correct");
+          afficherRetour("retour-hypothese",
+            "📝 Hypothèse notée ! Un scientifique ne se fie pas seulement à ses yeux : vérifions avec une expérience.",
+            "info");
+          recupererElement("suivant-2").disabled = false;
+        });
+        conteneur.appendChild(bouton);
+      });
+    }
+
+    /* =========================================================
+       4. ÉTAPE 3 : ÉVAPORATION
+       ========================================================= */
+    recupererElement("bouton-chauffer").addEventListener("click", (evenement) => {
+      evenement.target.disabled = true;
+      evenement.target.textContent = "🔥 On chauffe...";
+      const goutteFiltrat = recupererElement("goutte-filtrat");
+      const goutteDistillee = recupererElement("goutte-distillee");
+      const traces = recupererElement("traces");
+      const flammes = recupererElement("flammes");
+      flammes.setAttribute("opacity", 1);
+
+      animer(4000, (p) => {
+        [goutteFiltrat, goutteDistillee].forEach((goutte) => {
+          goutte.setAttribute("rx", 22 * (1 - p));
+          goutte.setAttribute("ry", 5 * (1 - p));
+        });
+        traces.setAttribute("opacity", p);
+      }, () => {
+        flammes.setAttribute("opacity", 0.25);
+        evenement.target.textContent = "✔ L'eau s'est évaporée";
+        recupererElement("bloc-qcm-evaporation").classList.remove("cache");
+        creerQcm("qcm-evaporation", "retour-evaporation", [
+          { texte: "Des substances étaient dissoutes dans le filtrat : invisibles, mais présentes.", correct: true,
+            explication: "Exactement ! L'eau est partie en vapeur, mais les substances dissoutes sont restées." },
+          { texte: "Le verre de montre était sale.", correct: false,
+            explication: "C'est possible, mais alors l'eau distillée aurait aussi laissé des traces. Ce n'est pas le cas !" },
+          { texte: "Le feu a fabriqué ces traces.", correct: false,
+            explication: "Le feu chauffe les deux gouttes de la même façon. Pourtant, l'eau distillée ne laisse rien." },
+          { texte: "Ce sont des grains de sable passés à travers le filtre.", correct: false,
+            explication: "Le filtrat était limpide : on ne voyait aucun grain. Ce qui reste était donc invisible dans l'eau." }
+        ], () => {
+          recupererElement("def-evaporation").classList.remove("cache");
+          recupererElement("suivant-3").disabled = false;
+        });
+      });
+    });
+
+    /* =========================================================
+       5. ÉTAPE 4 : DISSOLUTION (prédictions)
+       ========================================================= */
+    const substances = [
+      { nom: "Sel", icone: "🧂", seDissout: true,
+        resultat: "Le sel disparaît : il se dissout. L'eau reste limpide." },
+      { nom: "Sucre", icone: "🍬", seDissout: true,
+        resultat: "Le sucre disparaît : il se dissout. L'eau reste limpide." },
+      { nom: "Sable", icone: "⏳", seDissout: false,
+        resultat: "Le sable tombe au fond : il ne se dissout pas. Il est insoluble." },
+      { nom: "Huile", icone: "🫒", seDissout: false,
+        resultat: "L'huile forme une couche au-dessus de l'eau : elle ne se mélange pas. Elle est non miscible." }
+    ];
+    let nombreTestees = 0;
+    let nombreBonnesPredictions = 0;
+
+    function preparerSubstances() {
+      nombreTestees = 0;
+      nombreBonnesPredictions = 0;
+      afficherRetour("retour-substances", "", "info");
+      const grille = recupererElement("grille-substances");
+      grille.innerHTML = "";
+
+      substances.forEach((substance) => {
+        const carte = document.createElement("div");
+        carte.className = "carte";
+        carte.innerHTML = `
+          <div class="icone" aria-hidden="true">${substance.icone}</div>
+          <div class="nom">${substance.nom} + eau</div>
+          <p>Ma prédiction :</p>
+          <div class="boutons-prediction">
+            <button type="button" data-prediction="oui">Se dissout</button>
+            <button type="button" data-prediction="non">Ne se dissout pas</button>
+          </div>
+          <div class="resultat" aria-live="polite"></div>`;
+
+        carte.querySelectorAll("[data-prediction]").forEach((bouton) => {
+          bouton.addEventListener("click", () => {
+            const predictionOui = bouton.dataset.prediction === "oui";
+            const bonnePrediction = predictionOui === substance.seDissout;
+            carte.querySelectorAll("button").forEach((b) => (b.disabled = true));
+            bouton.style.borderWidth = "3px";
+            carte.classList.add(bonnePrediction ? "reussie" : "ratee");
+            carte.querySelector(".resultat").textContent =
+              (bonnePrediction ? "✅ Bien prédit ! " : "🔄 Surprise ! ") + substance.resultat;
+
+            nombreTestees++;
+            if (bonnePrediction) nombreBonnesPredictions++;
+            if (nombreTestees === substances.length) terminerSubstances();
+          });
+        });
+        grille.appendChild(carte);
+      });
+    }
+
+    function terminerSubstances() {
+      afficherRetour("retour-substances",
+        "🔬 Tu as fait " + nombreBonnesPredictions + " bonne(s) prédiction(s) sur 4. Le sel et le sucre se dissolvent dans l'eau, le sable et l'huile non.",
+        "info");
+      recupererElement("bloc-vocabulaire").classList.remove("cache");
+      preparerVocabulaire();
+    }
+
+    /* =========================================================
+       6. ÉTAPE 4 (suite) : VOCABULAIRE soluté / solvant / solution
+       ========================================================= */
+    let motSelectionne = null;
+    let nombreCasesCorrectes = 0;
+
+    function preparerVocabulaire() {
+      motSelectionne = null;
+      nombreCasesCorrectes = 0;
+      afficherRetour("retour-vocabulaire", "", "info");
+      const banque = recupererElement("banque-mots");
+      banque.innerHTML = "";
+
+      melanger(["soluté", "solvant", "solution"]).forEach((mot) => {
+        const etiquette = document.createElement("button");
+        etiquette.type = "button";
+        etiquette.className = "etiquette";
+        etiquette.textContent = mot;
+        etiquette.addEventListener("click", () => {
+          if (etiquette.classList.contains("utilisee")) return;
+          banque.querySelectorAll(".etiquette").forEach((e) => e.classList.remove("selectionnee"));
+          etiquette.classList.add("selectionnee");
+          motSelectionne = etiquette;
+        });
+        banque.appendChild(etiquette);
+      });
+
+      document.querySelectorAll(".zone-depot").forEach((zone) => {
+        zone.textContent = "?";
+        zone.disabled = false;
+        zone.classList.remove("correct", "faux");
+      });
+    }
+
+    /* Les écouteurs des cases sont posés une seule fois */
+    document.querySelectorAll(".zone-depot").forEach((zone) => {
+      zone.addEventListener("click", () => {
+        if (!motSelectionne) {
+          afficherRetour("retour-vocabulaire", "👆 Clique d'abord sur un mot jaune.", "info");
+          return;
+        }
+        const mot = motSelectionne.textContent;
+        if (mot === zone.dataset.attendu) {
+          zone.textContent = mot;
+          zone.classList.remove("faux");
+          zone.classList.add("correct");
+          zone.disabled = true;
+          motSelectionne.classList.remove("selectionnee");
+          motSelectionne.classList.add("utilisee");
+          motSelectionne = null;
+          nombreCasesCorrectes++;
+          afficherRetour("retour-vocabulaire", "✅ Bien placé !", "ok");
+          if (nombreCasesCorrectes === 3) {
+            afficherRetour("retour-vocabulaire", "🎉 Parfait : soluté + solvant = solution !", "ok");
+            recupererElement("def-dissolution").classList.remove("cache");
+            recupererElement("suivant-4").disabled = false;
+          }
+        } else {
+          zone.classList.add("faux");
+          afficherRetour("retour-vocabulaire",
+            "❌ Pas ici. Indice : le solvant est le liquide qui dissout, le soluté est ce qui est dissous.",
+            "erreur");
+          setTimeout(() => zone.classList.remove("faux"), 900);
+        }
+      });
+    });
+
+    /* =========================================================
+       7. BILAN : texte à trous
+       ========================================================= */
+    const motsBilan = ["décantation", "filtration", "évaporation", "filtrat", "résidu",
+                       "soluté", "solvant", "solution", "pur", "limpide"];
+
+    function preparerBilan() {
+      document.querySelectorAll("#texte-trous select").forEach((menu) => {
+        menu.innerHTML = "";
+        menu.classList.remove("correct", "faux");
+        menu.disabled = false;
+        const optionVide = document.createElement("option");
+        optionVide.value = "";
+        optionVide.textContent = "— choisis —";
+        menu.appendChild(optionVide);
+        [...motsBilan].sort().forEach((mot) => {
+          const option = document.createElement("option");
+          option.value = mot;
+          option.textContent = mot;
+          menu.appendChild(option);
+        });
+        menu.setAttribute("aria-label", "Mot à choisir");
+      });
+      afficherRetour("retour-bilan", "", "info");
+      recupererElement("message-final").classList.add("cache");
+      recupererElement("bouton-verifier-bilan").disabled = false;
+    }
+
+    recupererElement("bouton-verifier-bilan").addEventListener("click", () => {
+      const menus = document.querySelectorAll("#texte-trous select");
+      let nombreJustes = 0;
+      menus.forEach((menu) => {
+        const juste = menu.value === menu.dataset.reponse;
+        menu.classList.toggle("correct", juste);
+        menu.classList.toggle("faux", !juste);
+        if (juste) {
+          nombreJustes++;
+          menu.disabled = true;
+        }
+      });
+      if (nombreJustes === menus.length) {
+        afficherRetour("retour-bilan", "✅ Tout est juste ! Recopie ce bilan dans ton cahier.", "ok");
+        recupererElement("message-final").classList.remove("cache");
+        recupererElement("bouton-verifier-bilan").disabled = true;
+      } else {
+        afficherRetour("retour-bilan",
+          "🔄 " + nombreJustes + " réponse(s) juste(s) sur " + menus.length + ". Corrige les cases en rouge et vérifie à nouveau.",
+          "erreur");
+      }
+    });
+
+    /* =========================================================
+       8. INITIALISATION / RECOMMENCER
+       ========================================================= */
+    function initialiser() {
+      // Textes de retour, définitions et blocs cachés
+      document.querySelectorAll(".retour").forEach((r) => { r.textContent = ""; r.className = "retour"; });
+      document.querySelectorAll(".encadre.definition").forEach((d) => d.classList.add("cache"));
+      ["bloc-qcm-decantation", "titre-qcm-feuilles", "bloc-hypothese",
+       "bloc-qcm-evaporation", "bloc-vocabulaire"].forEach((id) => recupererElement(id).classList.add("cache"));
+      ["qcm-decantation", "qcm-feuilles", "qcm-hypothese", "qcm-evaporation"]
+        .forEach((id) => (recupererElement(id).innerHTML = ""));
+
+      // Boutons "Étape suivante" bloqués
+      ["suivant-1", "suivant-2", "suivant-3", "suivant-4"].forEach((id) => (recupererElement(id).disabled = true));
+
+      // Décantation
+      const boutonReposer = recupererElement("bouton-reposer");
+      boutonReposer.disabled = false;
+      boutonReposer.textContent = "⏳ Laisser reposer 30 minutes";
+      recupererElement("eau-bocal").setAttribute("fill-opacity", 0.75);
+      creerParticules();
+
+      // Filtration
+      const boutonFiltrer = recupererElement("bouton-filtrer");
+      boutonFiltrer.disabled = true;
+      boutonFiltrer.textContent = "🫗 Verser et filtrer";
+      recupererElement("bouton-effacer-ordre").disabled = false;
+      recupererElement("residu").setAttribute("opacity", 0);
+      recupererElement("goutte").setAttribute("opacity", 0);
+      recupererElement("filtrat").setAttribute("height", 0);
+      recupererElement("filtrat").setAttribute("y", 245);
+      preparerFiltration();
+
+      // Évaporation
+      const boutonChauffer = recupererElement("bouton-chauffer");
+      boutonChauffer.disabled = false;
+      boutonChauffer.textContent = "🔥 Chauffer les deux gouttes";
+      ["goutte-filtrat", "goutte-distillee"].forEach((id) => {
+        recupererElement(id).setAttribute("rx", 22);
+        recupererElement(id).setAttribute("ry", 5);
+      });
+      recupererElement("traces").setAttribute("opacity", 0);
+      recupererElement("flammes").setAttribute("opacity", 0.25);
+
+      // Dissolution et bilan
+      preparerSubstances();
+      preparerVocabulaire();
+      preparerBilan();
+
+      allerA(0);
+    }
+
+    recupererElement("bouton-recommencer").addEventListener("click", initialiser);
+
+    window.addEventListener("load", signalerHauteurApplication);
+    window.addEventListener("resize", signalerHauteurApplication);
+    new ResizeObserver(signalerHauteurApplication).observe(document.querySelector(".conteneur"));
+
+    initialiser();
+  </script>
+</body>
+</html>

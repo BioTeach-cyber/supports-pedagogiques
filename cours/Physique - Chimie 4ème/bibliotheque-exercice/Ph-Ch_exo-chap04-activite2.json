@@ -3,12 +3,100 @@
   "activiteId": "activite2",
   "exercices": [
     {
-      "themeId": "",
-      "titre": "",
-      "objectifId": "",
-      "enonce": "",
-      "question": "",
-      "reponse": ""
+      "themeId": "Cuisine",
+      "titre": "Le sucre dans le café",
+      "objectifId": "obj2",
+      "enonce": "Léa prépare un café pour sa mamie. Elle verse du sucre dans l'eau chaude. Elle remue avec une cuillère. Le sucre disparaît : on ne voit plus les grains.",
+      "question": "1. Nomme le soluté.\n2. Nomme le solvant.\n3. Explique pourquoi le mélange final s'appelle une solution.",
+      "reponse": "1. Le soluté est le sucre. C'est ce qui se dissout.\n2. Le solvant est l'eau (chaude). C'est le liquide qui dissout le sucre.\n3. Le sucre est dissous dans l'eau : on ne voit plus les grains, le mélange est homogène (on ne distingue plus les deux). Soluté + solvant = solution."
+    },
+    {
+      "themeId": "Piscine",
+      "titre": "Le sel dans la piscine",
+      "objectifId": "obj2",
+      "enonce": "Karim nage dans une piscine d'eau salée. Le gérant a versé du sel dans l'eau. Karim ne voit plus de sel dans le bassin. Pourtant, l'eau a un goût salé.",
+      "question": "1. Identifie le soluté et le solvant.\n2. Explique pourquoi Karim ne voit plus le sel alors que l'eau est salée.",
+      "reponse": "1. Le soluté est le sel. Le solvant est l'eau.\n2. Le sel s'est dissous dans l'eau. Les petits grains sont séparés en particules trop petites pour être vues. Mais le sel est toujours présent : il donne le goût salé. L'eau salée est une solution."
+    },
+    {
+      "themeId": "Minecraft",
+      "titre": "Minecraft : fabriquer une potion",
+      "objectifId": "obj2",
+      "enonce": "Dans Minecraft, Noé prépare une potion. Il verse de la poudre bleue dans l'eau d'un chaudron. Il remue. La poudre disparaît et l'eau devient toute bleue. On voit le même bleu partout.",
+      "question": "1. Nomme le soluté, le solvant et la solution.\n2. Justifie : la poudre a-t-elle disparu pour de bon ?",
+      "reponse": "1. Soluté : la poudre bleue. Solvant : l'eau. Solution : l'eau bleue obtenue.\n2. Non, la poudre n'a pas disparu. Elle est dissoute dans l'eau : elle est toujours là mais en très petites particules. C'est pour cela que toute l'eau est colorée en bleu."
+    },
+    {
+      "themeId": "Animaux",
+      "titre": "Le sirop pour le chien",
+      "objectifId": "obj2",
+      "enonce": "Inès donne un médicament à son chien. Le vétérinaire a dit de dissoudre une poudre dans un peu d'eau. Inès verse 1 cuillère de poudre dans 50 mL d'eau et remue. Le liquide devient clair.",
+      "question": "Classe les mots suivants dans le tableau : poudre, eau, liquide clair obtenu.\nColonnes : soluté / solvant / solution.",
+      "reponse": "Soluté : la poudre.\nSolvant : l'eau.\nSolution : le liquide clair obtenu (poudre + eau).\nLa poudre est dissoute dans l'eau, donc le mélange est une solution."
+    },
+    {
+      "themeId": "Pêche",
+      "titre": "Pêche : l'eau trouble de l'étang",
+      "objectifId": "obj1",
+      "enonce": "Hugo pêche au bord d'un étang. Il remplit un seau d'eau de l'étang pour ses appâts. L'eau est trouble. Elle contient de la terre et des feuilles. Après 20 minutes, la terre est au fond du seau. L'eau du dessus est plus claire.",
+      "question": "1. Nomme la technique de séparation utilisée.\n2. Décris les étapes de cette technique.\n3. Explique pourquoi la terre est au fond.",
+      "reponse": "1. C'est la décantation.\n2. Étapes : on laisse l'eau trouble au repos sans bouger le récipient. Les solides tombent au fond. On verse ensuite doucement le liquide clair dans un autre récipient, sans reprendre le dépôt.\n3. La terre est plus lourde que l'eau. Elle tombe au fond sous l'effet de son poids."
+    },
+    {
+      "themeId": "Cuisine",
+      "titre": "Les pâtes et la passoire",
+      "objectifId": "obj1",
+      "enonce": "Sacha fait cuire des pâtes dans une casserole d'eau. Quand c'est cuit, il verse tout dans une passoire au-dessus de l'évier. L'eau passe à travers les trous. Les pâtes restent dans la passoire.",
+      "question": "1. Nomme la technique de séparation utilisée.\n2. Décris les étapes.\n3. Explique pourquoi les pâtes restent dans la passoire.",
+      "reponse": "1. C'est la filtration.\n2. Étapes : on place la passoire au-dessus d'un récipient ou de l'évier. On verse le mélange. Le liquide traverse les trous (c'est le filtrat). Le solide reste dans la passoire.\n3. Les pâtes sont trop grosses pour passer par les trous de la passoire. L'eau, elle, passe."
+    },
+    {
+      "themeId": "Mécanique",
+      "titre": "Vidange : l'huile sale",
+      "objectifId": "obj1",
+      "enonce": "Au garage, Marc change le filtre à huile d'un moteur. L'huile du moteur contient de petites particules noires de métal. L'huile passe dans le filtre. Elle ressort propre. Le filtre garde les particules noires.",
+      "question": "1. Identifie la technique de séparation utilisée.\n2. Explique comment elle fonctionne.\n3. Cite la partie du mélange qui reste dans le filtre.",
+      "reponse": "1. C'est la filtration.\n2. L'huile sale traverse le filtre. Les trous du filtre sont très petits : le liquide passe mais les particules solides sont bloquées.\n3. Les particules noires de métal restent dans le filtre. L'huile propre (le filtrat) ressort."
+    },
+    {
+      "themeId": "Travailler dehors",
+      "titre": "Du sel avec l'eau de mer",
+      "objectifId": "obj1",
+      "enonce": "Dans un marais salant, Paul remplit de grands bassins avec de l'eau de mer. Il les laisse au soleil et au vent pendant plusieurs semaines. L'eau diminue. À la fin, il reste une couche blanche de sel au fond.",
+      "question": "1. Nomme la technique de séparation utilisée.\n2. Décris les étapes.\n3. Explique ce qui est devenu de l'eau.",
+      "reponse": "1. C'est l'évaporation.\n2. Étapes : on met l'eau salée dans un bassin peu profond. On laisse chauffer au soleil. L'eau s'évapore (elle passe à l'état gazeux). Le sel, lui, ne s'évapore pas et reste au fond.\n3. L'eau est partie dans l'air sous forme de vapeur d'eau."
+    },
+    {
+      "themeId": "Dessin",
+      "titre": "Dessin : l'aquarelle qui sèche",
+      "objectifId": "obj1",
+      "enonce": "Camille peint à l'aquarelle. Elle mélange de la peinture colorée dans l'eau. Elle étale sur sa feuille. Le lendemain, l'eau a disparu. Il reste seulement la couleur sur le papier.",
+      "question": "1. Nomme la technique de séparation qui a eu lieu.\n2. Explique ce qui s'est passé pour l'eau et pour la couleur.",
+      "reponse": "1. C'est l'évaporation.\n2. L'eau s'est évaporée : elle est partie dans l'air sous forme de vapeur. La couleur (la peinture) ne s'évapore pas : elle reste fixée sur le papier."
+    },
+    {
+      "themeId": "Équitation",
+      "titre": "Le seau d'eau du cheval",
+      "objectifId": "obj1",
+      "enonce": "Jade vide le seau d'eau de son cheval. L'eau est sale : il y a du foin et de la poussière. Elle veut récupérer de l'eau propre. Elle dispose d'un tissu propre et d'un second seau.",
+      "question": "Propose les étapes pour séparer l'eau et les saletés avec le matériel de Jade. Nomme la technique.",
+      "reponse": "Technique : la filtration.\nÉtapes : 1. Placer le tissu au-dessus du second seau. 2. Verser lentement l'eau sale sur le tissu. 3. L'eau passe à travers le tissu et tombe dans le second seau. 4. Le foin et la poussière restent sur le tissu."
+    },
+    {
+      "themeId": "Photographie",
+      "titre": "Photo : le fond de la cuvette",
+      "objectifId": "obj2",
+      "enonce": "En argentique, Théo prépare un bain de développement. Il verse 10 g de poudre dans 1 L d'eau. Il remue jusqu'à ce que la poudre disparaisse. Il obtient un liquide transparent.",
+      "question": "1. Complète : « La poudre est le ......, l'eau est le ......, le liquide transparent est la ...... »\n2. Explique ce que signifie « dissoudre ».",
+      "reponse": "1. La poudre est le soluté, l'eau est le solvant, le liquide transparent est la solution.\n2. Dissoudre, c'est mélanger un solide dans un liquide de façon à ne plus voir le solide. Le solide se répartit en très petites particules dans le liquide."
+    },
+    {
+      "themeId": "Peinture",
+      "titre": "Peinture : nettoyer le pinceau",
+      "objectifId": "obj1",
+      "enonce": "Après avoir peint, Yanis rince ses pinceaux dans un pot d'eau. L'eau devient grise et trouble. Elle contient de petits morceaux de peinture solide. Il laisse le pot sur la table toute la nuit. Le matin, la peinture est au fond.",
+      "question": "1. Identifie la technique de séparation.\n2. Décris les étapes.\n3. Dis ce que Yanis peut faire ensuite pour récupérer l'eau claire.",
+      "reponse": "1. C'est la décantation.\n2. Étapes : on laisse l'eau au repos. Les morceaux de peinture, plus lourds, tombent au fond du pot. L'eau du dessus devient plus claire.\n3. Yanis peut verser doucement l'eau claire dans un autre pot sans bouger le dépôt. Il peut aussi filtrer l'eau pour la rendre encore plus propre."
     }
   ]
 }
