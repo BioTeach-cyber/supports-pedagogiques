@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le trio électrique – Lois du circuit série</title>
+<style>
+/* ===== VARIABLES DE COULEURS ===== */
+:root {
+  --bleu: #53a4db;
+  --vert: #7fbc48;
+  --violet: #a6539b;
+  --orange: #f3912b;
+  --gris: #b7b7b7;
+  --rouge: #e62d32;
+  --rose: #ee7bab;
+  --rose-genially: #161213;
+  --jaune: #f4d32e;
+  --marron: #a5706c;
+  --noir: #494949;
+  --fond: #ffffff;
+}
+
+/* ===== BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; min-height: 100%; background: var(--fond); }
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--noir);
+  font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+  line-height: 1.5;
+}
+.conteneur { width: 100%; max-width: 900px; margin: 0 auto; padding: 1rem; background: var(--fond); }
+
+/* ===== EN-TÊTE ===== */
+header { border-bottom: 4px solid var(--bleu); padding-bottom: 0.6rem; margin-bottom: 1rem; }
+header h1 { font-size: clamp(1.2rem, 4vw, 1.7rem); color: var(--bleu); }
+header p { font-size: 0.95em; }
+
+/* ===== BARRE DE PROGRESSION ===== */
+.progression { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.8rem 0; list-style: none; }
+.progression li {
+  flex: 1 1 0; min-width: 2.2rem; text-align: center;
+  padding: 0.35rem 0.2rem; border-radius: 0.5rem;
+  background: var(--fond); border: 2px solid var(--gris);
+  font-size: 0.8em; font-weight: bold;
+}
+.progression li.active { border-color: var(--bleu); background: var(--bleu); color: var(--fond); }
+.progression li.faite { border-color: var(--vert); color: var(--noir); }
+.progression .libelle { display: inline; }
+@media (max-width: 600px) { .progression .libelle { display: none; } }
+
+/* ===== ÉTAPES ===== */
+.etape { display: none; }
+.etape.visible { display: block; animation: apparition 0.3s ease; }
+@keyframes apparition { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.etape h2 { color: var(--bleu); font-size: clamp(1.05rem, 3.4vw, 1.35rem); margin-bottom: 0.6rem; }
+.etape h3 { font-size: 1em; margin: 1rem 0 0.4rem; }
+.etape p { margin-bottom: 0.6rem; }
+
+/* ===== ENCADRÉS ===== */
+.encadre { border-left: 6px solid var(--orange); padding: 0.7rem 0.9rem; margin: 0.8rem 0; border-radius: 0.4rem; background: var(--fond); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+.encadre.loi { border-left-color: var(--bleu); }
+.encadre strong { color: var(--noir); }
+
+/* ===== BOUTONS ===== */
+button { font-family: inherit; font-size: 1em; cursor: pointer; }
+.btn {
+  background: var(--bleu); color: var(--fond); border: none;
+  padding: 0.65rem 1.2rem; border-radius: 0.6rem; font-weight: bold; margin-top: 0.6rem;
+}
+.btn:hover:not(:disabled) { filter: brightness(0.92); }
+.btn:disabled { background: var(--gris); color: var(--noir); cursor: not-allowed; }
+.btn.secondaire { background: var(--orange); color: var(--noir); }
+.actions { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+
+/* ===== QCM ===== */
+.qcm { margin: 0.8rem 0; }
+.qcm .question { font-weight: bold; margin-bottom: 0.4rem; }
+.qcm .options { display: flex; flex-direction: column; gap: 0.4rem; }
+.qcm .option {
+  text-align: left; background: var(--fond); color: var(--noir);
+  border: 2px solid var(--bleu); border-radius: 0.6rem; padding: 0.55rem 0.8rem;
+}
+.qcm .option:hover:not(:disabled) { background: #eef6fc; }
+.qcm .option.juste { border-color: var(--vert); background: #f0f8e9; font-weight: bold; }
+.qcm .option.faux { border-color: var(--rouge); background: #fdecec; }
+.qcm .option:disabled { cursor: default; }
+.retour { margin-top: 0.4rem; padding: 0.5rem 0.7rem; border-radius: 0.5rem; display: none; }
+.retour.ok { display: block; border: 2px solid var(--vert); }
+.retour.ko { display: block; border: 2px solid var(--rouge); }
+
+/* ===== ZONE CIRCUIT ===== */
+.zone-circuit { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 700px) { .zone-circuit { grid-template-columns: 1fr; } }
+.circuit svg { width: 100%; height: auto; display: block; border: 2px solid var(--gris); border-radius: 0.8rem; background: var(--fond); }
+.point-mesure { cursor: pointer; }
+.point-mesure:focus { outline: none; }
+.point-mesure:focus .halo, .point-mesure:hover .halo { stroke-width: 4; }
+.appareil-cliquable { cursor: pointer; }
+.appareil-cliquable:hover .cadre-survol, .appareil-cliquable:focus .cadre-survol { stroke: var(--orange); stroke-width: 3; }
+.appareil-cliquable:focus { outline: none; }
+
+/* Écran de l'appareil de mesure */
+.multimetre {
+  border: 3px solid var(--orange); border-radius: 0.8rem; padding: 0.7rem; text-align: center;
+}
+.multimetre .nom { font-weight: bold; }
+.multimetre .ecran {
+  font-family: "Courier New", monospace; font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: bold;
+  border: 2px solid var(--noir); border-radius: 0.4rem; margin: 0.5rem 0; padding: 0.3rem;
+  color: var(--noir); background: var(--fond);
+}
+.multimetre .ou { font-size: 0.85em; }
+
+/* ===== TABLEAUX ===== */
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; }
+th, td { border: 2px solid var(--gris); padding: 0.4rem; text-align: center; }
+th { background: var(--bleu); color: var(--fond); }
+td.vide { color: var(--gris); }
+
+/* ===== CHAMPS ===== */
+input[type="text"], select {
+  font-family: inherit; font-size: 1em; padding: 0.35rem 0.5rem;
+  border: 2px solid var(--bleu); border-radius: 0.4rem; color: var(--noir); background: var(--fond);
+}
+input[type="text"] { width: 6rem; text-align: center; }
+.ligne-calcul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+
+/* ===== FORMULES ===== */
+.formule { font-size: 1.2em; font-weight: bold; text-align: center; color: var(--bleu); margin: 0.4rem 0; }
+
+/* ===== EXERCICES ===== */
+.exercice { border: 2px solid var(--gris); border-radius: 0.6rem; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+.exercice.ok { border-color: var(--vert); }
+.exercice.ko { border-color: var(--rouge); }
+.score { font-size: 1.2em; font-weight: bold; text-align: center; margin-top: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="conteneur">
+
+  <header>
+    <h1>⚡ Le trio électrique</h1>
+    <p>Le courant « s'use »-t-il dans un circuit en série ? Mène l'enquête !</p>
+  </header>
+
+  <nav aria-label="Progression">
+    <ol class="progression" id="progression">
+      <li>1 <span class="libelle">Problème</span></li>
+      <li>2 <span class="libelle">Brancher</span></li>
+      <li>3 <span class="libelle">Intensité</span></li>
+      <li>4 <span class="libelle">Tension</span></li>
+      <li>5 <span class="libelle">Lois</span></li>
+      <li>6 <span class="libelle">Entraînement</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ===== ÉTAPE 1 : LE PROBLÈME ===== -->
+    <section class="etape" id="etape-1" aria-labelledby="titre-1">
+      <h2 id="titre-1">1. Le problème</h2>
+      <div class="encadre">
+        <p>On a branché la <strong>guirlande LED</strong> et un <strong>petit projecteur</strong> <strong>en série</strong> sur la même rallonge.</p>
+        <p>Résultat : la guirlande brille bien… mais le <strong>projecteur brille à peine</strong> ! 🤔</p>
+      </div>
+      <div id="qcm-hypothese"></div>
+      <div class="actions"><span></span><button class="btn" id="suivant-1" disabled>Étape suivante ➜</button></div>
+    </section>
+
+    <!-- ===== ÉTAPE 2 : BRANCHER L'AMPÈREMÈTRE ===== -->
+    <section class="etape" id="etape-2" aria-labelledby="titre-2">
+      <h2 id="titre-2">2. Bien brancher l'ampèremètre</h2>
+      <p>Pour savoir si le courant s'use, on mesure l'<strong>intensité I</strong> du courant. Unité : l'<strong>ampère (A)</strong>. Appareil : l'<strong>ampèremètre</strong>.</p>
+      <div id="qcm-branchement-1"></div>
+      <div id="qcm-branchement-2"></div>
+      <div id="qcm-branchement-3"></div>
+      <div class="actions">
+        <button class="btn secondaire" data-aller="1">⬅ Retour</button>
+        <button class="btn" id="suivant-2" disabled>Étape suivante ➜</button>
+      </div>
+    </section>
+
+    <!-- ===== ÉTAPE 3 : MESURER L'INTENSITÉ ===== -->
+    <section class="etape" id="etape-3" aria-labelledby="titre-3">
+      <h2 id="titre-3">3. Mesurer l'intensité en 3 points</h2>
+      <p>Clique sur les points <strong>①, ② et ③</strong> pour placer l'ampèremètre <strong>en série</strong> à différents endroits du circuit.</p>
+      <div class="zone-circuit">
+        <div class="circuit" id="circuit-intensite"></div>
+        <div class="multimetre" aria-live="polite">
+          <div class="nom">Ampèremètre</div>
+          <div class="ecran" id="ecran-amperemetre">- - -</div>
+          <div class="ou" id="position-amperemetre">Choisis un point</div>
+        </div>
+      </div>
+      <table aria-label="Tableau des intensités">
+        <tr><th>Point</th><th>① avant la guirlande</th><th>② entre les deux</th><th>③ après le projecteur</th></tr>
+        <tr><th>Intensité</th><td id="mesure-I1" class="vide">?</td><td id="mesure-I2" class="vide">?</td><td id="mesure-I3" class="vide">?</td></tr>
+      </table>
+      <div id="qcm-intensite"></div>
+      <div class="actions">
+        <button class="btn secondaire" data-aller="2">⬅ Retour</button>
+        <button class="btn" id="suivant-3" disabled>Étape suivante ➜</button>
+      </div>
+    </section>
+
+    <!-- ===== ÉTAPE 4 : MESURER LES TENSIONS ===== -->
+    <section class="etape" id="etape-4" aria-labelledby="titre-4">
+      <h2 id="titre-4">4. Mesurer les tensions</h2>
+      <p>Le <strong>voltmètre</strong> se branche <strong>en dérivation</strong> (aux bornes d'un appareil). Clique sur le <strong>générateur</strong>, la <strong>guirlande</strong> puis le <strong>projecteur</strong>.</p>
+      <div class="zone-circuit">
+        <div class="circuit" id="circuit-tension"></div>
+        <div class="multimetre" aria-live="polite">
+          <div class="nom">Voltmètre</div>
+          <div class="ecran" id="ecran-voltmetre">- - -</div>
+          <div class="ou" id="position-voltmetre">Choisis un appareil</div>
+        </div>
+      </div>
+      <table aria-label="Tableau des tensions">
+        <tr><th>Appareil</th><th>Générateur</th><th>Guirlande</th><th>Projecteur</th></tr>
+        <tr><th>Tension</th><td id="mesure-Ugen" class="vide">?</td><td id="mesure-Uguir" class="vide">?</td><td id="mesure-Uproj" class="vide">?</td></tr>
+      </table>
+      <div id="bloc-calcul" hidden>
+        <h3>Calcule : U guirlande + U projecteur</h3>
+        <div class="ligne-calcul">
+          <span id="texte-calcul"></span>
+          <input type="text" id="saisie-somme" inputmode="decimal" aria-label="Résultat de la somme">
+          <span>V</span>
+          <button class="btn" id="valider-somme" style="margin-top:0">Vérifier</button>
+        </div>
+        <div class="retour" id="retour-somme"></div>
+        <div id="qcm-tension"></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondaire" data-aller="3">⬅ Retour</button>
+        <button class="btn" id="suivant-4" disabled>Étape suivante ➜</button>
+      </div>
+    </section>
+
+    <!-- ===== ÉTAPE 5 : LES LOIS ===== -->
+    <section class="etape" id="etape-5" aria-labelledby="titre-5">
+      <h2 id="titre-5">5. Les deux lois du circuit série</h2>
+      <p>À partir de tes mesures, complète les deux lois :</p>
+      <div class="encadre loi">
+        <p><strong>Loi d'unicité de l'intensité :</strong> dans un circuit en série, l'intensité du courant est
+          <select id="choix-loi-1" aria-label="Compléter la loi 1">
+            <option value="">…</option><option value="differente">différente</option><option value="meme">la même</option>
+          </select> en tout point.</p>
+        <p><strong>Loi d'additivité des tensions :</strong> dans un circuit en série, la tension du générateur est égale à la
+          <select id="choix-loi-2" aria-label="Compléter la loi 2">
+            <option value="">…</option><option value="difference">différence</option><option value="somme">somme</option>
+          </select> des tensions aux bornes des appareils.</p>
+        <button class="btn" id="valider-lois">Vérifier</button>
+        <div class="retour" id="retour-lois"></div>
+      </div>
+      <div id="bloc-formules" hidden>
+        <div class="encadre loi">
+          <p class="formule">I = I₁ = I₂ = I₃</p>
+          <p class="formule">U<sub>générateur</sub> = U<sub>guirlande</sub> + U<sub>projecteur</sub></p>
+          <p>💧 <em>Comme l'eau dans un tuyau : l'eau ne disparaît pas en passant dans un moulin. Le courant non plus !</em></p>
+        </div>
+        <div id="qcm-explication"></div>
+        <div class="encadre" id="bilan-hypothese" hidden></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondaire" data-aller="4">⬅ Retour</button>
+        <button class="btn" id="suivant-5" disabled>S'entraîner ➜</button>
+      </div>
+    </section>
+
+    <!-- ===== ÉTAPE 6 : ENTRAÎNEMENT ===== -->
+    <section class="etape" id="etape-6" aria-labelledby="titre-6">
+      <h2 id="titre-6">6. Entraînement : applique les lois</h2>
+      <p>Tous les circuits ci-dessous sont <strong>en série</strong>. Écris ta réponse (tu peux utiliser une virgule).</p>
+      <div id="liste-exercices"></div>
+      <button class="btn" id="corriger-exercices">Corriger</button>
+      <div class="score" id="score" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn secondaire" data-aller="5">⬅ Retour</button>
+        <button class="btn" id="nouvelle-serie">🔄 Nouvelle série</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ===== DONNÉES DE L'EXPÉRIENCE (modifiables) ===== */
+const MESURES = {
+  intensite: 0.18,      // en ampères, identique partout (circuit série)
+  uGenerateur: 12.0,    // en volts
+  uGuirlande: 8.5,
+  uProjecteur: 3.5
+};
+
+/* ===== ÉTAT DE L'APPLICATION ===== */
+const etat = {
+  etapeActuelle: 1,
+  hypotheseChoisie: "",
+  branchementsReussis: 0,
+  intensitesMesurees: {},
+  tensionsMesurees: {}
+};
+
+/* ===== OUTILS ===== */
+// Formate un nombre à la française (virgule)
+function formater(nombre, decimales) {
+  return nombre.toFixed(decimales).replace(".", ",");
+}
+// Lit un nombre saisi par l'élève (accepte virgule ou point)
+function lireNombre(texte) {
+  const nettoye = String(texte).trim().replace(",", ".").replace(/\s/g, "");
+  if (nettoye === "") return NaN;
+  return Number(nettoye);
+}
+function afficherRetour(element, estJuste, message) {
+  element.className = "retour " + (estJuste ? "ok" : "ko");
+  element.innerHTML = (estJuste ? "✅ " : "❌ ") + message;
+}
+
+/* ===== NAVIGATION ENTRE LES ÉTAPES ===== */
+function allerEtape(numero) {
+  document.querySelectorAll(".etape").forEach(function (section) { section.classList.remove("visible"); });
+  document.getElementById("etape-" + numero).classList.add("visible");
+  const pastilles = document.querySelectorAll("#progression li");
+  pastilles.forEach(function (pastille, index) {
+    pastille.classList.remove("active");
+    if (index + 1 === numero) pastille.classList.add("active");
+    if (index + 1 < numero) pastille.classList.add("faite");
+  });
+  etat.etapeActuelle = numero;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-aller]").forEach(function (bouton) {
+  bouton.addEventListener("click", function () { allerEtape(Number(bouton.dataset.aller)); });
+});
+for (let i = 1; i <= 5; i++) {
+  document.getElementById("suivant-" + i).addEventListener("click", function () { allerEtape(i + 1); });
+}
+
+/* ===== QCM GÉNÉRIQUE ===== */
+// options : [{ texte, juste, explication }]
+function creerQCM(idConteneur, question, options, quandReussi, accepterTout) {
+  const conteneur = document.getElementById(idConteneur);
+  conteneur.innerHTML = "";
+  conteneur.className = "qcm";
+  const titre = document.createElement("p");
+  titre.className = "question";
+  titre.textContent = question;
+  const zoneOptions = document.createElement("div");
+  zoneOptions.className = "options";
+  const retour = document.createElement("div");
+  retour.className = "retour";
+  retour.setAttribute("aria-live", "polite");
+
+  options.forEach(function (option) {
+    const bouton = document.createElement("button");
+    bouton.className = "option";
+    bouton.type = "button";
+    bouton.textContent = option.texte;
+    bouton.addEventListener("click", function () {
+      if (option.juste || accepterTout) {
+        zoneOptions.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        bouton.classList.add("juste");
+        afficherRetour(retour, true, option.explication);
+        if (accepterTout) retour.innerHTML = option.explication;
+        if (quandReussi) quandReussi(option);
+      } else {
+        bouton.classList.add("faux");
+        bouton.disabled = true;
+        afficherRetour(retour, false, option.explication + " Essaie encore !");
+      }
+    });
+    zoneOptions.appendChild(bouton);
+  });
+  conteneur.append(titre, zoneOptions, retour);
+}
+
+/* ===== ÉTAPE 1 : HYPOTHÈSE ===== */
+creerQCM("qcm-hypothese", "À ton avis, pourquoi le projecteur brille-t-il à peine ?", [
+  { texte: "Le courant « s'use » en traversant la guirlande : il en reste moins pour le projecteur.", explication: "📝 Hypothèse notée ! On va la tester avec des mesures." },
+  { texte: "Le courant est le même partout, c'est autre chose qui explique.", explication: "📝 Hypothèse notée ! On va la tester avec des mesures." },
+  { texte: "Je ne sais pas encore.", explication: "📝 Pas de souci : les mesures vont nous aider à comprendre." }
+], function (optionChoisie) {
+  etat.hypotheseChoisie = optionChoisie.texte;
+  document.getElementById("suivant-1").disabled = false;
+}, true);
+
+/* ===== ÉTAPE 2 : BRANCHEMENT DE L'AMPÈREMÈTRE ===== */
+function branchementReussi() {
+  etat.branchementsReussis++;
+  if (etat.branchementsReussis >= 3) document.getElementById("suivant-2").disabled = false;
+}
+creerQCM("qcm-branchement-1", "① Comment branche-t-on un ampèremètre ?", [
+  { texte: "En série : on ouvre le circuit et on le place DANS la boucle.", juste: true, explication: "Bravo ! Le courant doit traverser l'ampèremètre." },
+  { texte: "En dérivation : aux bornes d'un appareil, comme un voltmètre.", juste: false, explication: "Danger : en dérivation, l'ampèremètre provoque un court-circuit (le fusible peut griller)." }
+], branchementReussi);
+creerQCM("qcm-branchement-2", "② Par quelle borne le courant doit-il ENTRER dans l'ampèremètre ?", [
+  { texte: "Par la borne COM.", juste: false, explication: "Si le courant entre par COM, l'écran affiche un signe « − »." },
+  { texte: "Par la borne A (ou mA), reliée du côté + du générateur.", juste: true, explication: "Exact ! Le courant entre par A et ressort par COM." }
+], branchementReussi);
+creerQCM("qcm-branchement-3", "③ Tu ne connais pas encore la valeur. Quel calibre choisis-tu au départ ?", [
+  { texte: "Le plus petit calibre, pour être précis.", juste: false, explication: "Risqué : si l'intensité est trop grande, l'appareil peut être abîmé." },
+  { texte: "Le plus grand calibre (10 A), puis je descends si besoin.", juste: true, explication: "Oui ! On commence toujours par le plus grand calibre." }
+], branchementReussi);
+
+/* ===== DESSIN DU CIRCUIT (SVG) ===== */
+// mode = "intensite" ou "tension"
+function dessinerCircuit(mode) {
+  const lumiereProjecteur = 0.25; // le projecteur brille à peine
+  let svg = '<svg viewBox="0 0 400 280" role="img" aria-label="Circuit en série : générateur, guirlande LED et projecteur">';
+  // Fils
+  svg += '<g stroke="#494949" stroke-width="3" fill="none">' +
+    '<line x1="60" y1="70" x2="60" y2="143"/><line x1="60" y1="157" x2="60" y2="230"/>' +
+    '<line x1="60" y1="70" x2="150" y2="70"/><line x1="250" y1="70" x2="340" y2="70"/>' +
+    '<line x1="340" y1="70" x2="340" y2="134"/><line x1="340" y1="166" x2="340" y2="230"/>' +
+    '<line x1="60" y1="230" x2="340" y2="230"/></g>';
+  // Générateur
+  svg += '<g ' + (mode === "tension" ? 'class="appareil-cliquable" data-appareil="Ugen" tabindex="0" role="button" aria-label="Mesurer la tension du générateur"' : '') + '>' +
+    '<rect class="cadre-survol" x="36" y="125" width="48" height="50" fill="transparent" stroke="transparent" rx="6"/>' +
+    '<line x1="44" y1="143" x2="76" y2="143" stroke="#494949" stroke-width="3"/>' +
+    '<line x1="52" y1="157" x2="68" y2="157" stroke="#494949" stroke-width="6"/>' +
+    '<text x="84" y="140" font-size="14" fill="#494949">+</text><text x="84" y="166" font-size="16" fill="#494949">−</text>' +
+    '<text x="96" y="155" font-size="12" fill="#494949">Générateur</text></g>';
+  // Guirlande LED
+  svg += '<g ' + (mode === "tension" ? 'class="appareil-cliquable" data-appareil="Uguir" tabindex="0" role="button" aria-label="Mesurer la tension de la guirlande"' : '') + '>' +
+    '<rect class="cadre-survol" x="150" y="58" width="100" height="24" rx="12" fill="#ffffff" stroke="#494949" stroke-width="2"/>';
+  for (let i = 0; i < 5; i++) {
+    svg += '<circle cx="' + (165 + i * 17.5) + '" cy="70" r="6" fill="#f4d32e" stroke="#f3912b"/>';
+  }
+  svg += '<text x="200" y="100" font-size="12" text-anchor="middle" fill="#494949">Guirlande LED</text></g>';
+  // Projecteur (lampe)
+  svg += '<g ' + (mode === "tension" ? 'class="appareil-cliquable" data-appareil="Uproj" tabindex="0" role="button" aria-label="Mesurer la tension du projecteur"' : '') + '>' +
+    '<circle cx="340" cy="150" r="24" fill="#f4d32e" opacity="' + lumiereProjecteur + '"/>' +
+    '<circle class="cadre-survol" cx="340" cy="150" r="16" fill="#ffffff" fill-opacity="0.3" stroke="#494949" stroke-width="3"/>' +
+    '<line x1="329" y1="139" x2="351" y2="161" stroke="#494949" stroke-width="2"/>' +
+    '<line x1="351" y1="139" x2="329" y2="161" stroke="#494949" stroke-width="2"/>' +
+    '<text x="300" y="195" font-size="12" fill="#494949">Projecteur</text></g>';
+  // Sens du courant
+  svg += '<text x="200" y="250" font-size="11" text-anchor="middle" fill="#494949">sens du courant : du + vers le − (sens des aiguilles d\'une montre)</text>';
+
+  if (mode === "intensite") {
+    // Points de mesure de l'intensité
+    const points = [
+      { id: "I1", x: 110, y: 70, num: "①", nom: "avant la guirlande" },
+      { id: "I2", x: 290, y: 70, num: "②", nom: "entre la guirlande et le projecteur" },
+      { id: "I3", x: 200, y: 230, num: "③", nom: "après le projecteur" }
+    ];
+    points.forEach(function (point) {
+      svg += '<g class="point-mesure" data-point="' + point.id + '" data-nom="' + point.nom + '" tabindex="0" role="button" aria-label="Placer l\'ampèremètre ' + point.nom + '">' +
+        '<circle class="halo" cx="' + point.x + '" cy="' + point.y + '" r="15" fill="#ffffff" stroke="#f3912b" stroke-width="2.5" stroke-dasharray="4 3"/>' +
+        '<text class="symbole" x="' + point.x + '" y="' + (point.y + 5) + '" font-size="14" text-anchor="middle" fill="#494949" font-weight="bold">' + point.num + '</text></g>';
+    });
+  } else {
+    // Voltmètre branché EN DÉRIVATION aux bornes de l'appareil choisi
+    const appareil = etat.appareilSelectionne;
+    const traceFil = 'stroke="#f3912b" stroke-width="2.5" fill="none" stroke-dasharray="6 3"';
+    let cx = 0, cy = 0, fils = "";
+    if (appareil === "Ugen") {
+      cx = 18; cy = 150;
+      fils = '<polyline points="60,105 18,105 18,138" ' + traceFil + '/>' +
+             '<polyline points="18,162 18,195 60,195" ' + traceFil + '/>';
+    } else if (appareil === "Uguir") {
+      cx = 200; cy = 25;
+      fils = '<polyline points="140,70 140,25 188,25" ' + traceFil + '/>' +
+             '<polyline points="212,25 260,25 260,70" ' + traceFil + '/>';
+    } else if (appareil === "Uproj") {
+      cx = 382; cy = 150;
+      fils = '<polyline points="340,112 382,112 382,138" ' + traceFil + '/>' +
+             '<polyline points="382,162 382,188 340,188" ' + traceFil + '/>';
+    }
+    if (appareil) {
+      svg += '<g pointer-events="none">' + fils +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="12" fill="#ffffff" stroke="#f3912b" stroke-width="3"/>' +
+        '<text x="' + cx + '" y="' + (cy + 5) + '" font-size="14" font-weight="bold" text-anchor="middle" fill="#494949">V</text></g>';
+    }
+  }
+
+  // Ampèremètre dessiné EN SÉRIE au point choisi (mode intensité)
+  if (mode === "intensite" && etat.pointSelectionne) {
+    const coordonnees = COORD_POINTS[etat.pointSelectionne];
+    svg += '<g pointer-events="none">' +
+      '<circle cx="' + coordonnees[0] + '" cy="' + coordonnees[1] + '" r="15" fill="#ffffff" stroke="#f3912b" stroke-width="3.5"/>' +
+      '<text x="' + coordonnees[0] + '" y="' + (coordonnees[1] + 5) + '" font-size="15" font-weight="bold" text-anchor="middle" fill="#494949">A</text></g>';
+  }
+
+  svg += '</svg>';
+  return svg;
+}
+
+// Coordonnées des points de mesure de l'intensité (pour dessiner l'ampèremètre)
+const COORD_POINTS = { I1: [110, 70], I2: [290, 70], I3: [200, 230] };
+
+// Rend un élément SVG activable à la souris ET au clavier (Entrée / Espace)
+function rendreActivable(element, action) {
+  element.addEventListener("click", action);
+  element.addEventListener("keydown", function (evenement) {
+    if (evenement.key === "Enter" || evenement.key === " ") {
+      evenement.preventDefault();
+      action();
+    }
+  });
+}
+
+/* ===== ÉTAPE 3 : MESURE DE L'INTENSITÉ ===== */
+function afficherCircuitIntensite() {
+  const zone = document.getElementById("circuit-intensite");
+  zone.innerHTML = dessinerCircuit("intensite");
+  zone.querySelectorAll(".point-mesure").forEach(function (point) {
+    rendreActivable(point, function () {
+      mesurerIntensite(point.dataset.point, point.dataset.nom);
+    });
+  });
+}
+
+function mesurerIntensite(idPoint, nomPoint) {
+  etat.pointSelectionne = idPoint;
+  etat.intensitesMesurees[idPoint] = MESURES.intensite;
+  const valeurAffichee = formater(MESURES.intensite, 2) + " A";
+  document.getElementById("ecran-amperemetre").textContent = valeurAffichee;
+  document.getElementById("position-amperemetre").textContent = "Ampèremètre placé " + nomPoint;
+  const cellule = document.getElementById("mesure-" + idPoint);
+  cellule.textContent = valeurAffichee;
+  cellule.classList.remove("vide");
+  afficherCircuitIntensite();
+
+  // Quand les 3 mesures sont faites : question d'observation
+  if (Object.keys(etat.intensitesMesurees).length === 3 &&
+      document.getElementById("qcm-intensite").innerHTML === "") {
+    creerQCM("qcm-intensite", "Observe le tableau. Que remarques-tu ?", [
+      { texte: "L'intensité diminue au fil du circuit : le courant s'use.", juste: false, explication: "Regarde bien les 3 valeurs : elles ne diminuent pas." },
+      { texte: "L'intensité est la même aux 3 points.", juste: true, explication: "Exact ! " + formater(MESURES.intensite, 2) + " A partout : le courant ne s'use pas !" },
+      { texte: "L'intensité augmente au fil du circuit.", juste: false, explication: "Compare les 3 valeurs : elles n'augmentent pas." }
+    ], function () {
+      document.getElementById("suivant-3").disabled = false;
+    });
+  }
+}
+
+/* ===== ÉTAPE 4 : MESURE DES TENSIONS ===== */
+const NOMS_APPAREILS = { Ugen: "le générateur", Uguir: "la guirlande", Uproj: "le projecteur" };
+const VALEURS_TENSIONS = { Ugen: MESURES.uGenerateur, Uguir: MESURES.uGuirlande, Uproj: MESURES.uProjecteur };
+
+function afficherCircuitTension() {
+  const zone = document.getElementById("circuit-tension");
+  zone.innerHTML = dessinerCircuit("tension");
+  zone.querySelectorAll(".appareil-cliquable").forEach(function (appareil) {
+    rendreActivable(appareil, function () {
+      mesurerTension(appareil.dataset.appareil);
+    });
+  });
+}
+
+function mesurerTension(idAppareil) {
+  etat.appareilSelectionne = idAppareil;
+  etat.tensionsMesurees[idAppareil] = VALEURS_TENSIONS[idAppareil];
+  const valeurAffichee = formater(VALEURS_TENSIONS[idAppareil], 1) + " V";
+  document.getElementById("ecran-voltmetre").textContent = valeurAffichee;
+  document.getElementById("position-voltmetre").textContent = "Voltmètre aux bornes de " + NOMS_APPAREILS[idAppareil];
+  const cellule = document.getElementById("mesure-" + idAppareil);
+  cellule.textContent = valeurAffichee;
+  cellule.classList.remove("vide");
+  afficherCircuitTension();
+
+  // Quand les 3 tensions sont mesurées : on affiche le calcul
+  if (Object.keys(etat.tensionsMesurees).length === 3) {
+    document.getElementById("bloc-calcul").hidden = false;
+    document.getElementById("texte-calcul").textContent =
+      formater(MESURES.uGuirlande, 1) + " V + " + formater(MESURES.uProjecteur, 1) + " V =";
+  }
+}
+
+document.getElementById("valider-somme").addEventListener("click", function () {
+  const saisie = lireNombre(document.getElementById("saisie-somme").value);
+  const sommeAttendue = MESURES.uGuirlande + MESURES.uProjecteur;
+  const retour = document.getElementById("retour-somme");
+  if (isNaN(saisie)) {
+    afficherRetour(retour, false, "Écris un nombre (exemple : 7,5).");
+    return;
+  }
+  if (Math.abs(saisie - sommeAttendue) < 0.01) {
+    afficherRetour(retour, true, "Bien calculé : " + formater(sommeAttendue, 1) + " V.");
+    if (document.getElementById("qcm-tension").innerHTML === "") {
+      creerQCM("qcm-tension", "Compare ce résultat avec la tension du générateur (" + formater(MESURES.uGenerateur, 1) + " V). Que remarques-tu ?", [
+        { texte: "C'est la même valeur !", juste: true, explication: "Oui ! Les tensions des appareils s'additionnent pour donner celle du générateur." },
+        { texte: "C'est beaucoup plus petit.", juste: false, explication: "Relis les deux valeurs : elles sont égales." },
+        { texte: "Il n'y a aucun lien.", juste: false, explication: "Relis les deux valeurs : elles sont égales." }
+      ], function () {
+        document.getElementById("suivant-4").disabled = false;
+      });
+    }
+  } else {
+    afficherRetour(retour, false, "Ce n'est pas le bon résultat. Additionne les deux tensions.");
+  }
+});
+
+/* ===== ÉTAPE 5 : LES LOIS ===== */
+document.getElementById("valider-lois").addEventListener("click", function () {
+  const loi1 = document.getElementById("choix-loi-1").value;
+  const loi2 = document.getElementById("choix-loi-2").value;
+  const retour = document.getElementById("retour-lois");
+  if (loi1 === "meme" && loi2 === "somme") {
+    afficherRetour(retour, true, "Parfait ! Tu as trouvé les deux lois du circuit série.");
+    document.getElementById("bloc-formules").hidden = false;
+    if (document.getElementById("qcm-explication").innerHTML === "") {
+      creerQCM("qcm-explication", "Alors, pourquoi le projecteur brille-t-il à peine ?", [
+        { texte: "Parce que le courant s'est usé dans la guirlande.", juste: false, explication: "Non : l'intensité est la même partout (" + formater(MESURES.intensite, 2) + " A)." },
+        { texte: "Parce que les 12 V sont partagés : la guirlande en prend 8,5 V, il ne reste que 3,5 V pour le projecteur.", juste: true, explication: "Exactement ! Le projecteur ne reçoit pas assez de tension pour bien briller." },
+        { texte: "Parce que le projecteur est cassé.", juste: false, explication: "S'il était cassé, il ne brillerait pas du tout et aucun courant ne circulerait." }
+      ], function () {
+        afficherBilanHypothese();
+        document.getElementById("suivant-5").disabled = false;
+      });
+    }
+  } else if (loi1 !== "meme" && loi2 !== "somme") {
+    afficherRetour(retour, false, "Les deux lois sont à revoir. Relis tes tableaux de mesures.");
+  } else if (loi1 !== "meme") {
+    afficherRetour(retour, false, "La 1re loi est à revoir : regarde ton tableau des intensités.");
+  } else {
+    afficherRetour(retour, false, "La 2e loi est à revoir : souviens-toi de ton calcul.");
+  }
+});
+
+// Retour sur l'hypothèse de l'étape 1 (raisonnement abductif)
+function afficherBilanHypothese() {
+  const bilan = document.getElementById("bilan-hypothese");
+  let message = "";
+  if (etat.hypotheseChoisie.indexOf("s'use") !== -1) {
+    message = "🔎 Au départ, tu pensais que le courant s'use. Les mesures montrent que <strong>c'était faux</strong> : c'est la <strong>tension</strong> qui se partage, pas l'intensité. Changer d'avis grâce à des preuves, c'est ça, faire de la science !";
+  } else if (etat.hypotheseChoisie.indexOf("même partout") !== -1) {
+    message = "🔎 Au départ, tu pensais que le courant est le même partout : <strong>bien vu</strong>, les mesures te donnent raison ! L'autre explication, c'est le <strong>partage de la tension</strong>.";
+  } else {
+    message = "🔎 Au départ, tu ne savais pas. Maintenant, tu peux l'expliquer : le courant ne s'use pas, c'est la <strong>tension</strong> qui se partage entre les appareils.";
+  }
+  bilan.innerHTML = message;
+  bilan.hidden = false;
+}
+
+/* ===== ÉTAPE 6 : ENTRAÎNEMENT ===== */
+let exercicesEnCours = [];
+
+// Nombre aléatoire avec 1 décimale entre min et max
+function aleatoire(min, max) {
+  return Math.round((min + Math.random() * (max - min)) * 10) / 10;
+}
+
+// Chaque type d'exercice renvoie { enonce, reponse, unite, decimales, correction }
+const TYPES_EXERCICES = [
+  function () {
+    const intensite = aleatoire(0.1, 0.9);
+    return {
+      enonce: "Un générateur alimente une lampe et un moteur en série. Avant la lampe, l'ampèremètre indique " + formater(intensite, 1) + " A. Combien indique-t-il après le moteur ?",
+      reponse: intensite, unite: "A", decimales: 1,
+      correction: "Loi d'unicité : l'intensité est la même partout, donc I = " + formater(intensite, 1) + " A."
+    };
+  },
+  function () {
+    const u1 = aleatoire(1, 6), u2 = aleatoire(1, 6);
+    const somme = Math.round((u1 + u2) * 10) / 10;
+    return {
+      enonce: "Dans un circuit en série, U lampe = " + formater(u1, 1) + " V et U moteur = " + formater(u2, 1) + " V. Quelle est la tension du générateur ?",
+      reponse: somme, unite: "V", decimales: 1,
+      correction: "Loi d'additivité : " + formater(u1, 1) + " + " + formater(u2, 1) + " = " + formater(somme, 1) + " V."
+    };
+  },
+  function () {
+    const uGen = aleatoire(6, 12), u1 = aleatoire(1, uGen - 1);
+    const u2 = Math.round((uGen - u1) * 10) / 10;
+    return {
+      enonce: "Le générateur fournit " + formater(uGen, 1) + " V. La guirlande reçoit " + formater(u1, 1) + " V. Quelle tension reçoit le projecteur ?",
+      reponse: u2, unite: "V", decimales: 1,
+      correction: "Loi d'additivité : " + formater(uGen, 1) + " − " + formater(u1, 1) + " = " + formater(u2, 1) + " V."
+    };
+  },
+  function () {
+    const u1 = aleatoire(1, 4), u2 = aleatoire(1, 4), u3 = aleatoire(1, 4);
+    const uGen = Math.round((u1 + u2 + u3) * 10) / 10;
+    return {
+      enonce: "Trois lampes en série sur un générateur de " + formater(uGen, 1) + " V. U₁ = " + formater(u1, 1) + " V et U₂ = " + formater(u2, 1) + " V. Combien vaut U₃ ?",
+      reponse: u3, unite: "V", decimales: 1,
+      correction: "U₃ = " + formater(uGen, 1) + " − " + formater(u1, 1) + " − " + formater(u2, 1) + " = " + formater(u3, 1) + " V."
+    };
+  },
+  function () {
+    const intensiteMilli = Math.round(aleatoire(50, 400));
+    return {
+      enonce: "Une guirlande et un projecteur sont en série. Entre les deux, l'ampèremètre indique " + intensiteMilli + " mA. Combien indique-t-il juste avant la guirlande (en mA) ?",
+      reponse: intensiteMilli, unite: "mA", decimales: 0,
+      correction: "Loi d'unicité : même intensité partout, donc " + intensiteMilli + " mA."
+    };
+  }
+];
+
+function genererExercices() {
+  // On mélange les 5 types pour varier l'ordre
+  const typesMelanges = TYPES_EXERCICES.slice().sort(function () { return Math.random() - 0.5; });
+  exercicesEnCours = typesMelanges.map(function (fabriquer) { return fabriquer(); });
+  const liste = document.getElementById("liste-exercices");
+  liste.innerHTML = "";
+  exercicesEnCours.forEach(function (exercice, index) {
+    const bloc = document.createElement("div");
+    bloc.className = "exercice";
+    bloc.id = "exercice-" + index;
+    bloc.innerHTML =
+      "<p><strong>Exercice " + (index + 1) + " :</strong> " + exercice.enonce + "</p>" +
+      '<div class="ligne-calcul"><input type="text" inputmode="decimal" id="reponse-' + index + '" aria-label="Réponse exercice ' + (index + 1) + '"> <span>' + exercice.unite + "</span></div>" +
+      '<p class="correction" id="correction-' + index + '" hidden></p>';
+    liste.appendChild(bloc);
+  });
+  document.getElementById("score").textContent = "";
+}
+
+document.getElementById("corriger-exercices").addEventListener("click", function () {
+  let bonnesReponses = 0;
+  exercicesEnCours.forEach(function (exercice, index) {
+    const saisie = lireNombre(document.getElementById("reponse-" + index).value);
+    const bloc = document.getElementById("exercice-" + index);
+    const correction = document.getElementById("correction-" + index);
+    const estJuste = !isNaN(saisie) && Math.abs(saisie - exercice.reponse) < 0.05;
+    if (estJuste) bonnesReponses++;
+    bloc.className = "exercice " + (estJuste ? "ok" : "ko");
+    correction.innerHTML = (estJuste ? "✅ " : "❌ ") + exercice.correction;
+    correction.hidden = false;
+  });
+  let message = "Score : " + bonnesReponses + " / " + exercicesEnCours.length;
+  if (bonnesReponses === exercicesEnCours.length) message += " 🏆 Bravo, tu maîtrises les lois du circuit série !";
+  else if (bonnesReponses >= 3) message += " 👍 C'est bien, encore un petit effort !";
+  else message += " 💪 Relis les lois (étape 5) et tente une nouvelle série.";
+  document.getElementById("score").textContent = message;
+});
+
+document.getElementById("nouvelle-serie").addEventListener("click", genererExercices);
+
+/* ===== DÉMARRAGE ===== */
+etat.pointSelectionne = "";
+etat.appareilSelectionne = "";
+afficherCircuitIntensite();
+afficherCircuitTension();
+genererExercices();
+allerEtape(1);
+</script>
+</body>
+</html>
