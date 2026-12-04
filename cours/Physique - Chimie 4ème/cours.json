@@ -222,7 +222,7 @@
           ]
         },
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 02",
           "titre": "Séparer le mélange : décanter, filtrer, évaporer.",
           "lottie": "assets/lotties/Numbers/02.json",

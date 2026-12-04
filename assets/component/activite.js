@@ -122,11 +122,19 @@
     const small = document.getElementById('page-qr');
     const large = document.getElementById('page-qr-large');
     const dialog = document.getElementById('qr-dialog');
-    if (window.QRCode && small && large) {
+    let largeRendered = false;
+    if (window.QRCode && small) {
       new window.QRCode(small, { text: location.href, width: 64, height: 64 });
-      new window.QRCode(large, { text: location.href, width: 280, height: 280 });
     }
-    document.getElementById('qr-open')?.addEventListener('click', () => dialog?.showModal());
+    document.getElementById('qr-open')?.addEventListener('click', () => {
+      dialog?.showModal();
+      if (!largeRendered && window.QRCode && large) {
+        requestAnimationFrame(() => {
+          new window.QRCode(large, { text: location.href, width: 280, height: 280 });
+          largeRendered = true;
+        });
+      }
+    });
     document.getElementById('qr-close')?.addEventListener('click', () => dialog?.close());
     dialog?.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
