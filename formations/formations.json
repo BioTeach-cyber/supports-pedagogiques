@@ -23,6 +23,18 @@
       "image": "formations/assets/Ifeap/Ifeap_logo.svg",
       "couleur": "#4980f2",
       "statut": "actif"
+    },
+        {
+      "id": "ifeap-2026-La-Touche",
+      "titre": "IA et pédagogie : repenser ses pratiques d'enseignement",
+      "commanditaire": "IFEAP",
+      "date": "2026-12-07",
+      "type": "Formation d’enseignants",
+      "description": "INTRA - Groupe La Touche · accompagner les usages de l’IA, développer l’esprit critique et construire des repères pédagogiques.",
+      "lien": "formations/Ifeap/2026_Groupe_La_Touche/2026-Groupe-La-Touche.html",
+      "image": "formations/assets/Ifeap/Ifeap_logo.svg",
+      "couleur": "#4980f2",
+      "statut": "actif"
     }
   ]
 }
