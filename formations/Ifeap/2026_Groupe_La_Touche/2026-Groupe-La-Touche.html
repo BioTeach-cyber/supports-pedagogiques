@@ -76,8 +76,9 @@ body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Ar
 .qr-modal-link:hover{text-decoration:underline}
 .qr-modal-hint{display:block;margin-top:9px;color:#62708A;font-size:11px}
 .qr-short-label{display:block;margin:14px 0 5px;color:#46536B;font-size:11px;font-weight:750;text-align:left}
-.qr-short-input{display:block;width:100%;min-height:40px;padding:9px 11px;border:1px solid #E2E8F2;border-radius:8px;background:#fff;color:#17233B;font:12px/1.4 'Segoe UI',Arial,sans-serif}
-.qr-short-input:focus{outline:0;border-color:#4980F2;box-shadow:0 0 0 3px #4980F21F}
+.qr-short{display:block;width:100%;margin-top:9px;padding:0;border:0;background:transparent;color:#62708A;font:11px/1.4 'Segoe UI',Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.qr-short::placeholder{color:#62708A;opacity:1}
+.qr-short:focus{outline:1px dotted #4980F2;outline-offset:3px}
 .notes-panel{position:fixed;top:0;right:0;bottom:0;width:340px;background:#221B33;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;z-index:900;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:-6px 0 24px rgba(0,0,0,.35)}
 .notes-panel.open{transform:translateX(0)}
 .notes-panel-head{display:flex;align-items:center;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
@@ -695,14 +696,13 @@ function pictoFallback(img){
     <div class="qr-modal-large" id="largeQrCode" role="img" aria-label="QR code vers le support de formation"></div>
     <a class="qr-modal-link" id="qrModalLink" href="#">Adresse du support</a>
     <span class="qr-modal-hint">Lien direct vers cette formation</span>
-    <label class="qr-short-label" for="qrShortLink">Lien raccourci (à compléter)</label>
-    <input class="qr-short-input" id="qrShortLink" type="url" inputmode="url" placeholder="Collez ici l'URL raccourcie" autocomplete="url">
+
   </div>
 </div>
 <script src="../../../assets/js/lib/qrcode.min.js"></script>
 <script>
 (function(){
-  var formationUrl='https://bioteach-cyber.github.io/supports-pedagogiques/formations/Ifeap/2026_Groupe_La_Touche/2026-Groupe-La-Touche.html';
+  var formationUrl='https://urls.fr/uNElDP';
   var brandQrCode=document.getElementById('brandQrCode');
   var largeQrCode=document.getElementById('largeQrCode');
   var qrModal=document.getElementById('qrModal');
