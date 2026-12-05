@@ -30,11 +30,12 @@ body {
   font-size: clamp(0.95rem, 2.4vw, 1.1rem);
   line-height: 1.5;
 }
+body.embedded { overflow: hidden; }
 .conteneur { width: 100%; max-width: 900px; margin: 0 auto; padding: 1rem; background: var(--fond); }
 
 /* ===== EN-TÊTE ===== */
-header { border-bottom: 4px solid var(--bleu); padding-bottom: 0.6rem; margin-bottom: 1rem; }
-header h1 { font-size: clamp(1.2rem, 4vw, 1.7rem); color: var(--bleu); }
+header { border-bottom: 4px solid var(--vert); padding-bottom: 0.6rem; margin-bottom: 1rem; }
+header h1 { font-size: clamp(1.2rem, 4vw, 1.7rem); color: var(--vert); }
 header p { font-size: 0.95em; }
 
 /* ===== BARRE DE PROGRESSION ===== */
@@ -45,7 +46,7 @@ header p { font-size: 0.95em; }
   background: var(--fond); border: 2px solid var(--gris);
   font-size: 0.8em; font-weight: bold;
 }
-.progression li.active { border-color: var(--bleu); background: var(--bleu); color: var(--fond); }
+.progression li.active { border-color: var(--vert); background: var(--vert); color: var(--fond); }
 .progression li.faite { border-color: var(--vert); color: var(--noir); }
 .progression .libelle { display: inline; }
 @media (max-width: 600px) { .progression .libelle { display: none; } }
@@ -54,19 +55,19 @@ header p { font-size: 0.95em; }
 .etape { display: none; }
 .etape.visible { display: block; animation: apparition 0.3s ease; }
 @keyframes apparition { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.etape h2 { color: var(--bleu); font-size: clamp(1.05rem, 3.4vw, 1.35rem); margin-bottom: 0.6rem; }
+.etape h2 { color: var(--vert); font-size: clamp(1.05rem, 3.4vw, 1.35rem); margin-bottom: 0.6rem; }
 .etape h3 { font-size: 1em; margin: 1rem 0 0.4rem; }
 .etape p { margin-bottom: 0.6rem; }
 
 /* ===== ENCADRÉS ===== */
 .encadre { border-left: 6px solid var(--orange); padding: 0.7rem 0.9rem; margin: 0.8rem 0; border-radius: 0.4rem; background: var(--fond); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
-.encadre.loi { border-left-color: var(--bleu); }
+.encadre.loi { border-left-color: var(--vert); }
 .encadre strong { color: var(--noir); }
 
 /* ===== BOUTONS ===== */
 button { font-family: inherit; font-size: 1em; cursor: pointer; }
 .btn {
-  background: var(--bleu); color: var(--fond); border: none;
+  background: var(--vert); color: var(--fond); border: none;
   padding: 0.65rem 1.2rem; border-radius: 0.6rem; font-weight: bold; margin-top: 0.6rem;
 }
 .btn:hover:not(:disabled) { filter: brightness(0.92); }
@@ -80,7 +81,7 @@ button { font-family: inherit; font-size: 1em; cursor: pointer; }
 .qcm .options { display: flex; flex-direction: column; gap: 0.4rem; }
 .qcm .option {
   text-align: left; background: var(--fond); color: var(--noir);
-  border: 2px solid var(--bleu); border-radius: 0.6rem; padding: 0.55rem 0.8rem;
+  border: 2px solid var(--vert); border-radius: 0.6rem; padding: 0.55rem 0.8rem;
 }
 .qcm .option:hover:not(:disabled) { background: #eef6fc; }
 .qcm .option.juste { border-color: var(--vert); background: #f0f8e9; font-weight: bold; }
@@ -116,19 +117,19 @@ button { font-family: inherit; font-size: 1em; cursor: pointer; }
 /* ===== TABLEAUX ===== */
 table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; }
 th, td { border: 2px solid var(--gris); padding: 0.4rem; text-align: center; }
-th { background: var(--bleu); color: var(--fond); }
+th { background: var(--vert); color: var(--fond); }
 td.vide { color: var(--gris); }
 
 /* ===== CHAMPS ===== */
 input[type="text"], select {
   font-family: inherit; font-size: 1em; padding: 0.35rem 0.5rem;
-  border: 2px solid var(--bleu); border-radius: 0.4rem; color: var(--noir); background: var(--fond);
+  border: 2px solid var(--vert); border-radius: 0.4rem; color: var(--noir); background: var(--fond);
 }
 input[type="text"] { width: 6rem; text-align: center; }
 .ligne-calcul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 
 /* ===== FORMULES ===== */
-.formule { font-size: 1.2em; font-weight: bold; text-align: center; color: var(--bleu); margin: 0.4rem 0; }
+.formule { font-size: 1.2em; font-weight: bold; text-align: center; color: var(--vert); margin: 0.4rem 0; }
 
 /* ===== EXERCICES ===== */
 .exercice { border: 2px solid var(--gris); border-radius: 0.6rem; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
@@ -317,6 +318,24 @@ function lireNombre(texte) {
 function afficherRetour(element, estJuste, message) {
   element.className = "retour " + (estJuste ? "ok" : "ko");
   element.innerHTML = (estJuste ? "✅ " : "❌ ") + message;
+}
+
+const applicationIntegree = window.parent !== window;
+function signalerHauteurApplication() {
+  if (!applicationIntegree) return;
+  const hauteur = Math.ceil(document.documentElement.scrollHeight);
+  window.parent.postMessage({ type: "application-height", height: hauteur }, window.location.origin);
+}
+
+if (applicationIntegree) {
+  document.body.classList.add("embedded");
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || event.data?.type !== "application-height-request") return;
+    signalerHauteurApplication();
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(signalerHauteurApplication).observe(document.body);
+  window.addEventListener("load", signalerHauteurApplication);
+  window.addEventListener("resize", signalerHauteurApplication);
 }
 
 /* ===== NAVIGATION ENTRE LES ÉTAPES ===== */

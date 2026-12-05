@@ -3,12 +3,76 @@
   "activiteId": "activite2",
   "exercices": [
     {
-      "themeId": "",
-      "titre": "",
-      "objectifId": "",
-      "enonce": "",
-      "question": "",
-      "reponse": ""
+      "themeId": "Vélo",
+      "titre": "Le phare du vélo de Lina",
+      "objectifId": "obj1",
+      "enonce": "Lina veut mesurer l'intensité du courant dans le phare de son vélo. Le circuit contient une pile, un interrupteur et une lampe, branchés en série. Elle dispose d'un ampèremètre (appareil qui mesure l'intensité du courant). Un ampèremètre se branche toujours en série, comme un maillon de la chaîne du circuit.",
+      "question": "Explique comment Lina doit brancher l'ampèremètre dans le circuit.\n1. Dis s'il faut le brancher en série ou en dérivation.\n2. Indique par quelle borne le courant doit entrer dans l'ampèremètre.",
+      "reponse": "1. L'ampèremètre se branche en série. Lina ouvre le circuit à un endroit, par exemple entre la pile et la lampe. Elle place l'ampèremètre dans cette ouverture. Le courant traverse alors l'ampèremètre, puis la lampe.\n2. Le courant doit entrer par la borne A (ou mA) de l'ampèremètre. Il ressort par la borne COM. La borne A est reliée du côté de la borne + de la pile."
+    },
+    {
+      "themeId": "Mécanique",
+      "titre": "Mécanique : l'ampèremètre mal branché",
+      "objectifId": "obj1",
+      "enonce": "Hugo répare l'éclairage d'une remorque dans l'atelier. Il branche l'ampèremètre aux bornes de la lampe, en dérivation. Aussitôt, la lampe s'éteint et le fusible de l'ampèremètre grille. Un ampèremètre laisse passer le courant très facilement, comme un simple fil.",
+      "question": "Propose l'explication la plus probable de cette panne.",
+      "reponse": "Hugo a branché l'ampèremètre en dérivation au lieu de le brancher en série. L'ampèremètre se comporte comme un simple fil. Le courant passe donc par l'ampèremètre et évite la lampe. La lampe s'éteint. Ce chemin très facile crée une intensité très forte, c'est un court-circuit. Le fusible de l'ampèremètre grille pour le protéger. Il faut brancher l'ampèremètre en série avec la lampe."
+    },
+    {
+      "themeId": "Karting",
+      "titre": "Karting : choisir le bon calibre",
+      "objectifId": "obj1",
+      "enonce": "Inès mesure l'intensité dans le circuit des feux d'un kart électrique. Son ampèremètre a trois calibres (valeurs maximales mesurables) : 10 A, 200 mA et 20 mA. La règle : on commence par le plus grand calibre, puis on descend. On garde le plus petit calibre supérieur à la valeur mesurée. Sur le calibre 10 A, l'appareil affiche 0,1 A, soit 100 mA.",
+      "question": "Déduis le calibre qu'Inès doit choisir pour une mesure précise. Justifie ta réponse.",
+      "reponse": "La valeur mesurée est 100 mA. Le calibre 20 mA est trop petit : 100 mA est plus grand que 20 mA. L'appareil serait saturé. Le calibre 200 mA est supérieur à 100 mA. C'est le plus petit calibre qui convient. Inès doit donc choisir le calibre 200 mA. La mesure sera plus précise qu'avec le calibre 10 A."
+    },
+    {
+      "themeId": "Farming Simulator",
+      "titre": "Les phares du tracteur Farming Simulator",
+      "objectifId": "obj2",
+      "enonce": "Dans Farming Simulator, Noah équipe son tracteur de deux phares. Dans la vraie vie, il teste un circuit en série avec une pile et deux lampes L1 et L2. Il place un ampèremètre à trois endroits du circuit. Il mesure : 0,3 A avant L1, 0,3 A entre L1 et L2, 0,3 A après L2.",
+      "question": "Compare les trois mesures, puis dégage la règle qui s'applique à l'intensité dans un circuit en série.",
+      "reponse": "Les trois mesures sont identiques : 0,3 A partout. L'intensité ne diminue pas après chaque lampe. On en tire une règle générale : dans un circuit en série, l'intensité est la même en tout point. C'est la loi d'unicité de l'intensité en série. Le courant ne « s'use » pas en traversant une lampe."
+    },
+    {
+      "themeId": "Voiture",
+      "titre": "Voiture : le courant s'use-t-il ?",
+      "objectifId": "obj2",
+      "enonce": "Sacha branche en série une guirlande LED et un petit projecteur pour décorer la voiture de son père. Le projecteur brille à peine. Sacha pense que le courant « s'use » dans la guirlande. Il mesure 0,2 A avant la guirlande et 0,2 A avant le projecteur.",
+      "question": "Explique si l'hypothèse de Sacha est juste. Appuie-toi sur ses mesures.",
+      "reponse": "L'hypothèse de Sacha est fausse. L'intensité vaut 0,2 A avant la guirlande. Elle vaut aussi 0,2 A avant le projecteur. Le courant ne s'use donc pas. C'est la loi d'unicité de l'intensité en série. Le projecteur brille peu pour une autre raison : la tension se partage entre les deux appareils. Le projecteur ne reçoit qu'une partie de la tension."
+    },
+    {
+      "themeId": "Moto",
+      "titre": "Le feu arrière de la moto",
+      "objectifId": "obj2",
+      "enonce": "Le feu arrière de la moto de Yanis contient deux lampes en série. La batterie fournit une tension de 12 V. Dans un circuit en série, la tension du générateur est égale à la somme des tensions des récepteurs. Yanis mesure 7,5 V aux bornes de la première lampe.",
+      "question": "Calcule la tension aux bornes de la deuxième lampe. Écris ton calcul.",
+      "reponse": "Loi d'additivité des tensions en série : U batterie = U lampe 1 + U lampe 2.\nDonc U lampe 2 = U batterie - U lampe 1.\nU lampe 2 = 12 V - 7,5 V = 4,5 V.\nLa tension aux bornes de la deuxième lampe est de 4,5 V."
+    },
+    {
+      "themeId": "Mario Kart",
+      "titre": "Mario Kart : les tensions comme des tours",
+      "objectifId": "obj2",
+      "enonce": "Dans Mario Kart, une course de 3 tours fait 9 km au total. Chaque tour est une partie du trajet total. Lou compare avec un circuit électrique en série. Une pile de 9 V alimente trois lampes identiques en série.",
+      "question": "Utilise la comparaison avec la course pour trouver la tension aux bornes de chaque lampe. Justifie ta réponse.",
+      "reponse": "Dans la course, la distance totale se partage entre les tours : 9 km ÷ 3 = 3 km par tour. Dans le circuit en série, c'est pareil pour la tension. La tension de la pile se partage entre les lampes : c'est la loi d'additivité des tensions. Les lampes sont identiques, donc elles reçoivent la même tension. 9 V ÷ 3 = 3 V. Chaque lampe a une tension de 3 V à ses bornes. Vérification : 3 V + 3 V + 3 V = 9 V."
+    },
+    {
+      "themeId": "Musique (écouter)",
+      "titre": "Musique : l'enceinte et ses LED",
+      "objectifId": "obj2",
+      "enonce": "Maëlle écoute de la musique sur une enceinte avec des LED. Dans l'enceinte, une LED et un résistor (petit composant qui limite le courant) sont branchés en série. La pile fournit 6 V. Elle mesure 2 V aux bornes de la LED et 4 V aux bornes du résistor. L'intensité dans la LED vaut 20 mA.",
+      "question": "1. Vérifie la loi d'additivité des tensions avec ces mesures.\n2. Déduis l'intensité du courant dans le résistor.",
+      "reponse": "1. On additionne les tensions des récepteurs : 2 V + 4 V = 6 V. On trouve la tension de la pile. La loi d'additivité des tensions en série est vérifiée.\n2. La LED et le résistor sont en série. Or, en série, l'intensité est la même partout. L'intensité dans le résistor vaut donc aussi 20 mA."
+    },
+    {
+      "themeId": "Camion",
+      "titre": "Camion : la lampe qui brille peu",
+      "objectifId": "obj2",
+      "enonce": "Tom installe des feux sur la remorque d'un camion jouet. Il branche deux lampes en série sur une pile de 4,5 V. Chaque lampe est prévue pour briller normalement avec 4,5 V. Les deux lampes brillent très faiblement.",
+      "question": "Propose l'explication la plus probable. Utilise la loi d'additivité des tensions.",
+      "reponse": "Les deux lampes sont en série. Selon la loi d'additivité, la tension de la pile se partage entre elles. Si les lampes sont identiques, chacune reçoit environ 4,5 V ÷ 2 = 2,25 V. Cette tension est bien plus faible que les 4,5 V prévus. Les lampes brillent donc faiblement. Il faudrait une pile de 9 V, ou brancher les lampes autrement."
     }
   ]
 }
