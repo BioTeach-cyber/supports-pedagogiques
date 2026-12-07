@@ -163,7 +163,7 @@
           ]
         },
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 02",
           "titre": "L'intensité et les lois du circuit série",
           "lottie": "assets/lotties/Numbers/02.json",
