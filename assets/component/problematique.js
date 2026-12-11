@@ -156,6 +156,12 @@
         flushList();
         return;
       }
+      if (/^(?:-\s*){3,}$|^(?:\*\s*){3,}$|^(?:_\s*){3,}$/.test(trimmed)) {
+        flushParagraph();
+        flushList();
+        target.append(document.createElement('hr'));
+        return;
+      }
       if (trimmed.startsWith('$$')) {
         flushParagraph();
         flushList();

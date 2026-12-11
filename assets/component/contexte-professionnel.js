@@ -63,6 +63,12 @@
         flushList();
         return;
       }
+      if (/^(?:-\s*){3,}$|^(?:\*\s*){3,}$|^(?:_\s*){3,}$/.test(trimmed)) {
+        flushParagraph();
+        flushList();
+        target.append(document.createElement('hr'));
+        return;
+      }
       const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
       if (heading) {
         flushParagraph();

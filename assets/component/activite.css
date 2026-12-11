@@ -61,6 +61,7 @@
 .activity-context-body > :last-child, .activity-problem-body > :last-child { margin-bottom: 0; }
 .activity-context-body blockquote, .activity-problem-body blockquote { margin: 16px 0; padding-left: 16px; border-left: 3px solid var(--course-color); color: var(--muted); }
 .activity-context-body a, .activity-problem-body a { color: var(--ink); text-underline-offset: 3px; }
+.activity-context-body hr, .activity-problem-body hr, .activity-document-text hr { margin: 1.5em 0; border: 0; border-top: 1px solid var(--line); }
 .activity-problem-body h3, .activity-problem-body h4, .activity-problem-body h5 { margin: 1.5em 0 .5em; }
 .activity-problem-formula { overflow-x: auto; margin: 18px 0; text-align: center; }
 .activity-problem-formula math { font-size: 1.35em; }
