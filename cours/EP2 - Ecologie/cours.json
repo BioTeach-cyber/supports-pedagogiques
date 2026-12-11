@@ -172,14 +172,16 @@
           ]
         },
         {
-          "statut": "inactif",
+          "statut": "actif",
           "id": "activité 04",
           "titre": "Amis, ennemis ou colocataires ?",
           "lottie": "assets/lotties/Numbers/04.json",
           "page": "Chapitre 02/cours/Activité_04.html",
           "objectifs pédagogiques": [
             { "id": "obj07", "libelle": "Définir les relations de prédation, compétition, parasitisme, symbiose et coopération." },
-            { "id": "obj08", "libelle": "Identifier le type de relation existant entre deux espèces à partir d'une situation décrite." }
+            { "id": "obj08", "libelle": "Identifier le type de relation existant entre deux espèces à partir d'une situation décrite." },
+            { "id": "obj09", "libelle": "Comparer les contributions respectives de la reproduction sexuée et de la multiplication végétative dans l'occupation de l'espace." },
+            { "id": "obj10", "libelle": "Expliquer comment la dispersion des espèces et la biodiversité contribuent à la durabilité d'un écosystème." }
           ]
         },
         {
