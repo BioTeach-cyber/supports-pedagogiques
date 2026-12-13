@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La souris magique</title>
+  <style>
+    /* ===== VARIABLES DE COULEURS ===== */
+    :root {
+      --bleu: #53a4db;
+      --vert: #7fbc48;
+      --violet: #a6539b;
+      --orange: #f3912b;
+      --gris: #b7b7b7;
+      --rouge: #e62d32;
+      --rose: #ee7bab;
+      --rose-genially: #161213;
+      --jaune: #f4d32e;
+      --marron: #a5706c;
+      --noir: #494949;
+      --fond: #ffffff;
+    }
+
+    /* ===== BASE ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--fond);
+      color: var(--noir);
+      font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none; /* empêche le défilement au doigt sur tablette */
+    }
+
+    /* ===== ZONE DE DESSIN ===== */
+    #zone-dessin {
+      position: absolute;
+      inset: 0;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      z-index: 5;
+      pointer-events: none; /* les gestes passent à la zone de dessin... */
+    }
+    header h1 {
+      color: var(--vert);
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+    }
+    .boutons-options {
+      display: flex;
+      gap: 0.5rem;
+      pointer-events: auto; /* ...sauf sur les boutons */
+    }
+    .bouton-option {
+      background: var(--bleu);
+      color: #ffffff;
+      border: none;
+      border-radius: 2rem;
+      padding: 0.4rem 0.9rem;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .bouton-option[aria-pressed="false"] {
+      background: var(--gris);
+      color: var(--noir);
+    }
+
+    /* ===== BARRE DES GESTES (en bas) ===== */
+    footer {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.6rem;
+      z-index: 5;
+      pointer-events: none; /* ne gêne pas les gestes */
+    }
+    .geste {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(4.5rem, 12vw, 7rem);
+      padding: 0.4rem 0.6rem;
+      border: 0.2rem solid var(--gris);
+      border-radius: 1rem;
+      background: var(--fond);
+      font-size: clamp(0.75rem, 1.8vw, 1rem);
+      font-weight: bold;
+      color: var(--noir);
+      opacity: 0.6;
+      transition: transform 0.2s, opacity 0.2s, background 0.2s;
+    }
+    .geste span { font-size: clamp(1.4rem, 4vw, 2.2rem); }
+    .geste.allume {
+      background: var(--jaune);
+      border-color: var(--orange);
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    /* ===== ÉCRAN D'ACCUEIL ===== */
+    #ecran-accueil {
+      position: absolute;
+      inset: 0;
+      background: var(--fond);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+      padding: 1rem;
+      z-index: 10;
+    }
+    #ecran-accueil h2 {
+      color: var(--vert);
+      font-size: clamp(1.8rem, 6vw, 3.5rem);
+    }
+    #ecran-accueil p { font-size: clamp(1rem, 3vw, 1.5rem); }
+    #bouton-jouer {
+      background: var(--jaune);
+      color: var(--noir);
+      border: 0.3rem solid var(--orange);
+      border-radius: 3rem;
+      padding: 1rem 3rem;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      animation: pulsation 1.5s ease-in-out infinite;
+    }
+    @keyframes pulsation {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.08); }
+    }
+    .cache { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Écran d'accueil : nécessaire pour activer le son -->
+  <section id="ecran-accueil" aria-label="Écran d'accueil">
+    <h2>🖱️ La souris magique 🖱️</h2>
+    <p>Bouge la souris, clique, tourne la molette !</p>
+    <button id="bouton-jouer" type="button">▶ Jouer</button>
+  </section>
+
+  <header>
+    <h1>🖱️ La souris magique</h1>
+    <div class="boutons-options">
+      <button id="bouton-son" class="bouton-option" type="button" aria-pressed="true" aria-label="Activer ou couper le son">🔊 Son</button>
+      <button id="bouton-voix" class="bouton-option" type="button" aria-pressed="true" aria-label="Activer ou couper la voix">🗣️ Voix</button>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="zone-dessin" aria-label="Zone de jeu avec la souris"></canvas>
+  </main>
+
+  <!-- Barre des gestes : s'allume quand le geste est fait -->
+  <footer aria-label="Les gestes de la souris">
+    <div class="geste" id="geste-bouger"><span>✨</span>Bouger</div>
+    <div class="geste" id="geste-gauche"><span>👈</span>Clic gauche</div>
+    <div class="geste" id="geste-droit"><span>👉</span>Clic droit</div>
+    <div class="geste" id="geste-double"><span>✌️</span>Double clic</div>
+    <div class="geste" id="geste-molette"><span>🔄</span>Molette</div>
+    <div class="geste" id="geste-glisser"><span>🖌️</span>Glisser</div>
+    <div class="geste" id="geste-dpi"><span>🎯</span>Bouton DPI</div>
+    <div class="geste" id="geste-bouton-5"><span>🌈</span>Bouton supplémentaire</div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    /* ========== ÉLÉMENTS DE LA PAGE ========== */
+    const zoneDessin = document.getElementById("zone-dessin");
+    const pinceau = zoneDessin.getContext("2d");
+    const ecranAccueil = document.getElementById("ecran-accueil");
+    const boutonJouer = document.getElementById("bouton-jouer");
+    const boutonSon = document.getElementById("bouton-son");
+    const boutonVoix = document.getElementById("bouton-voix");
+
+    /* ========== RÉGLAGES ========== */
+    const couleursEffets = ["#53a4db", "#7fbc48", "#a6539b", "#f3912b",
+                            "#e62d32", "#ee7bab", "#f4d32e", "#a5706c"];
+    // Gamme pentatonique : toujours harmonieux
+    const notesMusique = [261.6, 293.7, 329.6, 392.0, 440.0,
+                          523.3, 587.3, 659.3, 784.0, 880.0];
+    const NOMBRE_MAX_PARTICULES = 2000;
+    const DISTANCE_GLISSER = 15; // pixels à parcourir bouton appuyé pour parler de "glisser"
+
+    /* ========== ÉTAT ========== */
+    let particules = [];
+    let contexteAudio = null;
+    let sonActif = true;
+    let voixActive = true;
+    let largeur = 0;
+    let hauteur = 0;
+    let numeroCouleurTrainee = 0;     // la traînée change doucement de couleur
+    let boutonGaucheAppuye = false;
+    let departAppui = { x: 0, y: 0 };
+    let glisserAnnonce = false;        // pour ne dire "glisser" qu'une fois par geste
+    let dernierMessageMolette = 0;     // évite de répéter "la molette" sans arrêt
+    const minuteursGestes = {};
+
+    /* ========== ADAPTATION À LA TAILLE DE L'ÉCRAN ========== */
+    function redimensionner() {
+      const ratio = window.devicePixelRatio || 1;
+      largeur = window.innerWidth;
+      hauteur = window.innerHeight;
+      zoneDessin.width = largeur * ratio;
+      zoneDessin.height = hauteur * ratio;
+      zoneDessin.style.width = largeur + "px";
+      zoneDessin.style.height = hauteur + "px";
+      pinceau.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    window.addEventListener("resize", redimensionner);
+    redimensionner();
+
+    /* ========== OUTILS ========== */
+    function hasard(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+    function couleurAuHasard() {
+      return couleursEffets[Math.floor(hasard(0, couleursEffets.length))];
+    }
+    function noteAuHasard() {
+      return notesMusique[Math.floor(hasard(0, notesMusique.length))];
+    }
+    function jeuEnCours() {
+      return ecranAccueil.classList.contains("cache");
+    }
+
+    // Allume l'image d'un geste dans la barre du bas pendant un court instant
+    function allumerGeste(identifiant) {
+      const element = document.getElementById("geste-" + identifiant);
+      if (!element) return;
+      element.classList.add("allume");
+      clearTimeout(minuteursGestes[identifiant]);
+      minuteursGestes[identifiant] = setTimeout(function () {
+        element.classList.remove("allume");
+      }, 600);
+    }
+
+    /* ========== CRÉATION DES PARTICULES ========== */
+    function ajouterParticule(options) {
+      particules.push(Object.assign({
+        type: "point",   // "point" ou "anneau"
+        vx: 0, vy: 0,
+        vie: 1,
+        usure: 0.02,
+        taille: 3,
+        gravite: 0.06,
+        couleur: couleurAuHasard()
+      }, options));
+      if (particules.length > NOMBRE_MAX_PARTICULES) {
+        particules.splice(0, particules.length - NOMBRE_MAX_PARTICULES);
+      }
+    }
+
+    // Clic gauche : feu d'artifice
+    function lancerFeu(x, y, couleurPrincipale, puissance) {
+      const force = puissance || 1;
+      const nombre = Math.floor(hasard(60, 90) * force);
+      for (let i = 0; i < nombre; i++) {
+        const angle = hasard(0, Math.PI * 2);
+        const vitesse = hasard(1, 7) * force;
+        ajouterParticule({
+          x: x, y: y,
+          vx: Math.cos(angle) * vitesse,
+          vy: Math.sin(angle) * vitesse,
+          usure: hasard(0.008, 0.018),
+          taille: hasard(2, 4.5),
+          couleur: Math.random() < 0.75 ? couleurPrincipale : couleurAuHasard()
+        });
+      }
+    }
+
+    // Clic droit : anneaux qui s'agrandissent
+    function lancerAnneaux(x, y) {
+      for (let i = 0; i < 4; i++) {
+        ajouterParticule({
+          type: "anneau",
+          x: x, y: y,
+          rayon: 5 + i * 15,
+          croissance: 3,
+          usure: 0.012,
+          taille: 5,
+          gravite: 0,
+          couleur: couleursEffets[(i * 2) % couleursEffets.length]
+        });
+      }
+    }
+
+    // Clic sur la molette : fleur à pétales réguliers
+    function lancerFleur(x, y) {
+      const nombrePetales = 8;
+      for (let p = 0; p < nombrePetales; p++) {
+        const angle = (p / nombrePetales) * Math.PI * 2;
+        const couleur = couleursEffets[p % couleursEffets.length];
+        for (let k = 1; k <= 6; k++) {
+          ajouterParticule({
+            x: x, y: y,
+            vx: Math.cos(angle) * k * 0.9,
+            vy: Math.sin(angle) * k * 0.9,
+            usure: 0.012,
+            taille: 5,
+            gravite: 0,
+            couleur: couleur
+          });
+        }
+      }
+    }
+
+    // Molette : bulles qui montent (vers le haut) ou descendent (vers le bas)
+    function lancerBulles(x, y, versLeHaut) {
+      for (let i = 0; i < 6; i++) {
+        ajouterParticule({
+          type: "anneau",
+          x: x + hasard(-60, 60),
+          y: y + hasard(-20, 20),
+          vy: versLeHaut ? hasard(-4, -2) : hasard(2, 4),
+          vx: hasard(-0.5, 0.5),
+          rayon: hasard(6, 16),
+          croissance: 0,
+          usure: 0.012,
+          taille: 3,
+          gravite: 0,
+          couleur: couleurAuHasard()
+        });
+      }
+    }
+
+    // Mouvement : petites étincelles (ou gros pinceau si on glisse)
+    function laisserTrainee(x, y, gros) {
+      numeroCouleurTrainee = (numeroCouleurTrainee + 0.05) % couleursEffets.length;
+      const couleur = couleursEffets[Math.floor(numeroCouleurTrainee)];
+      const nombre = gros ? 4 : 2;
+      for (let i = 0; i < nombre; i++) {
+        ajouterParticule({
+          x: x + hasard(-3, 3),
+          y: y + hasard(-3, 3),
+          vx: hasard(-0.8, 0.8),
+          vy: hasard(-0.8, 0.8),
+          usure: gros ? 0.01 : 0.03,
+          taille: gros ? hasard(6, 10) : hasard(1.5, 3.5),
+          gravite: gros ? 0 : 0.03,
+          couleur: couleur
+        });
+      }
+    }
+
+    /* ========== ANIMATION ========== */
+    function animer() {
+      // Fond blanc semi-transparent : laisse de jolies traînées
+      pinceau.fillStyle = "rgba(255, 255, 255, 0.25)";
+      pinceau.fillRect(0, 0, largeur, hauteur);
+
+      for (let i = particules.length - 1; i >= 0; i--) {
+        const p = particules[i];
+        p.vx *= 0.97;
+        p.vy = p.vy * 0.97 + p.gravite;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vie -= p.usure;
+        if (p.vie <= 0) {
+          particules.splice(i, 1);
+          continue;
+        }
+        pinceau.globalAlpha = p.vie;
+        pinceau.beginPath();
+        if (p.type === "anneau") {
+          p.rayon += p.croissance;
+          pinceau.strokeStyle = p.couleur;
+          pinceau.lineWidth = p.taille;
+          pinceau.arc(p.x, p.y, p.rayon, 0, Math.PI * 2);
+          pinceau.stroke();
+        } else {
+          pinceau.fillStyle = p.couleur;
+          pinceau.arc(p.x, p.y, p.taille, 0, Math.PI * 2);
+          pinceau.fill();
+        }
+      }
+      pinceau.globalAlpha = 1;
+      requestAnimationFrame(animer);
+    }
+    requestAnimationFrame(animer);
+
+    /* ========== SON ========== */
+    function jouerSon(frequence, forme) {
+      if (!sonActif || !contexteAudio) return;
+      const maintenant = contexteAudio.currentTime;
+      const oscillateur = contexteAudio.createOscillator();
+      const volume = contexteAudio.createGain();
+      oscillateur.type = forme || "triangle";
+      oscillateur.frequency.setValueAtTime(frequence, maintenant);
+      oscillateur.frequency.exponentialRampToValueAtTime(frequence * 1.5, maintenant + 0.08);
+      volume.gain.setValueAtTime(0.25, maintenant);
+      volume.gain.exponentialRampToValueAtTime(0.001, maintenant + 0.5);
+      oscillateur.connect(volume);
+      volume.connect(contexteAudio.destination);
+      oscillateur.start(maintenant);
+      oscillateur.stop(maintenant + 0.5);
+    }
+
+    /* ========== VOIX ========== */
+    function dire(texte) {
+      if (!voixActive || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const phrase = new SpeechSynthesisUtterance(texte);
+      phrase.lang = "fr-FR";
+      phrase.rate = 0.9;
+      window.speechSynthesis.speak(phrase);
+    }
+
+    /* ========== GESTES DE LA SOURIS ========== */
+
+    // Appui sur un bouton
+    zoneDessin.addEventListener("pointerdown", function (evenement) {
+      if (!jeuEnCours()) return;
+      const x = evenement.clientX;
+      const y = evenement.clientY;
+
+      if (evenement.button === 0) {           // bouton gauche (ou doigt)
+        boutonGaucheAppuye = true;
+        glisserAnnonce = false;
+        departAppui = { x: x, y: y };
+        lancerFeu(x, y, couleurAuHasard());
+        jouerSon(noteAuHasard());
+        allumerGeste("gauche");
+        if (evenement.detail < 2) dire("clic gauche"); // pas pendant un double clic
+      } else if (evenement.button === 2) {    // bouton droit
+        lancerAnneaux(x, y);
+        jouerSon(noteAuHasard() / 2, "sine");
+        allumerGeste("droit");
+        dire("clic droit");
+      } else if (evenement.button === 1) {    // clic sur la molette
+        evenement.preventDefault();           // évite le défilement automatique
+        lancerFleur(x, y);
+        jouerSon(noteAuHasard(), "square");
+        allumerGeste("molette");
+        dire("clic molette");
+      } else if (evenement.button === 3) {
+        evenement.preventDefault();
+        lancerFeu(x, y, "#f4d32e", 1.4);
+        lancerAnneaux(x, y);
+        jouerSon(880.0, "sine");
+        allumerGeste("dpi");
+        dire("bouton DPI");
+      } else if (evenement.button === 4) {
+        evenement.preventDefault();
+        lancerFleur(x, y);
+        lancerFeu(x, y, "#a6539b", 1.2);
+        jouerSon(659.3, "triangle");
+        allumerGeste("bouton-5");
+        dire("bouton supplémentaire");
+      } else {
+        evenement.preventDefault();
+        jouerSon(notesMusique[notesMusique.length - 1]);
+      }
+    });
+
+    // Relâchement du bouton
+    window.addEventListener("pointerup", function (evenement) {
+      if (evenement.button === 0) boutonGaucheAppuye = false;
+    });
+
+    // Mouvement : traînée, ou pinceau si le bouton gauche est maintenu
+    zoneDessin.addEventListener("pointermove", function (evenement) {
+      if (!jeuEnCours()) return;
+      const x = evenement.clientX;
+      const y = evenement.clientY;
+
+      if (boutonGaucheAppuye) {
+        laisserTrainee(x, y, true);
+        allumerGeste("glisser");
+        const distance = Math.hypot(x - departAppui.x, y - departAppui.y);
+        if (!glisserAnnonce && distance > DISTANCE_GLISSER) {
+          glisserAnnonce = true;
+          dire("glisser");
+        }
+      } else {
+        laisserTrainee(x, y, false);
+        allumerGeste("bouger");
+      }
+    });
+
+    // Double clic : grand feu d'artifice en plusieurs explosions
+    zoneDessin.addEventListener("dblclick", function (evenement) {
+      if (!jeuEnCours()) return;
+      const x = evenement.clientX;
+      const y = evenement.clientY;
+      lancerFeu(x, y, couleurAuHasard(), 1.6);
+      setTimeout(function () { lancerFeu(x - 80, y - 40, couleurAuHasard()); }, 150);
+      setTimeout(function () { lancerFeu(x + 80, y - 40, couleurAuHasard()); }, 300);
+      jouerSon(523.3);
+      setTimeout(function () { jouerSon(659.3); }, 150);
+      setTimeout(function () { jouerSon(784.0); }, 300);
+      allumerGeste("double");
+      dire("double clic");
+    });
+
+    // Clic droit : on bloque le menu habituel du navigateur
+    zoneDessin.addEventListener("contextmenu", function (evenement) {
+      evenement.preventDefault();
+    });
+
+    // Molette : bulles vers le haut ou vers le bas
+    zoneDessin.addEventListener("wheel", function (evenement) {
+      evenement.preventDefault();
+      if (!jeuEnCours()) return;
+      const versLeHaut = evenement.deltaY < 0;
+      lancerBulles(evenement.clientX, evenement.clientY, versLeHaut);
+      jouerSon(versLeHaut ? 784.0 : 329.6, "sine");
+      allumerGeste("molette");
+      const maintenant = Date.now();
+      if (maintenant - dernierMessageMolette > 2500) { // au plus une fois toutes les 2,5 s
+        dernierMessageMolette = maintenant;
+        dire(versLeHaut ? "la molette monte" : "la molette descend");
+      }
+    }, { passive: false });
+
+    /* ========== BOUTONS ========== */
+    boutonJouer.addEventListener("click", function () {
+      // Le son ne peut démarrer qu'après un clic (règle des navigateurs)
+      const ClasseAudio = window.AudioContext || window.webkitAudioContext;
+      if (ClasseAudio && !contexteAudio) contexteAudio = new ClasseAudio();
+      ecranAccueil.classList.add("cache");
+      lancerFeu(largeur / 2, hauteur / 2, "#7fbc48");
+      jouerSon(523.3);
+    });
+
+    boutonSon.addEventListener("click", function () {
+      sonActif = !sonActif;
+      boutonSon.setAttribute("aria-pressed", String(sonActif));
+      boutonSon.textContent = sonActif ? "🔊 Son" : "🔇 Son";
+    });
+
+    boutonVoix.addEventListener("click", function () {
+      voixActive = !voixActive;
+      boutonVoix.setAttribute("aria-pressed", String(voixActive));
+      if (!voixActive && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+  </script>
+</body>
+</html>

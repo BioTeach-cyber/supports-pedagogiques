@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Les touches magiques</title>
+  <style>
+    /* ===== VARIABLES DE COULEURS ===== */
+    :root {
+      --bleu: #53a4db;
+      --vert: #7fbc48;
+      --violet: #a6539b;
+      --orange: #f3912b;
+      --gris: #b7b7b7;
+      --rouge: #e62d32;
+      --rose: #ee7bab;
+      --rose-genially: #161213;
+      --jaune: #f4d32e;
+      --marron: #a5706c;
+      --noir: #494949;
+      --fond: #ffffff;
+    }
+
+    /* ===== BASE ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--fond);
+      color: var(--noir);
+      font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* ===== ZONE DE DESSIN (feux d'artifice) ===== */
+    #zone-feux {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      z-index: 5;
+      pointer-events: none; /* les clics passent au canvas... */
+    }
+    header h1 {
+      color: var(--violet);
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+    }
+    .boutons-options {
+      display: flex;
+      gap: 0.5rem;
+      pointer-events: auto; /* ...sauf sur les boutons */
+    }
+    .bouton-option {
+      background: var(--bleu);
+      color: #ffffff;
+      border: none;
+      border-radius: 2rem;
+      padding: 0.4rem 0.9rem;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .bouton-option[aria-pressed="false"] {
+      background: var(--gris);
+      color: var(--noir);
+    }
+
+    /* ===== ÉCRAN D'ACCUEIL ===== */
+    #ecran-accueil {
+      position: absolute;
+      inset: 0;
+      background: var(--fond);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+      padding: 1rem;
+      z-index: 10;
+    }
+    #ecran-accueil h2 {
+      color: var(--violet);
+      font-size: clamp(1.8rem, 6vw, 3.5rem);
+    }
+    #ecran-accueil p {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+    }
+    #bouton-jouer {
+      background: var(--jaune);
+      color: var(--noir);
+      border: 0.3rem solid var(--orange);
+      border-radius: 3rem;
+      padding: 1rem 3rem;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      animation: pulsation 1.5s ease-in-out infinite;
+    }
+    @keyframes pulsation {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.08); }
+    }
+    .cache { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Écran d'accueil : nécessaire pour activer le son et le clavier -->
+  <section id="ecran-accueil" aria-label="Écran d'accueil">
+    <h2>🎆 Les touches magiques 🎆</h2>
+    <p>Appuie sur n'importe quelle touche du clavier !</p>
+    <button id="bouton-jouer" type="button">▶ Jouer</button>
+  </section>
+
+  <header>
+    <h1>🎆 Les touches magiques</h1>
+    <div class="boutons-options">
+      <button id="bouton-son" class="bouton-option" type="button" aria-pressed="true" aria-label="Activer ou couper le son">🔊 Son</button>
+      <button id="bouton-voix" class="bouton-option" type="button" aria-pressed="true" aria-label="Activer ou couper la voix">🗣️ Voix</button>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="zone-feux" aria-label="Zone de feux d'artifice"></canvas>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* ========== ÉLÉMENTS DE LA PAGE ========== */
+    const zoneFeux = document.getElementById("zone-feux");
+    const pinceau = zoneFeux.getContext("2d");
+    const ecranAccueil = document.getElementById("ecran-accueil");
+    const boutonJouer = document.getElementById("bouton-jouer");
+    const boutonSon = document.getElementById("bouton-son");
+    const boutonVoix = document.getElementById("bouton-voix");
+
+    /* ========== RÉGLAGES ========== */
+    const couleursFeux = ["#53a4db", "#7fbc48", "#a6539b", "#f3912b",
+                          "#e62d32", "#ee7bab", "#f4d32e", "#a5706c"];
+    // Gamme pentatonique (do ré mi sol la) : toujours harmonieux
+    const notesMusique = [261.6, 293.7, 329.6, 392.0, 440.0,
+                          523.3, 587.3, 659.3, 784.0, 880.0];
+    const NOMBRE_MAX_PARTICULES = 1500;
+
+    // Noms français des touches spéciales (utilisés par la voix)
+    const nomsTouches = {
+      " ": "Espace", "Enter": "Entrée", "Backspace": "Effacer",
+      "Tab": "Tabulation", "Shift": "Majuscule", "Control": "Contrôle",
+      "Alt": "Alt", "AltGraph": "Alt Gr", "CapsLock": "Verrouillage majuscule",
+      "Escape": "Échap", "Delete": "Supprimer", "Insert": "Insérer",
+      "ArrowUp": "Haut", "ArrowDown": "Bas",
+      "ArrowLeft": "Gauche", "ArrowRight": "Droite",
+      "Home": "Début", "End": "Fin", "PageUp": "Page haut",
+      "PageDown": "Page bas", "Meta": "Windows", "OS": "Windows",
+      "ContextMenu": "Menu", "NumLock": "Verrouillage numérique",
+      "Dead": "Accent", "Unidentified": "Touche mystère"
+    };
+
+    /* ========== ÉTAT ========== */
+    let particules = [];
+    let contexteAudio = null;
+    let sonActif = true;
+    let voixActive = true;
+    let largeur = 0;
+    let hauteur = 0;
+
+    /* ========== ADAPTATION À LA TAILLE DE L'ÉCRAN ========== */
+    function redimensionner() {
+      const ratio = window.devicePixelRatio || 1;
+      largeur = window.innerWidth;
+      hauteur = window.innerHeight;
+      zoneFeux.width = largeur * ratio;
+      zoneFeux.height = hauteur * ratio;
+      zoneFeux.style.width = largeur + "px";
+      zoneFeux.style.height = hauteur + "px";
+      pinceau.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    window.addEventListener("resize", redimensionner);
+    redimensionner();
+
+    /* ========== OUTILS ========== */
+    // Transforme un texte en nombre (toujours le même pour une même touche)
+    function calculerNumero(texte) {
+      let numero = 0;
+      for (let i = 0; i < texte.length; i++) {
+        numero = (numero * 31 + texte.charCodeAt(i)) % 100000;
+      }
+      return numero;
+    }
+    function hasard(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    /* ========== FEU D'ARTIFICE ========== */
+    function lancerFeu(x, y, couleurPrincipale) {
+      const nombre = Math.floor(hasard(60, 90));
+      const enAnneau = Math.random() < 0.35; // parfois un bel anneau régulier
+      for (let i = 0; i < nombre; i++) {
+        const angle = enAnneau ? (i / nombre) * Math.PI * 2 : hasard(0, Math.PI * 2);
+        const vitesse = enAnneau ? 5 : hasard(1, 7);
+        particules.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * vitesse,
+          vy: Math.sin(angle) * vitesse,
+          vie: 1,
+          usure: hasard(0.008, 0.018),
+          taille: hasard(2, 4.5),
+          // la plupart de la couleur de la touche, quelques étincelles d'autres couleurs
+          couleur: Math.random() < 0.75
+            ? couleurPrincipale
+            : couleursFeux[Math.floor(hasard(0, couleursFeux.length))]
+        });
+      }
+      // Limiter pour garder une animation fluide
+      if (particules.length > NOMBRE_MAX_PARTICULES) {
+        particules.splice(0, particules.length - NOMBRE_MAX_PARTICULES);
+      }
+    }
+
+    function animer() {
+      // Fond blanc semi-transparent : laisse de jolies traînées
+      pinceau.fillStyle = "rgba(255, 255, 255, 0.25)";
+      pinceau.fillRect(0, 0, largeur, hauteur);
+
+      for (let i = particules.length - 1; i >= 0; i--) {
+        const p = particules[i];
+        p.vx *= 0.97;
+        p.vy = p.vy * 0.97 + 0.06; // gravité
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vie -= p.usure;
+        if (p.vie <= 0) {
+          particules.splice(i, 1);
+          continue;
+        }
+        pinceau.globalAlpha = p.vie;
+        pinceau.fillStyle = p.couleur;
+        pinceau.beginPath();
+        pinceau.arc(p.x, p.y, p.taille, 0, Math.PI * 2);
+        pinceau.fill();
+      }
+      pinceau.globalAlpha = 1;
+      requestAnimationFrame(animer);
+    }
+    requestAnimationFrame(animer);
+
+    /* ========== SON ========== */
+    function jouerSon(frequence) {
+      if (!sonActif || !contexteAudio) return;
+      const maintenant = contexteAudio.currentTime;
+      const oscillateur = contexteAudio.createOscillator();
+      const volume = contexteAudio.createGain();
+      oscillateur.type = "triangle";
+      oscillateur.frequency.setValueAtTime(frequence, maintenant);
+      oscillateur.frequency.exponentialRampToValueAtTime(frequence * 1.5, maintenant + 0.08);
+      volume.gain.setValueAtTime(0.25, maintenant);
+      volume.gain.exponentialRampToValueAtTime(0.001, maintenant + 0.5);
+      oscillateur.connect(volume);
+      volume.connect(contexteAudio.destination);
+      oscillateur.start(maintenant);
+      oscillateur.stop(maintenant + 0.5);
+    }
+
+    /* ========== VOIX ========== */
+    function direTouche(texte) {
+      if (!voixActive || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel(); // évite l'embouteillage si on tape vite
+      const phrase = new SpeechSynthesisUtterance(texte.toLowerCase());
+      phrase.lang = "fr-FR";
+      phrase.rate = 0.9;
+      window.speechSynthesis.speak(phrase);
+    }
+
+    /* ========== RÉACTION À UNE TOUCHE ========== */
+    function obtenirNomTouche(evenement) {
+      const touche = evenement.key;
+      if (nomsTouches[touche]) return nomsTouches[touche];
+      if (touche.length === 1) return touche.toUpperCase(); // lettres, chiffres, symboles
+      return touche; // F1, F2...
+    }
+
+    function quandToucheAppuyee(evenement) {
+      if (!ecranAccueil.classList.contains("cache")) return;
+      evenement.preventDefault(); // empêche les actions du navigateur (défilement, F5...)
+      if (evenement.repeat) return; // touche maintenue : un seul feu
+
+      const nomTouche = obtenirNomTouche(evenement);
+      const numero = calculerNumero(nomTouche);
+      const couleur = couleursFeux[numero % couleursFeux.length];
+
+      // Position au hasard dans la partie haute de l'écran
+      const x = hasard(largeur * 0.15, largeur * 0.85);
+      const y = hasard(hauteur * 0.15, hauteur * 0.65);
+
+      lancerFeu(x, y, couleur);
+      jouerSon(notesMusique[numero % notesMusique.length]);
+      direTouche(nomTouche);
+    }
+    window.addEventListener("keydown", quandToucheAppuyee);
+
+    /* ========== TOUCHER / CLIC SUR L'ÉCRAN ========== */
+    zoneFeux.addEventListener("pointerdown", function (evenement) {
+      const couleur = couleursFeux[Math.floor(hasard(0, couleursFeux.length))];
+      lancerFeu(evenement.clientX, evenement.clientY, couleur);
+      jouerSon(notesMusique[Math.floor(hasard(0, notesMusique.length))]);
+    });
+
+    /* ========== BOUTONS ========== */
+    boutonJouer.addEventListener("click", function () {
+      // Le son ne peut démarrer qu'après un clic (règle des navigateurs)
+      const ClasseAudio = window.AudioContext || window.webkitAudioContext;
+      if (ClasseAudio && !contexteAudio) contexteAudio = new ClasseAudio();
+      ecranAccueil.classList.add("cache");
+      window.focus();
+      lancerFeu(largeur / 2, hauteur / 2, "#a6539b");
+      jouerSon(523.3);
+    });
+
+    boutonSon.addEventListener("click", function () {
+      sonActif = !sonActif;
+      boutonSon.setAttribute("aria-pressed", String(sonActif));
+      boutonSon.textContent = sonActif ? "🔊 Son" : "🔇 Son";
+      boutonSon.blur(); // évite que "Espace" réactive le bouton
+    });
+
+    boutonVoix.addEventListener("click", function () {
+      voixActive = !voixActive;
+      boutonVoix.setAttribute("aria-pressed", String(voixActive));
+      if (!voixActive && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      boutonVoix.blur();
+    });
+  </script>
+</body>
+</html>

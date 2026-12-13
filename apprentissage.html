@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e7708c">
+<script src="assets/js/lib/lottie.min.js" defer></script>
+<script src="assets/js/lib/qrcode.min.js" defer></script>
+<title>Comprendre · Apprendre · Restituer</title>
+<style>
+:root{
+  --rose:#e7708c; --gris:#b7b7b7; --texte:#494949; --fond:#f6f6f6;
+  --bleu:#53a4db; --vert:#7fbc48; --orange:#f3912b; --rouge:#e62d32; --violet:#a6539b;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--texte);background:var(--fond);line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+
+/* ===== EN-TÊTE (bandeau du SVG) ===== */
+.banniere{max-width:1366px;margin:0 auto;height:120px;background:var(--rose);
+  border-radius:0 0 var(--r) var(--r);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.rond{width:90px;height:90px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;text-align:center;overflow:hidden;flex-shrink:0}
+.rond img,.rond>span{width:100%;height:100%;object-fit:cover}
+#page-qr{display:grid;width:64px;height:64px;place-items:center}
+#page-qr img,#page-qr canvas{display:block;width:64px!important;height:64px!important;max-width:100%;object-fit:contain;image-rendering:pixelated}
+  .rond .brand-animation{display:block;padding:12px}
+.brand-animation svg,.brand-animation canvas{width:100%;height:100%}
+.qr-wrap{border:0;padding:0}
+.qr-dialog{width:min(340px,calc(100% - 24px));margin:auto;border:0;border-radius:var(--r);padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.qr-dialog::backdrop{background:rgba(0,0,0,.5)}
+.qr-dialog-close{position:absolute;top:6px;right:10px;border:0;background:transparent;font-size:1.8rem;color:var(--texte)}
+.page-qr-large{display:grid;place-items:center;margin:10px auto 16px}
+.page-qr-large img,.page-qr-large canvas{width:280px;height:280px;max-width:100%;image-rendering:pixelated}
+.banniere h1{color:#fff;font-size:clamp(1.3rem,3.6vw,3.2rem);text-align:center;font-weight:700}
+
+/* ===== ESPACE INTERACTIF 1366 x 790 ===== */
+.espace{max-width:1366px;margin:20px auto;background:#fff;border-radius:var(--r);
+  box-shadow:0 4px 18px rgba(0,0,0,.08);padding:30px 40px;position:relative;overflow:hidden}
+.vue{animation:apparition .45s ease}
+@keyframes apparition{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* barre d'outils */
+.outils-haut{display:flex;justify-content:flex-end;gap:10px;margin-bottom:10px}
+.btn{border:3px solid var(--texte);background:var(--gris);color:#fff;font-weight:700;border-radius:var(--r);
+  padding:10px 18px;font-size:1rem;transition:transform .15s,filter .15s}
+.btn:hover,.btn:focus-visible{transform:translateY(-2px);filter:brightness(1.08)}
+.btn.rose{background:var(--rose)} .btn.petit{padding:6px 12px;font-size:.9rem}
+
+/* ===== ACCUEIL ===== */
+.intro{display:flex;align-items:center;gap:25px;margin-bottom:25px}
+.intro h2{font-size:2rem;color:var(--rose)}
+.intro p{font-size:1.15rem;max-width:850px}
+.chemin{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:10px;margin:20px 0 30px}
+.fleche{align-self:center;font-size:2.5rem;color:var(--gris)}
+.carte{border:3px solid var(--texte);border-radius:var(--r);overflow:hidden;background:#fff;text-align:left;
+  display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;padding:0}
+.carte:hover,.carte:focus-visible{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 10px 20px rgba(0,0,0,.15)}
+.carte .haut{height:170px;display:flex;align-items:center;justify-content:center;font-size:4.5rem;position:relative;background:#fafafa}
+.carte .num{position:absolute;top:12px;left:12px;width:46px;height:46px;border-radius:50%;background:#fff;
+  border:3px solid var(--texte);font-weight:700;font-size:1.4rem;display:flex;align-items:center;justify-content:center}
+.carte .bas{color:#fff;padding:14px 16px;flex:1}
+.carte .bas strong{font-size:1.4rem;display:block}
+.carte .feu{display:inline-block;margin-top:8px;background:#fff;color:var(--texte);border-radius:20px;padding:3px 10px;font-size:.85rem;font-weight:700}
+.actions-accueil{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
+
+/* ===== ROBOT ===== */
+.robot{width:120px;flex-shrink:0;animation:flotte 3s ease-in-out infinite}
+.robot .bras{transform-origin:60px 80px;animation:souleve 1.6s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-6px)}}
+@keyframes souleve{50%{transform:translateY(-8px)}}
+
+/* ===== VUE ÉTAPE ===== */
+.etape{display:grid;grid-template-columns:330px 1fr;gap:30px}
+.etape-gauche{border-radius:var(--r);padding:22px;color:#fff;display:flex;flex-direction:column;gap:14px}
+.etape-gauche h2{font-size:2.4rem}
+.etape-gauche .grosnum{font-size:1rem;font-weight:700;opacity:.9}
+.bulle{background:#fff;color:var(--texte);border-radius:var(--r);padding:12px 14px;font-size:.95rem;position:relative}
+.bulle::after{content:"";position:absolute;bottom:-10px;left:40px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.onglets{display:flex;gap:6px;flex-wrap:wrap;border-bottom:3px solid var(--gris)}
+.onglet{border:none;background:#eee;padding:10px 16px;border-radius:var(--r) var(--r) 0 0;font-weight:700;font-size:1rem;color:var(--texte)}
+.onglet.actif{color:#fff}
+.panneau{padding:20px 4px;min-height:420px;font-size:1.08rem}
+.panneau h3{margin:6px 0 10px;font-size:1.3rem}
+.panneau ul{padding-left:22px} .panneau li{margin:6px 0}
+.nav-etapes{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.nav-etapes button{background:none;border:none;font-size:2.2rem;color:var(--rose);font-weight:700}
+.nav-etapes button:disabled{opacity:.2;cursor:default}
+
+/* échelle de l'aide */
+.echelle{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.marche{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);border:2px solid var(--gris)}
+.marche b{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* outils (chips) */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{border:2px solid var(--gris);background:#fff;border-radius:30px;padding:8px 14px;font-size:1rem;color:var(--texte);transition:all .15s}
+.chip.choisi{color:#fff;border-color:transparent;transform:scale(1.05)}
+.astuce{background:#fff7e6;border-left:6px solid var(--orange);padding:10px 14px;border-radius:6px;margin-top:12px}
+
+/* IA */
+.ia-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ia-col{border-radius:var(--r);padding:14px 16px}
+.ia-oui{background:#eef7e6;border:2px solid var(--vert)}
+.ia-non{background:#fdecec;border:2px solid var(--rouge)}
+.badge-feu{display:inline-flex;align-items:center;gap:8px;font-weight:700;padding:6px 14px;border-radius:30px;color:#fff;margin-bottom:12px}
+
+/* robot analogie */
+.analogie{display:flex;gap:20px;align-items:flex-start}
+.question-reflexion{margin-top:16px;padding:12px 16px;border:2px dashed var(--rose);border-radius:var(--r)}
+
+/* mots difficiles */
+.mot{border-bottom:2px dotted var(--rose);cursor:help;position:relative;font-weight:700}
+.mot:hover::after,.mot:focus::after{content:attr(data-def);position:absolute;left:0;top:130%;z-index:10;width:240px;
+  background:var(--texte);color:#fff;font-weight:400;font-size:.9rem;padding:8px 10px;border-radius:8px}
+
+/* ===== JEU ===== */
+.jeu{max-width:900px;margin:0 auto;text-align:center}
+.jeu h2{color:var(--rose);font-size:1.9rem;margin-bottom:6px}
+.progression{height:12px;background:#eee;border-radius:10px;margin:14px 0 24px;overflow:hidden}
+.progression div{height:100%;background:var(--rose);transition:width .4s}
+.situation{font-size:1.4rem;border:3px solid var(--texte);border-radius:var(--r);padding:26px;margin-bottom:22px;background:#fafafa}
+.feux{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.feux button{border:3px solid var(--texte);border-radius:var(--r);color:#fff;font-weight:700;font-size:1.05rem;padding:14px 18px;min-width:220px}
+.retour{margin-top:20px;padding:16px;border-radius:var(--r);font-size:1.08rem;text-align:left}
+.retour.bon{background:#eef7e6;border:2px solid var(--vert)} .retour.faux{background:#fdecec;border:2px solid var(--rouge)}
+.choix{display:flex;flex-direction:column;gap:10px;margin:14px 0;text-align:left}
+.choix button{border:2px solid var(--gris);background:#fff;padding:12px 14px;border-radius:var(--r);font-size:1.02rem;text-align:left;color:var(--texte)}
+.choix button:hover{border-color:var(--rose)}
+.indices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.indice{background:#f3f3f3;border-radius:var(--r);padding:12px;font-size:.98rem}
+
+/* ===== FICHE ===== */
+.fiche-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0}
+.fiche-col{border:3px solid var(--texte);border-radius:var(--r);overflow:hidden}
+.fiche-col h3{color:#fff;padding:10px 14px}
+.fiche-col ul{padding:12px 14px 12px 32px;min-height:120px}
+
+/* ===== PIED DE PAGE ===== */
+footer{max-width:1366px;margin:0 auto;background:var(--gris);border-radius:var(--r);color:#fff;font-weight:700;
+  font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:22px 40px}
+footer a{color:#fff}
+
+/* ===== ADAPTATION ÉCRANS ===== */
+@media (max-width:900px){
+  .espace{padding:18px;min-height:auto}
+  .chemin{grid-template-columns:1fr}.fleche{transform:rotate(90deg);justify-self:center}
+  .etape,.ia-cols,.fiche-grille,.indices{grid-template-columns:1fr}
+  .intro{flex-direction:column;text-align:center}
+  .rond{width:60px;height:60px}
+}
+@media print{
+  .banniere,footer,.outils-haut,.no-print{display:none!important}
+  .espace{box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+
+<header class="banniere" id="page-header">
+  <div class="rond"><span class="brand-animation" id="brand-animation" aria-hidden="true"></span></div>
+  <h1>Comprendre · Apprendre · Restituer</h1>
+  <button class="rond qr-wrap" id="qr-open" type="button" aria-label="Agrandir le QR code de cette page" aria-haspopup="dialog">
+    <span id="page-qr" aria-hidden="true"></span>
+  </button>
+  <dialog class="qr-dialog" id="qr-dialog" aria-label="QR code de cette page">
+    <button class="qr-dialog-close" id="qr-close" type="button" aria-label="Fermer le QR code">×</button>
+    <div id="page-qr-large" class="page-qr-large" aria-label="QR code agrandi"></div>
+    <p>Scannez pour ouvrir cette page</p>
+  </dialog>
+</header>
+
+<main class="espace" id="espace" aria-live="polite"></main>
+
+<footer>
+  <span>Créé par Vincent APREMONT</span>
+  <span>Licence CC BY-NC-SA</span>
+  <span>Crédits : illustrations originales</span>
+  <span>Mise à jour 13/12/2026</span>
+</footer>
+
+<script>
+/* =========================================================
+   1. DONNÉES (modifiez les textes ici)
+   [[mot|définition]] = mot difficile avec une bulle d'aide
+   ========================================================= */
+const ETAPES = [
+{
+  id:"comprendre", titre:"Comprendre", couleur:"var(--bleu)", icone:"💡",
+  phrase:"Tout commence ici : je comprends ce que je fais, avec curiosité et envie.",
+  feu:{couleur:"var(--vert)", texte:"🟢 IA autorisée pour m'aider à comprendre"},
+  quoi:`<h3>C'est le moment du cours en classe.</h3>
+    <p>Comprendre, c'est savoir expliquer avec mes propres mots :</p>
+    <ul>
+      <li>ce que le professeur attend de moi ;</li>
+      <li>une [[consigne|La phrase qui dit ce que je dois faire.]] ;</li>
+      <li>un document (texte, schéma, graphique, vidéo) ;</li>
+      <li>une [[notion|Une idée importante du cours.]] ou un [[concept|Une idée générale qui explique beaucoup de choses.]].</li>
+    </ul>
+    <h3>Qui peut m'aider à comprendre ? Dans quel ordre ?</h3>
+    <div class="echelle">
+      <div class="marche"><b style="background:var(--bleu)">1</b><span><strong>Mon enseignant</strong> : c'est le meilleur outil. J'ose poser ma question.</span></div>
+      <div class="marche"><b style="background:var(--violet)">2</b><span><strong>Les autres humains</strong> : un camarade, un autre professeur, ma famille.</span></div>
+      <div class="marche"><b style="background:var(--gris)">3</b><span><strong>L'IA</strong> : elle vient en dernier, quand je suis seul.</span></div>
+    </div>`,
+  outils:["📄 Papier","💻 Ordinateur","📱 Téléphone","📲 Tablette","🎙️ Dictée vocale","🖍️ Surligneur","📖 Dictionnaire","🤝 Travail à deux","🗣️ Poser des questions"],
+  astuce:"Il n'y a pas de bon ou de mauvais outil. Je cherche ce qui marche pour moi : numérique, papier ou les deux.",
+  iaOui:["Reformuler une consigne avec des mots simples","Expliquer un mot de [[vocabulaire|Les mots d'une langue ou d'un métier.]]","Simplifier un document difficile","M'aider à lire une [[grille d'évaluation|Le tableau qui dit comment je serai noté.]]","Découper une [[problématique|La grande question à laquelle je dois répondre.]] en petites questions"],
+  iaNon:["Remplacer l'écoute en classe","Passer avant mon enseignant quand il est disponible","Me faire croire que j'ai compris sans vérifier"],
+  robotTitre:"Le robot montre le mouvement",
+  robot:"À la salle de sport, le coach te montre comment utiliser une machine. Si tu n'as pas bien vu, un robot peut te remontrer le geste au ralenti ou t'expliquer le mode d'emploi. C'est utile ! Mais regarder le robot ne fait pas encore grossir tes muscles.",
+  question:"Quand l'IA m'explique un mot, comment je vérifie que j'ai vraiment compris ? (Indice : essaie de l'expliquer à un camarade.)"
+},
+{
+  id:"apprendre", titre:"Apprendre", couleur:"var(--vert)", icone:"🧠",
+  phrase:"Je mémorise. C'est l'étape qui demande le plus d'autonomie, de rigueur et de régularité.",
+  feu:{couleur:"var(--vert)", texte:"🟢 IA autorisée comme assistant de révision"},
+  quoi:`<h3>C'est souvent le moment du travail personnel.</h3>
+    <ul>
+      <li><strong>[[Autonomie|Être capable de travailler seul, sans qu'on me le demande.]]</strong> : je révise sans attendre qu'on me le dise.</li>
+      <li><strong>[[Rigueur|Travailler avec soin et sérieux.]]</strong> : je vérifie, je recommence ce que je rate.</li>
+      <li><strong>[[Régularité|Faire un peu, mais souvent.]]</strong> : 15 minutes chaque jour valent mieux que 3 heures la veille.</li>
+    </ul>
+    <h3>Le secret : la révision espacée</h3>
+    <p>Je revois mon cours <strong>le jour même</strong>, puis <strong>2 jours après</strong>, puis <strong>1 semaine après</strong>, puis <strong>1 mois après</strong>. À chaque fois, j'oublie moins.</p>`,
+  outils:["🗂️ Fiches de révision","🃏 Flashcards","🎧 Fichiers audio","🕸️ Carte mentale","❓ Quiz","👥 Interrogation par un camarade","📦 Boîte de Leitner","📅 Planning de révision","✍️ Réécrire le cours"],
+  astuce:"Je teste plusieurs méthodes. Je garde celles qui m'aident vraiment à retenir, pas celles qui me donnent l'impression de travailler.",
+  iaOui:["Créer des flashcards à partir de mon cours","Faire un résumé audio à écouter","M'interroger comme un professeur","Être mon tuteur de révision","Mettre au propre mes prises de notes"],
+  iaNon:["Apprendre à ma place (impossible !)","Me donner les réponses sans que je cherche","Remplacer mes propres fiches sans que je les relise"],
+  robotTitre:"Le robot est ton partenaire d'entraînement",
+  robot:"Le robot peut préparer ton programme, compter tes répétitions, te donner les poids et te dire « encore une ! ». Mais si c'est le robot qui soulève les haltères, ce sont ses bras qui travaillent, pas les tiens. Ton cerveau, c'est pareil : c'est toi qui dois faire l'effort de te souvenir.",
+  question:"Pourquoi lire 10 fois son cours est moins efficace que se faire interroger 3 fois ?"
+},
+{
+  id:"restituer", titre:"Restituer", couleur:"var(--orange)", icone:"🏆",
+  phrase:"Je montre ce que je sais faire. Je mobilise toutes mes compétences.",
+  feu:{couleur:"var(--rouge)", texte:"🔴 En classe : pas d'IA · 🟠 À la maison : aide ponctuelle"},
+  quoi:`<h3>C'est le moment de montrer ma maîtrise.</h3>
+    <p>Contrôle, oral, dossier, rapport de stage, exposé… Je prouve que j'ai <strong>compris</strong> et <strong>appris</strong>.</p>
+    <h3>Deux situations différentes</h3>
+    <div class="echelle">
+      <div class="marche"><b style="background:var(--rouge)">🏫</b><span><strong>En classe</strong> : je travaille seul. L'IA n'a pas sa place.</span></div>
+      <div class="marche"><b style="background:var(--orange)">🏠</b><span><strong>À la maison</strong> : l'IA ne fait pas le travail à ma place. Les consignes sont prévues pour ça.</span></div>
+    </div>
+    <p>À la maison, l'IA peut être un <strong>[[levier|Un petit coup de pouce qui m'aide à avancer.]]</strong> : une aide <strong>[[ponctuelle|Utilisée une fois, pour un petit besoin précis.]]</strong> et <strong>ciblée</strong>.</p>`,
+  outils:["📝 Brouillon","🧩 Plan avant de rédiger","⏱️ Gérer mon temps","🔁 Me relire","📋 Relire la grille d'évaluation","🎤 M'entraîner à l'oral","📖 Dictionnaire / Bescherelle"],
+  astuce:"Avant de rendre un travail, je relis la consigne et la grille d'évaluation : ai-je répondu à tout ce qu'on me demande ?",
+  iaOui:["(À la maison) M'aider à organiser un plan","(À la maison) Reformuler une de MES idées pas claire","(À la maison) Corriger mes fautes d'orthographe","Toujours : une aide courte, précise, et je garde la main"],
+  iaNon:["Être utilisée pendant un contrôle en classe","Écrire le devoir ou le dossier à ma place","Inventer des réponses que je ne comprends pas","Copier-coller sans relire ni modifier"],
+  robotTitre:"Le jour de la compétition, le robot reste au vestiaire",
+  robot:"Le jour de la compétition, tu montes seul sur scène. Le robot n'a pas le droit de soulever la barre pour toi : les juges veulent voir TA force. À l'entraînement à la maison, il peut vérifier ta posture ou te donner un conseil. Mais si le robot soulève à ta place, ta médaille ne vaut rien et tu n'es pas plus fort.",
+  question:"Si l'IA écrit mon devoir maison, qu'est-ce que mon professeur évalue vraiment : moi ou la machine ?"
+}];
+
+const SITUATIONS = [
+ {t:"Je ne comprends pas un mot du document. Je demande à l'IA de me l'expliquer avec des mots simples.", r:"vert",
+  e:"Étape COMPRENDRE : l'IA m'aide à comprendre, elle ne fait pas le travail."},
+ {t:"Pendant le contrôle en classe, je regarde discrètement l'IA sur mon téléphone.", r:"rouge",
+  e:"Étape RESTITUER en classe : je travaille seul. C'est le jour de la compétition, le robot reste au vestiaire."},
+ {t:"Je demande à l'IA de créer 10 flashcards à partir de ma fiche de biologie.", r:"vert",
+  e:"Étape APPRENDRE : l'IA prépare l'entraînement, mais c'est moi qui révise."},
+ {t:"Je demande à l'IA d'écrire tout mon rapport de stage.", r:"rouge",
+  e:"Étape RESTITUER : l'IA fait à ma place. Le robot soulève les haltères, mes muscles ne grossissent pas."},
+ {t:"J'ai écrit mon texte seul. Je demande à l'IA de repérer mes fautes d'orthographe.", r:"orange",
+  e:"RESTITUER à la maison : aide ponctuelle et ciblée. Le travail reste le mien."},
+ {t:"Je demande à l'IA de m'interroger sur mon cours pour préparer le contrôle.", r:"vert",
+  e:"Étape APPRENDRE : l'IA joue le rôle d'interrogateur. Bonne idée !"},
+ {t:"La consigne est difficile. Le professeur est disponible, mais je préfère demander directement à l'IA.", r:"orange",
+  e:"Ce n'est pas interdit, mais l'enseignant passe en premier : c'est le meilleur outil pour comprendre."},
+ {t:"Je demande à l'IA une idée de plan, puis j'écris tout le devoir moi-même.", r:"orange",
+  e:"RESTITUER à la maison : l'IA donne un coup de pouce pour organiser. Je rédige seul : c'est un bon usage ponctuel."},
+ {t:"Je copie la réponse de l'IA dans mon devoir maison sans la lire.", r:"rouge",
+  e:"L'IA fait à ma place, et je ne sais même pas ce que j'ai rendu. Je n'apprends rien."},
+ {t:"Je demande à l'IA de transformer ma fiche en résumé audio pour réviser dans le bus.", r:"vert",
+  e:"Étape APPRENDRE : un nouvel outil de révision. C'est moi qui écoute et qui retiens."}
+];
+
+const FEUX = {
+  vert:{c:"var(--vert)", l:"🟢 Feu vert : bonne utilisation"},
+  orange:{c:"var(--orange)", l:"🟠 Feu orange : avec prudence"},
+  rouge:{c:"var(--rouge)", l:"🔴 Feu rouge : interdit"}
+};
+
+/* =========================================================
+   2. OUTILS
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const espace =  $ ("#espace");
+const glossaire = txt => txt.replace(/\[\[(.+?)\|(.+?)\]\]/g,
+  '<span class="mot" tabindex="0" data-def="$2">$1</span>');
+const choixEleve = JSON.parse(localStorage.getItem("cap_choix") || "{}");
+const sauver = () => localStorage.setItem("cap_choix", JSON.stringify(choixEleve));
+
+const recolorerLottie = (animationData, couleur) => {
+  const themeRgb = couleur.match(/[\da-f]{2}/gi).slice(0, 3).map(channel => parseInt(channel, 16) / 255);
+  const isColor = value => Array.isArray(value)
+    && (value.length === 3 || value.length === 4)
+    && value.every(channel => typeof channel === "number" && channel >= 0 && channel <= 1);
+  const recolorerCouleur = value => {
+    if(isColor(value)){
+      const isBlack = Math.max(value[0], value[1], value[2]) < 0.02;
+      return [...(isBlack ? [0, 0, 0] : themeRgb), value.length === 4 ? value[3] : 1];
+    }
+    if(Array.isArray(value)){
+      if(typeof value[0] === "number" && value[0] > 1 && value.length >= 5){
+        const result = [...value];
+        const stops = Math.floor(result[0]);
+        for(let stop = 0; stop < stops; stop++){
+          const offset = 1 + stop * 4;
+          if(offset + 3 >= result.length) break;
+          const channels = result.slice(offset + 1, offset + 4);
+          const isBlack = Math.max(...channels) < 0.02;
+          result.splice(offset + 1, 3, ...(isBlack ? [0, 0, 0] : themeRgb));
+        }
+        return result;
+      }
+      return value.map(recolorerCouleur);
+    }
+    if(!value || typeof value !== "object") return value;
+    if(Array.isArray(value.k)){
+      const result = {...value};
+      result.k = value.a === 1
+        ? value.k.map(frame => frame && typeof frame === "object" ? {
+          ...frame,
+          ...(Array.isArray(frame.s) ? {s:recolorerCouleur(frame.s)} : {}),
+          ...(Array.isArray(frame.e) ? {e:recolorerCouleur(frame.e)} : {})
+        } : frame)
+        : recolorerCouleur(value.k);
+      return result;
+    }
+    return value;
+  };
+  const visiter = (value, controleCouleur = false) => {
+    if(Array.isArray(value)) return value.map(item => visiter(item, controleCouleur));
+    if(!value || typeof value !== "object") return value;
+    const estControleCouleur = controleCouleur || value.mn === "ADBE Color Control" || value.mn === "ADBE Color Control-0001";
+    for(const [key, item] of Object.entries(value)){
+      if(key === "c" && item && typeof item === "object" && "k" in item){
+        value[key] = {...item, k:recolorerCouleur(item.k)};
+      }else if(key === "sc" && typeof item === "string" && /^#[\da-f]{6}$/i.test(item)){
+        value[key] = item.toLowerCase() === "#000000" ? "#000000" : couleur;
+      }else if(key === "v" && estControleCouleur && item && typeof item === "object" && "k" in item){
+        value[key] = {...item, k:recolorerCouleur(item.k)};
+      }else{
+        value[key] = visiter(item, estControleCouleur);
+      }
+    }
+    return value;
+  };
+  return visiter(JSON.parse(JSON.stringify(animationData)));
+};
+
+const monterLottieBanniere = async () => {
+  const conteneur = document.getElementById("brand-animation");
+  const lecteur = window.lottie || window.bodymovin;
+  if(!conteneur || !lecteur){
+    if(conteneur) conteneur.textContent = "Logo";
+    return;
+  }
+  try{
+    const reponse = await fetch(new URL("assets/lotties/computer-learning.json", document.baseURI));
+    if(!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+    const animationData = await reponse.json();
+    lecteur.loadAnimation({
+      container:conteneur,
+      renderer:"svg",
+      loop:true,
+      autoplay:true,
+      animationData:recolorerLottie(animationData, "#e7708c")
+    });
+  }catch{
+    conteneur.textContent = "Logo";
+  }
+};
+
+const creerQRCode = () => {
+  const petit = document.getElementById("page-qr");
+  const grand = document.getElementById("page-qr-large");
+  const dialogue = document.getElementById("qr-dialog");
+  if(window.QRCode && petit){
+    try{
+      new window.QRCode(petit, {text:location.href,width:64,height:64,colorDark:"#202a35",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M});
+      new window.QRCode(grand, {text:location.href,width:280,height:280,colorDark:"#202a35",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M});
+    }catch{
+      petit.textContent = "QR indisponible";
+    }
+  }else{
+    petit.textContent = "QR indisponible";
+  }
+  document.getElementById("qr-open").addEventListener("click", () => dialogue.showModal());
+  document.getElementById("qr-close").addEventListener("click", () => dialogue.close());
+  dialogue.addEventListener("click", event => {if(event.target === dialogue) dialogue.close();});
+};
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", () => {
+    monterLottieBanniere();
+    creerQRCode();
+  }, {once:true});
+}else{
+  monterLottieBanniere();
+  creerQRCode();
+}
+
+function robotSVG(couleur="var(--rose)"){
+  return `<svg class="robot" viewBox="0 0 120 150" aria-hidden="true">
+    <line x1="60" y1="10" x2="60" y2="24" stroke="#494949" stroke-width="4"/>
+    <circle cx="60" cy="9" r="7" fill="${couleur}"/>
+    <rect x="30" y="24" width="60" height="44" rx="12" fill="#b7b7b7" stroke="#494949" stroke-width="3"/>
+    <circle cx="47" cy="45" r="8" fill="#fff"/><circle cx="73" cy="45" r="8" fill="#fff"/>
+    <circle cx="48" cy="46" r="3.5" fill="#494949"/><circle cx="74" cy="46" r="3.5" fill="#494949"/>
+    <path d="M50 58 Q60 64 70 58" stroke="#494949" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="36" y="74" width="48" height="44" rx="8" fill="#b7b7b7" stroke="#494949" stroke-width="3"/>
+    <circle cx="60" cy="96" r="8" fill="${couleur}"/>
+    <g class="bras">
+      <line x1="36" y1="84" x2="16" y2="64" stroke="#494949" stroke-width="5" stroke-linecap="round"/>
+      <line x1="84" y1="84" x2="104" y2="64" stroke="#494949" stroke-width="5" stroke-linecap="round"/>
+      <line x1="4" y1="60" x2="116" y2="60" stroke="#494949" stroke-width="5"/>
+      <rect x="0" y="48" width="10" height="24" rx="3" fill="${couleur}" stroke="#494949" stroke-width="2"/>
+      <rect x="110" y="48" width="10" height="24" rx="3" fill="${couleur}" stroke="#494949" stroke-width="2"/>
+    </g>
+    <rect x="42" y="120" width="12" height="22" rx="4" fill="#494949"/><rect x="66" y="120" width="12" height="22" rx="4" fill="#494949"/>
+  </svg>`;
+}
+
+/* =========================================================
+   3. VUES
+   ========================================================= */
+function accueil(){
+  espace.innerHTML = `<div class="vue">
+    <div class="intro a-lire">
+      ${robotSVG()}
+      <div><h2>Comment je progresse en formation ?</h2>
+      <p>Pour monter en compétences, je passe par <strong>3 étapes</strong>. Sur chaque étape, je découvre
+      mon rôle, mes outils, la place de l'<strong>IA</strong> et l'histoire du <strong>robot à la salle de sport</strong>.
+      Clique sur une étape pour commencer.</p></div>
+    </div>
+    <div class="chemin">
+      ${ETAPES.map((e,i)=>`
+        <button class="carte" onclick="etape(${i})" aria-label="Étape ${i+1} : ${e.titre}">
+          <div class="haut"><span class="num">${i+1}</span>${e.icone}</div>
+          <div class="bas" style="background:${e.couleur}">
+            <strong>${e.titre}</strong>${e.phrase}<br><span class="feu">${e.feu.texte}</span>
+          </div>
+        </button>${i<2?'<span class="fleche">➜</span>':''}`).join("")}
+    </div>
+    <div class="actions-accueil">
+      <button class="btn rose" onclick="jeu()">🚦 Jeu : feu vert, orange ou rouge ?</button>
+      <button class="btn" style="background:var(--violet)" onclick="fiche()">📋 Ma fiche méthode</button>
+    </div></div>`;
+}
+
+function etape(i, onglet="quoi"){
+  const e = ETAPES[i];
+  const onglets = {quoi:"C'est quoi ?", outils:"Mes outils", ia:"Et l'IA ?", robot:"🤖 Le robot du sport"};
+  let contenu = "";
+  if(onglet==="quoi") contenu = glossaire(e.quoi);
+  if(onglet==="outils"){
+    const mes = choixEleve[e.id] || [];
+    contenu = `<h3>Quels outils je préfère pour ${e.titre.toLowerCase()} ?</h3>
+      <p>Clique sur tes outils préférés. Ils seront ajoutés à <strong>ta fiche méthode</strong>.</p>
+      <div class="chips">${e.outils.map(o=>`<button class="chip ${mes.includes(o)?'choisi':''}"
+        style="${mes.includes(o)?'background:'+e.couleur:''}"
+        aria-pressed="${mes.includes(o)}" onclick="basculer(${i},'${o.replace(/'/g,"\\'")}')">${o}</button>`).join("")}</div>
+      <div class="astuce">💡 ${e.astuce}</div>`;
+  }
+  if(onglet==="ia") contenu = `<span class="badge-feu" style="background:${e.feu.couleur}">${e.feu.texte}</span>
+    <div class="ia-cols">
+      <div class="ia-col ia-oui"><h3>✅ L'IA peut…</h3><ul>${e.iaOui.map(x=>`<li>${glossaire(x)}</li>`).join("")}</ul></div>
+      <div class="ia-col ia-non"><h3>⛔ L'IA ne doit pas…</h3><ul>${e.iaNon.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    </div>`;
+  if(onglet==="robot") contenu = `<div class="analogie">${robotSVG(e.couleur)}
+      <div><h3>${e.robotTitre}</h3><p>${e.robot}</p></div></div>
+      <div class="question-reflexion">🤔 <strong>Je réfléchis :</strong> ${e.question}</div>`;
+
+  espace.innerHTML = `<div class="vue">
+    <div class="etape">
+      <aside class="etape-gauche" style="background:${e.couleur}">
+        <span class="grosnum">ÉTAPE ${i+1} / 3</span>
+        <h2>${e.icone} ${e.titre}</h2>
+        <div class="bulle">${e.phrase}</div>
+        ${robotSVG("#fff")}
+        <button class="btn petit no-print" onclick="accueil()">🏠 Retour à l'accueil</button>
+      </aside>
+      <section>
+        <div class="onglets" role="tablist">
+          ${Object.entries(onglets).map(([k,v])=>`<button role="tab" class="onglet ${k===onglet?'actif':''}"
+            style="${k===onglet?'background:'+e.couleur:''}" aria-selected="${k===onglet}"
+            onclick="etape(${i},'${k}')">${v}</button>`).join("")}
+        </div>
+        <div class="panneau a-lire">${contenu}</div>
+      </section>
+    </div>
+    <nav class="nav-etapes no-print">
+      <button ${i===0?'disabled':''} onclick="etape(${i-1})" aria-label="Étape précédente">‹</button>
+      <span>${ETAPES.map((x,j)=>j===i?'●':'○').join(" ")}</span>
+      <button ${i===2?'disabled':''} onclick="etape(${i+1})" aria-label="Étape suivante">›</button>
+    </nav></div>`;
+}
+function basculer(i, outil){
+  const id = ETAPES[i].id;
+  choixEleve[id] = choixEleve[id] || [];
+  const pos = choixEleve[id].indexOf(outil);
+  if(pos >= 0) choixEleve[id].splice(pos, 1); else choixEleve[id].push(outil);
+  sauver();
+  etape(i, "outils");
+}
+
+/* =========================================================
+   JEU : FEU VERT / ORANGE / ROUGE  (raisonnement déductif)
+   ========================================================= */
+let jeuIndex = 0, jeuScore = 0, jeuOrdre = [];
+
+function jeu(){
+  jeuIndex = 0; jeuScore = 0;
+  jeuOrdre = [...SITUATIONS].sort(() => Math.random() - .5);
+  jeuQuestion();
+}
+
+function jeuQuestion(){
+  if(jeuIndex >= jeuOrdre.length) return jeuFin();
+  const s = jeuOrdre[jeuIndex];
+  espace.innerHTML = `<div class="vue">
+    <div class="jeu a-lire">
+      <h2>🚦 Feu vert, orange ou rouge ?</h2>
+      <p>Situation ${jeuIndex+1} sur ${jeuOrdre.length}. Est-ce une bonne utilisation de l'IA ?</p>
+      <div class="progression"><div style="width:${jeuIndex/jeuOrdre.length*100}%"></div></div>
+      <div class="situation">${s.t}</div>
+      <div class="feux no-print">
+        ${Object.entries(FEUX).map(([k,f]) =>
+          `<button style="background:${f.c}" onclick="jeuReponse('${k}')">${f.l}</button>`).join("")}
+      </div>
+      <div id="retour"></div>
+    </div>
+    <div class="nav-etapes no-print"><button class="btn petit" onclick="accueil()">🏠 Accueil</button><span></span><span></span></div>
+  </div>`;
+}
+
+function jeuReponse(choix){
+  const s = jeuOrdre[jeuIndex];
+  const bon = choix === s.r;
+  if(bon) jeuScore++;
+  document.querySelectorAll(".feux button").forEach(b => b.disabled = true);
+  $("#retour").innerHTML = `<div class="retour ${bon?'bon':'faux'}">
+    <strong>${bon ? "✅ Bravo !" : "❌ Pas tout à fait."}</strong>
+    La bonne réponse est : <strong>${FEUX[s.r].l}</strong>.<br>${s.e}
+    <br><br><button class="btn rose no-print" onclick="jeuSuite()">Suite ➜</button></div>`;
+}
+
+function jeuSuite(){ jeuIndex++; jeuQuestion(); }
+
+/* =========================================================
+   FIN DU JEU + QUESTION INDUCTIVE
+   ========================================================= */
+function jeuFin(){
+  espace.innerHTML = `<div class="vue">
+    <div class="jeu a-lire">
+      <h2>🎉 Bien joué !</h2>
+      <p style="font-size:1.4rem;margin:14px 0">Ton score : <strong>${jeuScore} / ${jeuOrdre.length}</strong></p>
+      <div class="situation" style="text-align:left">
+        <strong>🔍 À toi de trouver la règle !</strong><br>
+        Pense aux situations en <span style="color:var(--rouge);font-weight:700">rouge</span>.
+        Qu'est-ce qu'elles ont toutes en commun ?
+      </div>
+      <div class="choix no-print" id="choixRegle">
+        <button onclick="regle(this,false)">A. L'IA y est utilisée sur un téléphone.</button>
+        <button onclick="regle(this,true)">B. L'IA fait le travail à ma place, ou je suis en situation d'évaluation en classe.</button>
+        <button onclick="regle(this,false)">C. L'IA y donne des réponses fausses.</button>
+      </div>
+      <div id="retourRegle"></div>
+      <div class="actions-accueil no-print" style="margin-top:20px">
+        <button class="btn rose" onclick="jeu()">🔁 Rejouer</button>
+        <button class="btn" style="background:var(--violet)" onclick="enquete()">🕵️ L'enquête de Léa</button>
+        <button class="btn" onclick="accueil()">🏠 Accueil</button>
+      </div>
+    </div></div>`;
+}
+
+function regle(btn, ok){
+  document.querySelectorAll("#choixRegle button").forEach(b => b.disabled = true);
+  btn.style.borderColor = ok ? "var(--vert)" : "var(--rouge)";
+  btn.style.background = ok ? "#eef7e6" : "#fdecec";
+  $("#retourRegle").innerHTML = `<div class="retour ${ok?'bon':'faux'}">
+    ${ok ? "✅ Exactement !" : "❌ Ce n'est pas ça."}
+    <br><strong>La règle à retenir :</strong> l'IA m'aide à <strong>comprendre</strong> et à <strong>apprendre</strong>,
+    mais elle ne doit jamais <strong>faire à ma place</strong> quand je dois montrer ce que je sais faire.</div>`;
+}
+
+/* =========================================================
+   ENQUÊTE DE LÉA (raisonnement abductif)
+   ========================================================= */
+function enquete(){
+  espace.innerHTML = `<div class="vue">
+    <div class="jeu a-lire">
+      <h2>🕵️ L'enquête de Léa</h2>
+      <div class="situation" style="text-align:left">
+        Léa a eu <strong>18/20</strong> à son devoir maison.<br>
+        Une semaine plus tard, elle a eu <strong>4/20</strong> au contrôle sur le même sujet.<br>
+        <em>Comment est-ce possible ?</em>
+      </div>
+      <p><strong>Les indices :</strong></p>
+      <div class="indices">
+        <div class="indice">📄 Son devoir maison est très bien rédigé, avec des mots compliqués.</div>
+        <div class="indice">🗣️ Elle n'arrive pas à expliquer ce qu'elle a écrit.</div>
+        <div class="indice">📱 Elle dit : « J'ai demandé à l'IA, j'ai tout copié. »</div>
+      </div>
+      <p><strong>Quelle est l'explication la plus probable ?</strong></p>
+      <div class="choix no-print" id="choixEnquete">
+        <button onclick="resultatEnquete(this,false)">A. Léa a eu de la malchance le jour du contrôle.</button>
+        <button onclick="resultatEnquete(this,true)">B. L'IA a fait le devoir à sa place : Léa n'a ni compris ni appris.</button>
+        <button onclick="resultatEnquete(this,false)">C. Le contrôle était trop difficile pour tout le monde.</button>
+      </div>
+      <div id="retourEnquete"></div>
+      <div class="actions-accueil no-print" style="margin-top:20px">
+        <button class="btn" onclick="accueil()">🏠 Accueil</button>
+      </div>
+    </div></div>`;
+}
+
+function resultatEnquete(btn, ok){
+  document.querySelectorAll("#choixEnquete button").forEach(b => b.disabled = true);
+  btn.style.borderColor = ok ? "var(--vert)" : "var(--rouge)";
+  btn.style.background = ok ? "#eef7e6" : "#fdecec";
+  $("#retourEnquete").innerHTML = `<div class="retour ${ok?'bon':'faux'}">
+    ${ok ? "✅ Bonne déduction !" : "❌ Cette explication est moins probable."}
+    <br>Les indices racontent la même histoire : le devoir est parfait, mais Léa ne sait pas l'expliquer.
+    Le robot a soulevé les haltères, mais les muscles de Léa n'ont pas travaillé.
+    <br><br><strong>Et toi, que peux-tu faire pour ne pas finir comme Léa ?</strong></div>`;
+}
+
+/* =========================================================
+   MA FICHE MÉTHODE (personnalisée et imprimable)
+   ========================================================= */
+function fiche(){
+  espace.innerHTML = `<div class="vue">
+    <div class="a-lire">
+      <h2 style="color:var(--rose);font-size:1.9rem">📋 Ma fiche méthode</h2>
+      <p>Voici mes outils préférés pour chaque étape. Pour la modifier, retourne dans l'onglet <em>Mes outils</em> d'une étape.</p>
+      <div class="fiche-grille">
+        ${ETAPES.map(e => {
+          const mes = choixEleve[e.id] || [];
+          return `<div class="fiche-col">
+            <h3 style="background:${e.couleur}">${e.icone} ${e.titre}</h3>
+            <ul>${mes.length
+              ? mes.map(o => `<li>${o}</li>`).join("")
+              : "<li><em>Je n'ai pas encore choisi d'outil.</em></li>"}</ul>
+            <div style="padding:0 14px 12px;font-size:.9rem"><strong>IA :</strong> ${e.feu.texte}</div>
+          </div>`;
+        }).join("")}
+      </div>
+      <p><strong>Mon engagement :</strong> je fais l'effort de comprendre et d'apprendre. L'IA m'aide, elle ne travaille pas à ma place.</p>
+    </div>
+    <div class="actions-accueil no-print" style="margin-top:20px">
+      <button class="btn rose" onclick="window.print()">🖨️ Imprimer ma fiche</button>
+      <button class="btn" onclick="accueil()">🏠 Accueil</button>
+      <button class="btn petit" style="background:var(--rouge)" onclick="if(confirm('Effacer tous mes choix ?')){localStorage.removeItem('cap_choix');location.reload()}">🗑️ Tout effacer</button>
+    </div></div>`;
+}
+
+/* =========================================================
+   DÉMARRAGE
+   ========================================================= */
+accueil();
+</script>
+</body>
+</html>
