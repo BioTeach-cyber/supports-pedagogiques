@@ -40,6 +40,8 @@
     });
     timelineAssetsPromise = loadScript('https://cdn.amcharts.com/lib/5/index.js')
       .then(() => loadScript('https://cdn.amcharts.com/lib/5/xy.js'))
+      .then(() => loadScript('https://cdn.amcharts.com/lib/5/timeline.js'))
+      .then(() => loadScript('https://cdn.amcharts.com/lib/5/locales/fr_FR.js'))
       .then(() => loadScript('https://cdn.amcharts.com/lib/5/themes/Animated.js'));
     return timelineAssetsPromise;
   };
@@ -309,6 +311,15 @@
     const [firstYear, secondYear] = schoolYear.split('-').map(Number);
     const schoolYearStart = new Date(firstYear, 8, 1);
     const schoolYearEnd = new Date(secondYear, 7, 31, 23, 59, 59, 999);
+    const yearDuration = schoolYearEnd.getTime() - schoolYearStart.getTime();
+
+    const eventCalendarDate = (value) => {
+      const parts = String(value).slice(0, 10).split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+    const parseEventDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+      ? eventCalendarDate(value).getTime()
+      : Date.parse(value);
     const chapterEvents = (course.chapitres || []).filter((chapter) => isActive(chapter) && chapter.type !== 'tutoriel').flatMap((chapter, chapterIndex) => [
       {
         ...chapter,
@@ -346,13 +357,13 @@
       return 'vacances';
     };
     const datedEvents = events.filter((event) => {
-      const start = Date.parse(event.start);
-      const end = event.end == null || event.type === 'evaluation' ? null : Date.parse(event.end);
+      const start = parseEventDate(event.start);
+      const end = event.end == null || event.type === 'evaluation' ? null : parseEventDate(event.end);
       return Number.isFinite(start)
         && start >= schoolYearStart.getTime()
         && start <= schoolYearEnd.getTime()
-        && (end === null || (Number.isFinite(end) && end >= start));
-    });
+        && (end === null || (Number.isFinite(end) && end >= start && end <= schoolYearEnd.getTime()));
+    }).sort((first, second) => parseEventDate(first.start) - parseEventDate(second.start));
 
     host.replaceChildren();
     if (!datedEvents.length) {
@@ -371,8 +382,10 @@
 
     const am5 = window.am5;
     const am5xy = window.am5xy;
+    const am5timeline = window.am5timeline;
+    const am5locales_fr_FR = window.am5locales_fr_FR;
     const am5themes_Animated = window.am5themes_Animated;
-    if (!am5 || !am5xy || !am5themes_Animated) {
+    if (!am5 || !am5xy || !am5timeline || !am5locales_fr_FR || !am5themes_Animated) {
       message.append(status);
       status.textContent = 'La bibliothèque de la frise n’a pas pu être chargée.';
       return;
@@ -386,8 +399,27 @@
     ];
     const visibleCategories = new Set(datedEvents.map(categoryForEvent));
     const categories = categoryDefinitions.filter((category) => visibleCategories.has(category.id));
+    const viewControls = element('div', 'timeline-view-controls');
+    viewControls.setAttribute('role', 'group');
+    viewControls.setAttribute('aria-label', 'Mode de représentation du calendrier');
+    const viewOptions = [
+      ['serpentine', 'Serpentine'],
+      ['list', 'Liste chronologique'],
+      ['calendar', 'Calendrier']
+    ];
+    const viewButtons = new Map();
+    let setTimelineView;
+    viewOptions.forEach(([view, label]) => {
+      const button = element('button', 'secondary-button', label);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(view === 'serpentine'));
+      button.addEventListener('click', () => setTimelineView(view));
+      viewButtons.set(view, button);
+      viewControls.append(button);
+    });
+    host.before(viewControls);
     const controls = element('div', 'timeline-controls');
-    controls.setAttribute('aria-label', 'Commandes de la frise');
+    controls.setAttribute('aria-label', 'Commandes du calendrier');
     const zoomIn = element('button', 'secondary-button', 'Zoom +');
     zoomIn.type = 'button';
     zoomIn.setAttribute('aria-label', 'Zoomer sur la frise');
@@ -416,6 +448,21 @@
     details.append(element('p', 'empty-state', 'Sélectionnez un événement de la frise pour afficher ses détails.'));
     host.after(details);
 
+    const listView = element('div', 'timeline-list-view');
+    listView.hidden = true;
+    const calendarView = element('section', 'timeline-calendar-view');
+    calendarView.hidden = true;
+    host.after(listView, calendarView);
+    setTimelineView = (view) => {
+      viewButtons.forEach((button, key) => button.setAttribute('aria-pressed', String(key === view)));
+      host.hidden = view !== 'serpentine';
+      controls.hidden = view !== 'serpentine';
+      legend.hidden = view === 'list';
+      listView.hidden = view !== 'list';
+      calendarView.hidden = view !== 'calendar';
+      if (view === 'calendar') renderCalendar();
+      if (view === 'list') renderEventList();
+    };
     let detailAnimation;
     const showDetails = async (event) => {
       detailAnimation?.destroy();
@@ -428,8 +475,8 @@
       details.append(element('p', 'timeline-detail-type', eventType));
       details.style.setProperty('--timeline-category-color', `var(--timeline-${eventCategory})`);
       const dateLabel = event.end && event.type !== 'evaluation'
-        ? `Du ${new Date(event.start).toLocaleDateString('fr-FR')} au ${new Date(event.end).toLocaleDateString('fr-FR')}`
-        : `Le ${new Date(event.start).toLocaleDateString('fr-FR')}`;
+        ? `Du ${eventCalendarDate(event.start).toLocaleDateString('fr-FR')} au ${eventCalendarDate(event.end).toLocaleDateString('fr-FR')}`
+        : `Le ${eventCalendarDate(event.start).toLocaleDateString('fr-FR')}`;
       details.append(element('p', 'timeline-detail-date', dateLabel));
       if (event.description) details.append(element('p', 'timeline-detail-description', event.description));
       if (event.classes?.length) details.append(element('p', 'timeline-detail-description', `Classe(s) : ${event.classes.join(', ')}`));
@@ -462,157 +509,286 @@
       }
     };
 
+    const dateOnly = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const eventEndDate = (event) => event.end && event.type !== 'evaluation'
+      ? eventCalendarDate(event.end)
+      : eventCalendarDate(event.start);
+    const eventDateLabel = (event) => event.end && event.type !== 'evaluation'
+      ? `Du ${eventCalendarDate(event.start).toLocaleDateString('fr-FR')} au ${eventEndDate(event).toLocaleDateString('fr-FR')}`
+      : `Le ${eventCalendarDate(event.start).toLocaleDateString('fr-FR')}`;
+    const createEventButton = (event, className) => {
+      const button = element('button', className, event.titre || event.type || 'Événement');
+      button.type = 'button';
+      button.style.setProperty('--timeline-event-color', categories.find((category) => category.id === categoryForEvent(event))?.color || course.couleur || '#7fbc48');
+      button.setAttribute('aria-label', `${event.titre || event.type || 'Événement'}, ${eventDateLabel(event)}`);
+      button.addEventListener('click', () => showDetails(event));
+      return button;
+    };
+    const renderEventList = () => {
+      listView.replaceChildren();
+      datedEvents.forEach((event) => {
+        const item = element('article', 'timeline-list-item');
+        const date = element('time', 'timeline-list-date', eventDateLabel(event));
+        date.dateTime = String(event.start).slice(0, 10);
+        const content = element('div', 'timeline-list-content');
+        content.append(element('span', 'timeline-list-category', categories.find((category) => category.id === categoryForEvent(event))?.label || 'Événement'));
+        content.append(createEventButton(event, 'timeline-event-button timeline-list-event'));
+        if (event.description) content.append(element('p', 'timeline-list-description', event.description));
+        item.append(date, content);
+        listView.append(item);
+      });
+    };
+    let calendarMode = 'month';
+    let calendarDate = dateOnly(new Date());
+    if (calendarDate < schoolYearStart || calendarDate > schoolYearEnd) calendarDate = new Date(firstYear, 8, 1);
+    const renderCalendar = () => {
+      calendarView.replaceChildren();
+      const toolbar = element('div', 'timeline-calendar-toolbar');
+      const navigation = element('div', 'timeline-calendar-navigation');
+      const previous = element('button', 'secondary-button', '←');
+      previous.type = 'button';
+      previous.setAttribute('aria-label', calendarMode === 'month' ? 'Mois précédent' : 'Semaine précédente');
+      const currentLabel = element('h3', 'timeline-calendar-title');
+      const next = element('button', 'secondary-button', '→');
+      next.type = 'button';
+      next.setAttribute('aria-label', calendarMode === 'month' ? 'Mois suivant' : 'Semaine suivante');
+      navigation.append(previous, currentLabel, next);
+      const modeControls = element('div', 'timeline-calendar-modes');
+      [['month', 'Mois'], ['week', 'Semaine']].forEach(([mode, label]) => {
+        const button = element('button', 'secondary-button', label);
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(calendarMode === mode));
+        button.addEventListener('click', () => {
+          calendarMode = mode;
+          renderCalendar();
+        });
+        modeControls.append(button);
+      });
+      const todayButton = element('button', 'primary-button', 'Aujourd’hui');
+      todayButton.type = 'button';
+      todayButton.addEventListener('click', () => {
+        const todayDate = dateOnly(new Date());
+        calendarDate = todayDate < schoolYearStart || todayDate > schoolYearEnd ? new Date(firstYear, 8, 1) : todayDate;
+        renderCalendar();
+      });
+      toolbar.append(navigation, modeControls, todayButton);
+      calendarView.append(toolbar);
+      previous.addEventListener('click', () => {
+        calendarDate = calendarMode === 'month'
+          ? new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1)
+          : new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate() - 7);
+        renderCalendar();
+      });
+      next.addEventListener('click', () => {
+        calendarDate = calendarMode === 'month'
+          ? new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1)
+          : new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate() + 7);
+        renderCalendar();
+      });
+      const grid = element('div', `timeline-calendar-grid${calendarMode === 'week' ? ' is-week-view' : ''}`);
+      grid.setAttribute('role', 'grid');
+      const weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+      weekdays.forEach((weekday) => {
+        const heading = element('div', 'timeline-calendar-weekday', weekday);
+        heading.setAttribute('role', 'columnheader');
+        grid.append(heading);
+      });
+      let firstDay;
+      let dayCount;
+      if (calendarMode === 'month') {
+        const monthStart = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1);
+        const mondayOffset = (monthStart.getDay() + 6) % 7;
+        firstDay = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1 - mondayOffset);
+        dayCount = 42;
+        currentLabel.textContent = calendarDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      } else {
+        const mondayOffset = (calendarDate.getDay() + 6) % 7;
+        firstDay = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate() - mondayOffset);
+        dayCount = 7;
+        const sunday = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + 6);
+        currentLabel.textContent = `${firstDay.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${sunday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      }
+      const todayDate = dateOnly(new Date());
+      const dayCells = [];
+      for (let index = 0; index < dayCount; index += 1) {
+        const day = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + index);
+        const cell = element('div', 'timeline-calendar-day');
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('aria-label', day.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+        if (calendarMode === 'month' && day.getMonth() !== calendarDate.getMonth()) cell.classList.add('is-outside-month');
+        if (day.getTime() === todayDate.getTime()) cell.classList.add('is-today');
+        if (day < schoolYearStart || day > schoolYearEnd) cell.classList.add('is-outside-year');
+        const dayHeader = element('div', 'timeline-calendar-day-header');
+        const weekdayLabel = weekdays[(day.getDay() + 6) % 7];
+        dayHeader.append(element('span', 'timeline-calendar-day-name', weekdayLabel), element('span', 'timeline-calendar-day-number', String(day.getDate())));
+        cell.append(dayHeader);
+        dayCells.push({ day, cell });
+        grid.append(cell);
+      }
+      dayCells.forEach(({ day, cell }, index) => {
+        const activeEvents = datedEvents.filter((event) => {
+          const start = eventCalendarDate(event.start);
+          const end = eventEndDate(event);
+          return day >= start && day <= end;
+        });
+        activeEvents.forEach((event) => {
+          const category = categoryForEvent(event);
+          const start = eventCalendarDate(event.start);
+          const end = eventEndDate(event);
+          const color = categories.find((item) => item.id === category)?.color || course.couleur || '#7fbc48';
+          const startsThisSegment = day.getTime() === start.getTime()
+            || (calendarMode === 'month' && index % 7 === 0 && day > start);
+          const continuesAfter = day < end;
+          if (!startsThisSegment) {
+            const continuation = element('button', `timeline-calendar-continuation${continuesAfter ? ' is-middle' : ' is-end'}`);
+            continuation.type = 'button';
+            continuation.style.setProperty('--timeline-event-color', color);
+            continuation.setAttribute('aria-label', `${continuesAfter ? 'Suite' : 'Fin'} : ${event.titre || event.type || 'Événement'}`);
+            continuation.title = `${continuesAfter ? 'Suite' : 'Fin'} : ${event.titre || event.type || 'Événement'}`;
+            continuation.addEventListener('click', () => showDetails(event));
+            cell.append(continuation);
+            return;
+          }
+          const eventButton = createEventButton(event, `timeline-event-button timeline-calendar-event${continuesAfter ? ' is-start' : ''}`);
+          eventButton.style.setProperty('--timeline-event-color', color);
+          cell.append(eventButton);
+        });
+      });
+      calendarView.append(grid);
+    };
+
     try {
       const root = am5.Root.new(host);
+      root.locale = am5locales_fr_FR;
       root.setThemes([am5themes_Animated.new(root)]);
-      const chart = root.container.children.push(am5xy.XYChart.new(root, {
-        panX: false,
-        panY: false,
-        wheelX: 'none',
+      const chart = root.container.children.push(am5timeline.SerpentineChart.new(root, {
+        levelCount: 3,
+        orientation: 'horizontal',
+        startLocation: 0.08,
+        endLocation: 0.98,
+        yAxisRadius: am5.percent(22),
         wheelY: 'none',
-        layout: root.verticalLayout,
-        arrangeTooltips: false,
-        paddingLeft: 24,
+        paddingLeft: 115,
         paddingRight: 24,
         paddingTop: 24,
         paddingBottom: 20
       }));
-      const laneCount = categoryDefinitions.length;
-      const rowCount = 4;
-      const rowHeight = laneCount + 1;
-      const yearDuration = schoolYearEnd.getTime() - schoolYearStart.getTime();
-      host.style.height = `${Math.max(560, rowCount * 190 + 100)}px`;
-      const rendererY = am5xy.AxisRendererY.new(root, { minGridDistance: 30, inversed: true });
-      rendererY.labels.template.setAll({ forceHidden: true });
-      rendererY.grid.template.setAll({ forceHidden: true });
-      rendererY.axisFills.template.setAll({ forceHidden: true });
-      const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
-        min: 0,
-        max: rowCount * rowHeight,
-        strictMinMax: true,
+      const categoryNames = {
+        vacances: 'Vacances',
+        stages: 'Stages',
+        cours: 'Cours',
+        evaluations: 'Évaluations',
+        examens: 'Examens'
+      };
+      const lanes = categories.map((category) => ({
+        category: categoryNames[category.id],
+        categoryId: category.id
+      }));
+      lanes.splice(Math.ceil(lanes.length / 2), 0, { category: '' });
+      host.style.height = `${Math.max(700, lanes.length * 86 + 180)}px`;
+      const rendererY = am5timeline.AxisRendererCurveY.new(root, {
+        minGridDistance: 22,
+        axisLength: 34,
+        axisLocation: 0.5
+      });
+      rendererY.labels.template.setAll({
+        centerY: am5.p50,
+        centerX: am5.p100,
+        fontSize: 12,
+        fontWeight: '600',
+        fill: am5.color(0x283443),
+        paddingRight: 12
+      });
+      rendererY.grid.template.set('forceHidden', true);
+      const rendererX = am5timeline.AxisRendererCurveX.new(root, {
+        yRenderer: rendererY,
+        strokeDasharray: [2, 3],
+        strokeOpacity: 0.45,
+        stroke: am5.color(0x617181)
+      });
+      rendererX.labels.template.setAll({ centerY: am5.p50, fontSize: 11, minPosition: 0.02 });
+      rendererX.labels.template.setup = (target) => {
+        target.set('layer', 30);
+        target.set('background', am5.Rectangle.new(root, {
+          fill: am5.color(0xffffff),
+          fillOpacity: 0.96
+        }));
+      };
+      const yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+        maxDeviation: 0,
+        categoryField: 'category',
         renderer: rendererY
       }));
-      const rendererX = am5xy.AxisRendererX.new(root, { minGridDistance: 75 });
-      rendererX.labels.template.setAll({ forceHidden: true });
-      rendererX.grid.template.setAll({ forceHidden: true });
-      const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
-        min: 0,
-        max: 1,
+      yAxis.data.setAll(lanes);
+      const xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
+        min: schoolYearStart.getTime(),
+        max: schoolYearEnd.getTime(),
         strictMinMax: true,
-        renderer: rendererX
+        maxDeviation: 0,
+        baseInterval: { timeUnit: 'day', count: 1 },
+        dateFormats: { day: 'd MMM', month: 'MMM yyyy', year: 'yyyy' },
+        periodChangeDateFormats: { day: 'd MMM', month: 'MMM yyyy', year: 'yyyy' },
+        renderer: rendererX,
+        tooltip: am5.Tooltip.new(root, {})
       }));
-      const trackY = (row) => row * rowHeight + laneCount / 2 + 0.5;
-      const createRoute = (points, showDates = false) => {
-        const route = chart.series.push(am5xy.LineSeries.new(root, {
-          xAxis,
-          yAxis,
-          valueXField: 'x',
-          valueYField: 'y',
-          connect: true,
-          stroke: am5.color(course.couleur || '#7fbc48')
-        }));
-        route.strokes.template.setAll({ strokeWidth: 5, strokeOpacity: 0.36, lineCap: 'round', lineJoin: 'round' });
-        route.fills.template.setAll({ visible: false });
-        if (showDates) {
-          route.bullets.push((bulletRoot, bulletSeries, dataItem) => am5.Bullet.new(bulletRoot, {
-            sprite: am5.Label.new(bulletRoot, {
-              text: dataItem.dataContext.label,
-              centerX: am5.p50,
-              centerY: am5.p50,
-              className: 'timeline-legend-month',
-              populateText: false,
-              fontSize: 11,
-              fontWeight: '600',
-              fill: am5.color(0x617181),
-              background: am5.RoundedRectangle.new(bulletRoot, { fill: am5.color(0xffffff), fillOpacity: 0.94, cornerRadiusTL: 5, cornerRadiusTR: 5, cornerRadiusBL: 5, cornerRadiusBR: 5 })
-            })
-          }));
-        }
-        route.data.setAll(points);
-      };
-      for (let row = 0; row < rowCount; row += 1) {
-        const rowStart = schoolYearStart.getTime() + (yearDuration * row) / rowCount;
-        const rowEnd = schoolYearStart.getTime() + (yearDuration * (row + 1)) / rowCount;
-        const monthMarks = [1 / 6, 1 / 2, 5 / 6].map((position) => ({
-          x: row % 2 === 0 ? position : 1 - position,
-          y: trackY(row),
-          label: new Date(rowStart + (rowEnd - rowStart) * position).toLocaleDateString('fr-FR', { month: 'short' })
-        }));
-        createRoute(monthMarks, true);
-        if (row < rowCount - 1) {
-          const edge = row % 2 === 0 ? 1 : 0;
-          createRoute([{ x: edge, y: trackY(row) }, { x: edge, y: trackY(row + 1) }]);
-        }
-      }
-      const data = datedEvents.flatMap((event) => {
-        const start = Date.parse(event.start);
-        const end = event.type !== 'evaluation' && event.end ? Date.parse(event.end) : start;
-        const firstRow = Math.min(rowCount - 1, Math.floor(((start - schoolYearStart.getTime()) / yearDuration) * rowCount));
-        const lastRow = end === start
-          ? firstRow
-          : Math.min(rowCount - 1, Math.floor(((end - schoolYearStart.getTime()) / yearDuration) * rowCount));
-        const categoryIndex = Math.max(0, categoryDefinitions.findIndex((category) => category.id === categoryForEvent(event)));
-        return Array.from({ length: lastRow - firstRow + 1 }, (_, rowOffset) => {
-          const row = firstRow + rowOffset;
-          const rowStart = schoolYearStart.getTime() + (yearDuration * row) / rowCount;
-          const rowEnd = schoolYearStart.getTime() + (yearDuration * (row + 1)) / rowCount;
-          const segmentStart = Math.max(start, rowStart);
-          const segmentEnd = Math.min(end, rowEnd);
-          const reverseRow = row % 2 === 1;
-          const positionX = Math.max(0, Math.min(1, (segmentStart - rowStart) / (rowEnd - rowStart)));
-          const positionX2 = Math.max(0, Math.min(1, (segmentEnd - rowStart) / (rowEnd - rowStart)));
-          const pointWidth = 0.018;
-          const eventStartX = end === start
-            ? Math.max(0, positionX - pointWidth / 2)
-            : reverseRow ? Math.max(0, 1 - positionX2) : positionX;
-          const eventEndX = end === start
-            ? Math.min(1, positionX + pointWidth / 2)
-            : reverseRow ? Math.min(1, 1 - positionX) : Math.max(positionX + 0.012, positionX2);
-          const valueY = row * rowHeight + categoryIndex + 1;
-          return {
-            ...event,
-            id: `${event.source}-${event.id}-${row}`,
-            sourceEventId: `${event.source}-${event.id}`,
-            valueX: eventStartX,
-            valueX2: eventEndX,
-            openValueY: valueY - 0.32,
-            valueY: valueY + 0.32,
-            eventColor: am5.color(parseInt((categories.find((category) => category.id === categoryForEvent(event))?.color || course.couleur || '#7fbc48').replace('#', ''), 16))
-          };
-        });
+      chart.set('scrollbarX', am5.Scrollbar.new(root, { orientation: 'horizontal' }));
+      const data = datedEvents.map((event) => {
+        const category = categories.find((item) => item.id === categoryForEvent(event));
+        const start = parseEventDate(event.start);
+        const eventEnd = event.type !== 'evaluation' && event.end ? parseEventDate(event.end) : start;
+        const end = eventEnd === start ? start + 1000 * 60 * 60 * 24 : eventEnd;
+        return {
+          ...event,
+          category: categoryNames[category?.id] || 'Cours',
+          start,
+          end,
+          eventColor: category?.color || course.couleur || '#7fbc48',
+          displayTitle: event.titre || event.type || 'Événement',
+          displayDates: eventEnd === start
+            ? new Date(start).toLocaleDateString('fr-FR')
+            : `${new Date(start).toLocaleDateString('fr-FR')} – ${new Date(eventEnd).toLocaleDateString('fr-FR')}`
+        };
       });
-      const series = chart.series.push(am5xy.ColumnSeries.new(root, {
+      const series = chart.series.push(am5timeline.CurveColumnSeries.new(root, {
         xAxis,
         yAxis,
-        openValueXField: 'valueX',
-        valueXField: 'valueX2',
-        openValueYField: 'openValueY',
-        valueYField: 'valueY',
-        clustered: false,
-        tooltip: am5.Tooltip.new(root, { labelText: '{displayTitle}' })
+        baseAxis: yAxis,
+        valueXField: 'end',
+        openValueXField: 'start',
+        categoryYField: 'category',
+        layer: 30
       }));
       series.columns.template.setAll({
-        height: am5.percent(65),
-        minWidth: 22,
-        strokeOpacity: 1,
-        strokeWidth: 2,
-        cornerRadiusTL: 12,
-        cornerRadiusTR: 12,
-        cornerRadiusBL: 12,
-        cornerRadiusBR: 12,
+        height: am5.percent(68),
+        minWidth: 20,
+        strokeOpacity: 0,
+        templateField: 'settings',
+        tooltipText: '{displayTitle}\n{displayDates}',
         interactive: true,
-        tooltipY: am5.percent(50)
+        focusable: true,
+        ariaLabel: '{displayTitle}, {displayDates}'
       });
-
-      series.columns.template.adapters.add('fill', (fill, target) => target.dataItem?.dataContext?.eventColor || fill);
-      series.columns.template.adapters.add('stroke', (stroke, target) => target.dataItem?.dataContext?.eventColor || stroke);
-      series.data.setAll(data);
+      series.data.setAll(data.map((event) => ({
+        ...event,
+        settings: { fill: am5.color(parseInt(event.eventColor.replace('#', ''), 16)) }
+      })));
       series.columns.template.events.on('click', (event) => {
         const selectedEvent = event.target.dataItem?.dataContext;
         if (!selectedEvent) return;
-        const sourceEvent = datedEvents.find((item) => `${item.source}-${item.id}` === selectedEvent.sourceEventId);
+        const sourceEvent = datedEvents.find((item) => `${item.source}-${item.id}` === `${selectedEvent.source}-${selectedEvent.id}`);
         if (sourceEvent) showDetails(sourceEvent);
       });
+      const addEndpoint = (locationX) => series.bullets.push((bulletRoot, bulletSeries, dataItem) => am5.Bullet.new(bulletRoot, {
+        locationX,
+        sprite: am5.Circle.new(bulletRoot, {
+          radius: 5,
+          templateField: 'settings',
+          tooltipText: '{displayTitle}\n{displayDates}',
+          layer: 30
+        })
+      }));
+      addEndpoint(0);
+      addEndpoint(1);
       series.appear(600);
       chart.appear(600, 100);
 
@@ -620,10 +796,9 @@
         const start = xAxis.get('start') ?? 0;
         const end = xAxis.get('end') ?? 1;
         const center = centerPosition === null ? (start + end) / 2 : centerPosition;
-        const halfRange = (end - start) * factor / 2;
-        const nextStart = Math.max(0, Math.min(1 - halfRange * 2, center - halfRange));
-        const nextEnd = Math.min(1, nextStart + halfRange * 2);
-        if (nextEnd > nextStart) xAxis.zoom(nextStart, nextEnd);
+        const range = Math.max(0.02, Math.min(1, (end - start) * factor));
+        const nextStart = Math.max(0, Math.min(1 - range, center - range / 2));
+        xAxis.zoom(nextStart, nextStart + range);
       };
       zoomIn.addEventListener('click', () => zoomToWindow(0.7));
       zoomOut.addEventListener('click', () => zoomToWindow(1.4));
@@ -633,14 +808,8 @@
           xAxis.zoom(0, 1);
           return;
         }
-        const todayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const positionInYear = (todayTime - schoolYearStart.getTime()) / yearDuration;
-        const row = Math.min(rowCount - 1, Math.floor(positionInYear * rowCount));
-        const centerInRow = (positionInYear * rowCount) % 1;
-        const center = row % 2 === 0 ? centerInRow : 1 - centerInRow;
-        const halfRange = (1000 * 60 * 60 * 24 * 75) / (yearDuration / rowCount) / 2;
-        const start = Math.max(0, Math.min(1 - halfRange * 2, center - halfRange));
-        xAxis.zoom(start, start + halfRange * 2);
+        const todayPosition = (now.getTime() - schoolYearStart.getTime()) / yearDuration;
+        zoomToWindow(0.28, todayPosition);
       });
     } catch {
       host.replaceChildren();

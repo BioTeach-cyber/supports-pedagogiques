@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solubilité et masse volumique - 4e</title>
+<style>
+/* ===== 1. VARIABLES ===== */
+:root {
+  --bleu: #53a4db;
+  --vert: #7fbc48;
+  --violet: #a6539b;
+  --orange: #f3912b;
+  --gris: #b7b7b7;
+  --rouge: #e62d32;
+  --rose: #ee7bab;
+  --rose-genially: #161213;
+  --jaune: #f4d32e;
+  --marron: #a5706c;
+  --noir: #494949;
+  --fond: #ffffff;
+  --rayon: 0.8rem;
+}
+
+/* ===== 2. BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; min-height: 100%; }
+body {
+  background: var(--fond);
+  color: var(--noir);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+  line-height: 1.5;
+}
+h1, h2, h3 { line-height: 1.25; }
+button, input, select { font: inherit; }
+
+/* ===== 3. EN-TÊTE ===== */
+header {
+  background: var(--fond);
+  border-bottom: 0.35rem solid var(--bleu);
+  padding: 1rem;
+  text-align: center;
+}
+header h1 { font-size: clamp(1.2rem, 4vw, 1.8rem); color: var(--noir); }
+header p { margin-top: 0.4rem; }
+
+/* ===== 4. ONGLETS ===== */
+nav.onglets {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  justify-content: center; padding: 1rem;
+}
+.onglet {
+  flex: 1 1 10rem; max-width: 16rem;
+  padding: 0.7rem 1rem; border: 0.15rem solid var(--bleu);
+  border-radius: var(--rayon); background: var(--fond);
+  color: var(--noir); font-weight: bold; cursor: pointer;
+}
+.onglet.actif { background: var(--bleu); color: #fff; }
+.onglet:focus-visible, button:focus-visible { outline: 0.2rem solid var(--orange); outline-offset: 0.15rem; }
+
+/* ===== 5. MISE EN PAGE ===== */
+main { max-width: 70rem; margin: 0 auto; padding: 0 1rem 2rem; }
+.panneau h2 { color: var(--noir); border-left: 0.4rem solid var(--bleu); padding-left: 0.6rem; margin-bottom: 0.8rem; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.carte {
+  background: var(--fond); border: 0.12rem solid var(--gris);
+  border-radius: var(--rayon); padding: 1rem;
+}
+.carte h3 { margin-bottom: 0.5rem; font-size: 1.05rem; }
+.consigne { border-left: 0.4rem solid var(--orange); border-color: var(--orange); margin-bottom: 1rem; }
+.etape { display: inline-block; background: var(--orange); color: var(--noir); font-weight: bold;
+  border-radius: 50%; width: 1.8rem; height: 1.8rem; text-align: center; line-height: 1.8rem; margin-right: 0.4rem; }
+
+/* ===== 6. BOUTONS & CHAMPS ===== */
+.btn {
+  padding: 0.6rem 1rem; border: none; border-radius: var(--rayon);
+  font-weight: bold; cursor: pointer; margin: 0.25rem 0.25rem 0.25rem 0;
+  min-height: 2.8rem;
+}
+.btn-action { background: var(--orange); color: var(--noir); }
+.btn-neutre { background: var(--gris); color: var(--noir); }
+.btn-valider { background: var(--vert); color: var(--noir); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+input[type="text"], select {
+  padding: 0.5rem; border: 0.12rem solid var(--gris); border-radius: 0.5rem;
+  width: 100%; max-width: 14rem; margin: 0.25rem 0;
+}
+label { display: block; margin-top: 0.5rem; }
+.choix-radio label { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 1rem; }
+
+/* ===== 7. MESSAGES ===== */
+.message { margin-top: 0.6rem; padding: 0.6rem; border-radius: 0.5rem; min-height: 1rem; }
+.message:empty { display: none; }
+.ok { background: #eef7e6; border-left: 0.35rem solid var(--vert); }
+.ko { background: #fdeaea; border-left: 0.35rem solid var(--rouge); }
+.info { background: #eaf4fb; border-left: 0.35rem solid var(--bleu); }
+.bilan { border: 0.15rem solid var(--vert); background: #f5fbf0; }
+
+/* ===== 8. MODULE 1 : BÉCHER ===== */
+.zone-becher { display: flex; justify-content: center; padding: 1rem 0; }
+.becher {
+  position: relative; width: 9rem; height: 12rem;
+  border: 0.3rem solid var(--noir); border-top: none;
+  border-radius: 0 0 1rem 1rem; overflow: hidden; background: var(--fond);
+}
+.liquide {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 70%;
+  background: var(--bleu); opacity: 0.55; transition: opacity 0.5s;
+}
+.depot {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 0;
+  background: repeating-linear-gradient(45deg, #fff 0 0.3rem, var(--gris) 0.3rem 0.5rem);
+  transition: height 0.6s;
+}
+.grains { position: absolute; top: 0; left: 45%; width: 0.6rem; height: 0.6rem;
+  background: var(--gris); border-radius: 50%; opacity: 0; }
+.grains.tombe { animation: tomber 0.7s ease-in; }
+@keyframes tomber { 0% { top: 0; opacity: 1; } 100% { top: 80%; opacity: 0; } }
+.compteur { text-align: center; font-weight: bold; }
+table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.95rem; }
+th, td { border: 0.08rem solid var(--gris); padding: 0.35rem; text-align: center; }
+th { background: var(--bleu); color: var(--noir); }
+.tableau-defilant { max-height: 14rem; overflow-y: auto; }
+
+/* ===== 9. MODULE 2 : OBJET, BALANCE, ÉPROUVETTE ===== */
+.labo { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; align-items: flex-end; padding: 1rem 0; }
+.objet-mystere {
+  width: 3.5rem; height: 3.5rem; border-radius: 40% 55% 45% 60%;
+  background: var(--marron); margin: 0 auto;
+  box-shadow: inset -0.4rem -0.4rem 0 rgba(0,0,0,0.15);
+}
+.balance { text-align: center; }
+.plateau { width: 8rem; height: 0.5rem; background: var(--noir); border-radius: 0.3rem; margin: 0.3rem auto 0; }
+.ecran-balance { background: var(--noir); color: var(--vert); font-family: monospace;
+  font-size: 1.3rem; padding: 0.3rem 0.8rem; border-radius: 0.3rem; margin-top: 0.3rem; min-width: 7rem; }
+.sur-balance { min-height: 3.5rem; display: flex; align-items: flex-end; justify-content: center; }
+.eprouvette-zone { display: flex; align-items: flex-end; gap: 0.4rem; }
+.graduations { height: 14rem; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.75rem; text-align: right; }
+.eprouvette {
+  position: relative; width: 4rem; height: 14rem;
+  border: 0.25rem solid var(--noir); border-top: none; border-radius: 0 0 0.8rem 0.8rem; overflow: hidden;
+}
+.eau-eprouvette { position: absolute; bottom: 0; width: 100%; background: var(--bleu); opacity: 0.55; transition: height 0.8s; }
+.objet-dans-eprouvette { position: absolute; bottom: 0.3rem; left: 50%; transform: translateX(-50%) scale(0.7); display: none; }
+.seau { position: relative; width: 8rem; height: 8rem; border: 0.25rem solid var(--noir); border-top: none;
+  border-radius: 0 0 1rem 1rem; overflow: hidden; margin: 0 auto; }
+.seau .eau-eprouvette { height: 80%; }
+.objet-seau { position: absolute; left: 50%; transform: translateX(-50%) scale(0.7); top: -4rem; transition: top 1.2s ease-in; }
+.tableau-ref td:first-child { text-align: left; }
+
+/* ===== 10. MODULE 3 : TOUR DE DENSITÉ ===== */
+.boutons-liquides { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.btn-liquide { border: 0.15rem solid var(--noir); background: var(--fond); color: var(--noir);
+  border-radius: 0.6rem; padding: 0.45rem 0.7rem; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.6rem; }
+.pastille { width: 1rem; height: 1rem; border-radius: 50%; border: 0.1rem solid var(--noir); display: inline-block; }
+.btn-liquide:disabled { opacity: 0.35; cursor: not-allowed; }
+.prediction { list-style: none; display: flex; flex-direction: column-reverse; gap: 0.25rem; margin-top: 0.5rem; }
+.prediction li { padding: 0.3rem 0.5rem; border-radius: 0.4rem; border: 0.1rem solid var(--gris); }
+.prediction li.juste { border-color: var(--vert); background: #eef7e6; }
+.prediction li.faux { border-color: var(--rouge); background: #fdeaea; }
+.zone-tour { display: flex; justify-content: center; padding: 1rem 0; }
+.tour {
+  position: relative; width: 10rem; height: 22rem;
+  border: 0.3rem solid var(--noir); border-top: none; border-radius: 0 0 1rem 1rem;
+  display: flex; flex-direction: column-reverse; overflow: hidden; background: var(--fond);
+}
+.couche { flex: 1; display: flex; align-items: center; justify-content: center;
+  animation: verser 0.6s ease-out both; }
+@keyframes verser { from { opacity: 0; transform: translateY(-2rem); } to { opacity: 1; transform: none; } }
+.etiquette-couche { background: #fff; color: var(--noir); font-size: 0.75rem; font-weight: bold;
+  padding: 0.1rem 0.4rem; border-radius: 0.3rem; }
+.objet-tour { position: absolute; font-size: 1.6rem; transform: translate(-50%, 50%); transition: bottom 1.5s ease-in; }
+
+/* ===== 11. PIED ===== */
+footer { text-align: center; font-size: 0.85rem; padding: 1rem; border-top: 0.12rem solid var(--gris); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- TITRE : à modifier si besoin -->
+  <h1>Peut-on tout dissoudre ? Et de quoi est fait cet objet ?</h1>
+  <p>Physique-chimie – 4e • Solubilité et masse volumique</p>
+</header>
+
+<nav class="onglets" role="tablist" aria-label="Parties de l'activité">
+  <button class="onglet actif" role="tab" aria-selected="true" data-cible="partie1">1. Le sucre dans l'eau</button>
+  <button class="onglet" role="tab" aria-selected="false" data-cible="partie2">2. L'objet mystère</button>
+  <button class="onglet" role="tab" aria-selected="false" data-cible="partie3">3. La tour de densité</button>
+</nav>
+
+<main>
+  <!-- ================= PARTIE 1 : SOLUBILITÉ ================= -->
+  <section id="partie1" class="panneau" role="tabpanel">
+    <h2>Peut-on dissoudre autant de sucre qu'on veut ?</h2>
+    <div class="carte consigne">
+      <p>Le bécher contient <strong>100 mL d'eau</strong>. Une cuillère contient <strong>20 g de sucre</strong>.<br>
+      Ajoute le sucre cuillère par cuillère et <strong>observe</strong>. Note tes observations dans le tableau.</p>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h3>🧪 L'expérience</h3>
+        <div class="choix-radio" role="radiogroup" aria-label="Température de l'eau">
+          <label><input type="radio" name="temperature" value="20" checked> Eau froide (20 °C)</label>
+          <label><input type="radio" name="temperature" value="60"> Eau chaude (60 °C)</label>
+        </div>
+        <div class="zone-becher">
+          <div class="becher" aria-label="Bécher contenant de l'eau sucrée">
+            <div class="liquide" id="liquide"></div>
+            <div class="depot" id="depot"></div>
+            <div class="grains" id="grains"></div>
+          </div>
+        </div>
+        <p class="compteur">Sucre ajouté : <span id="masseAjoutee">0</span> g</p>
+        <div style="text-align:center">
+          <button class="btn btn-action" id="btnAjouter">➕ Ajouter une cuillère</button>
+          <button class="btn btn-neutre" id="btnVider">🔄 Vider le bécher</button>
+        </div>
+        <div class="message" id="messageSucre" aria-live="polite"></div>
+      </div>
+
+      <div class="carte">
+        <h3>📋 Tableau d'observations</h3>
+        <div class="tableau-defilant">
+          <table>
+            <thead><tr><th>Cuillère n°</th><th>Sucre ajouté (g)</th><th>Observation</th></tr></thead>
+            <tbody id="tableauSucre"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="carte">
+        <h3>🤔 À toi de conclure</h3>
+        <label for="reponseSucre">Dans 100 mL d'eau froide (20 °C), quelle est la masse <strong>maximale</strong> de sucre qu'on peut dissoudre ? (en g)</label>
+        <input type="text" id="reponseSucre" inputmode="decimal" placeholder="ex : 150">
+        <br><button class="btn btn-valider" id="btnVerifSucre">✔ Vérifier</button>
+        <div class="message" id="retourSucre" aria-live="polite"></div>
+        <div class="carte bilan" id="bilanSucre" hidden>
+          <h3>📌 Je retiens</h3>
+          <p>On ne peut pas dissoudre une quantité illimitée de soluté dans un solvant.</p>
+          <p>Quand le soluté ne se dissout plus, la solution est <strong>saturée</strong>.</p>
+          <p>La <strong>solubilité</strong> est la masse maximale de soluté qu'on peut dissoudre dans 1 L de solvant.<br>
+          Pour le sucre à 20 °C : environ <strong>2 000 g/L</strong> (200 g pour 100 mL).</p>
+          <p>💡 Essaie avec l'eau chaude : la solubilité augmente avec la température !</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARTIE 2 : MASSE VOLUMIQUE ================= -->
+  <section id="partie2" class="panneau" role="tabpanel" hidden>
+    <h2>L'objet mystère du ruisseau</h2>
+    <div class="carte consigne">
+      <p>On a trouvé un objet au fond du ruisseau. Il est couvert de vase : impossible de voir de quoi il est fait !<br>
+      Pour l'identifier <strong>sans le casser</strong>, on va mesurer sa <strong>masse</strong> et son <strong>volume</strong>.</p>
+      <button class="btn btn-action" id="btnNouvelObjet">🎲 Nouvel objet mystère</button>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h3><span class="etape">1</span>Mesurer la masse</h3>
+        <div class="balance">
+          <div class="sur-balance" id="surBalance"></div>
+          <div class="plateau"></div>
+          <div class="ecran-balance" id="ecranBalance" aria-live="polite">0,0 g</div>
+          <button class="btn btn-action" id="btnPeser">⚖️ Poser sur la balance</button>
+        </div>
+      </div>
+
+      <div class="carte">
+        <h3><span class="etape">2</span>Mesurer le volume</h3>
+        <p>On plonge l'objet dans une éprouvette graduée. L'eau monte : la différence de niveau donne le volume de l'objet.</p>
+        <div class="labo">
+          <div class="eprouvette-zone">
+            <div class="graduations" aria-hidden="true"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+            <div class="eprouvette" aria-label="Éprouvette graduée">
+              <div class="eau-eprouvette" id="eauEprouvette"></div>
+              <div class="objet-mystere objet-dans-eprouvette" id="objetEprouvette"></div>
+            </div>
+          </div>
+        </div>
+        <p class="compteur">Niveau de l'eau : <span id="niveauEau">50</span> mL</p>
+        <div style="text-align:center"><button class="btn btn-action" id="btnPlonger">💧 Plonger l'objet</button></div>
+        <p style="font-size:0.9rem">ℹ️ Si l'objet flotte, on l'enfonce avec une tige très fine.<br>Rappel : 1 mL = 1 cm³</p>
+      </div>
+
+      <div class="carte">
+        <h3><span class="etape">3</span>Calculer la masse volumique</h3>
+        <label for="reponseVolume">Volume de l'objet V (en cm³) :</label>
+        <input type="text" id="reponseVolume" inputmode="decimal">
+        <label for="reponseRho">Masse volumique ρ = m ÷ V (en g/cm³) :</label>
+        <input type="text" id="reponseRho" inputmode="decimal" placeholder="ex : 1,5">
+        <br><button class="btn btn-valider" id="btnVerifCalcul">✔ Vérifier mon calcul</button>
+        <div class="message" id="retourCalcul" aria-live="polite"></div>
+      </div>
+
+      <div class="carte">
+        <h3><span class="etape">4</span>Identifier et prévoir</h3>
+        <table class="tableau-ref">
+          <thead><tr><th>Matériau</th><th>ρ (g/cm³)</th></tr></thead>
+          <tbody id="tableauReference"></tbody>
+        </table>
+        <label for="choixMateriau">L'objet est en :</label>
+        <select id="choixMateriau"></select>
+        <p style="margin-top:0.5rem">Dans l'eau (ρ = 1 g/cm³), il va :</p>
+        <div class="choix-radio">
+          <label><input type="radio" name="prevision" value="flotte"> flotter</label>
+          <label><input type="radio" name="prevision" value="coule"> couler</label>
+        </div>
+        <button class="btn btn-valider" id="btnVerifIdentif">✔ Vérifier</button>
+        <div class="message" id="retourIdentif" aria-live="polite"></div>
+        <div id="zoneSeau" hidden>
+          <div class="seau" aria-label="Seau d'eau">
+            <div class="eau-eprouvette"></div>
+            <div class="objet-mystere objet-seau" id="objetSeau"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARTIE 3 : TOUR DE DENSITÉ ================= -->
+  <section id="partie3" class="panneau" role="tabpanel" hidden>
+    <h2>La tour de densité</h2>
+    <div class="carte consigne">
+      <p>Tu te souviens ? L'huile flottait sur l'eau. Et si on versait <strong>7 liquides</strong> dans le même verre ?<br>
+      <strong>Prévois</strong> l'ordre des couches : clique sur les liquides du <strong>bas</strong> vers le <strong>haut</strong>. Puis verse !</p>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h3>🧴 Les liquides</h3>
+        <div class="boutons-liquides" id="boutonsLiquides"></div>
+        <h3 style="margin-top:1rem">Ma prévision (le haut est en haut ⬆️)</h3>
+        <ol class="prediction" id="listePrediction"></ol>
+        <button class="btn btn-action" id="btnVerser" disabled>🫗 Verser et vérifier</button>
+        <button class="btn btn-neutre" id="btnRecommencerTour">🔄 Recommencer</button>
+        <div class="message" id="retourTour" aria-live="polite"></div>
+      </div>
+
+      <div class="carte">
+        <h3>🥛 Le verre</h3>
+        <div class="zone-tour"><div class="tour" id="tour" aria-label="Tour de densité"></div></div>
+      </div>
+
+      <div class="carte">
+        <h3>🎯 Lâche des objets dans la tour</h3>
+        <p>Prévois d'abord où chaque objet va s'arrêter, puis lâche-le !</p>
+        <div class="boutons-liquides" id="boutonsObjetsTour"></div>
+        <div class="message" id="retourObjet" aria-live="polite"></div>
+        <div class="carte bilan" id="bilanTour" hidden>
+          <h3>📌 Je retiens</h3>
+          <p>La masse volumique se calcule avec <strong>ρ = m ÷ V</strong>.</p>
+          <p>Un liquide ou un objet <strong>moins dense</strong> flotte sur un liquide <strong>plus dense</strong>.</p>
+          <p>L'huile (0,92 g/cm³) flotte sur l'eau (1,00 g/cm³) car sa masse volumique est plus petite !</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Activité de physique-chimie – 4e</footer>
+
+
+<script>
+"use strict";
+
+/* ==========================================================
+   OUTILS GÉNÉRAUX
+   ========================================================== */
+// Formate un nombre à la française (virgule)
+function formater(nombre, decimales = 1) {
+  return nombre.toLocaleString("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+}
+// Lit un nombre saisi par l'élève (accepte la virgule)
+function lireNombre(texte) {
+  return parseFloat(String(texte).trim().replace(",", "."));
+}
+// Affiche un message coloré (ok / ko / info)
+function afficherMessage(element, texte, type) {
+  element.className = "message " + type;
+  element.innerHTML = texte;
+}
+// Mélange un tableau (algorithme de Fisher-Yates)
+function melanger(tableau) {
+  const copie = [...tableau];
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+  }
+  return copie;
+}
+
+/* ==========================================================
+   ONGLETS
+   ========================================================== */
+const boutonsOnglets = document.querySelectorAll(".onglet");
+boutonsOnglets.forEach(bouton => bouton.addEventListener("click", () => {
+  document.querySelectorAll(".panneau").forEach(p => { p.hidden = p.id !== bouton.dataset.cible; });
+  boutonsOnglets.forEach(b => {
+    const actif = b === bouton;
+    b.classList.toggle("actif", actif);
+    b.setAttribute("aria-selected", actif);
+  });
+}));
+
+/* ==========================================================
+   PARTIE 1 : SOLUBILITÉ DU SUCRE
+   ========================================================== */
+const MASSE_CUILLERE = 20;                          // g par cuillère
+const SOLUBILITE_POUR_100ML = { 20: 200, 60: 280 }; // g max dans 100 mL d'eau
+let temperature = 20;
+let masseAjoutee = 0;
+let numeroCuillere = 0;
+let saturationAnnoncee = false;
+
+const elLiquide = document.getElementById("liquide");
+const elDepot = document.getElementById("depot");
+const elGrains = document.getElementById("grains");
+const elMasseAjoutee = document.getElementById("masseAjoutee");
+const elMessageSucre = document.getElementById("messageSucre");
+const elTableauSucre = document.getElementById("tableauSucre");
+
+function viderBecher() {
+  masseAjoutee = 0;
+  numeroCuillere = 0;
+  saturationAnnoncee = false;
+  elDepot.style.height = "0";
+  elLiquide.style.opacity = "0.55";
+  elMasseAjoutee.textContent = "0";
+  elTableauSucre.innerHTML = "";
+  afficherMessage(elMessageSucre, "", "info");
+}
+
+function ajouterCuillere() {
+  numeroCuillere++;
+  masseAjoutee += MASSE_CUILLERE;
+  const masseMax = SOLUBILITE_POUR_100ML[temperature];
+  const masseNonDissoute = Math.max(0, masseAjoutee - masseMax);
+
+  // Animation des grains qui tombent
+  elGrains.classList.remove("tombe");
+  void elGrains.offsetWidth; // relance l'animation
+  elGrains.classList.add("tombe");
+
+  // Le liquide se "charge" en sucre
+  elLiquide.style.opacity = String(Math.min(0.55 + Math.min(masseAjoutee, masseMax) / 1000, 0.85));
+  // Dépôt au fond si trop de sucre
+  elDepot.style.height = Math.min(masseNonDissoute / 4, 45) + "%";
+  elMasseAjoutee.textContent = masseAjoutee;
+
+  // Ligne du tableau d'observations
+  const observation = masseNonDissoute > 0 ? "❌ Du sucre reste au fond" : "✅ Tout est dissous";
+  const ligne = document.createElement("tr");
+  ligne.innerHTML = `<td>${numeroCuillere}</td><td>${masseAjoutee}</td><td>${observation}</td>`;
+  elTableauSucre.appendChild(ligne);
+  ligne.scrollIntoView({ block: "nearest" });
+
+  if (masseNonDissoute > 0 && !saturationAnnoncee) {
+    saturationAnnoncee = true;
+    afficherMessage(elMessageSucre, "😮 Même en remuant, du sucre reste au fond ! Que se passe-t-il ?", "ko");
+  } else if (masseNonDissoute === 0) {
+    afficherMessage(elMessageSucre, "On remue… le sucre a disparu : il est dissous.", "info");
+  }
+}
+
+document.getElementById("btnAjouter").addEventListener("click", ajouterCuillere);
+document.getElementById("btnVider").addEventListener("click", viderBecher);
+document.querySelectorAll('input[name="temperature"]').forEach(radio =>
+  radio.addEventListener("change", () => {
+    temperature = Number(radio.value);
+    elLiquide.style.background = temperature === 60 ? "var(--orange)" : "var(--bleu)";
+    viderBecher();
+  })
+);
+
+document.getElementById("btnVerifSucre").addEventListener("click", () => {
+  const reponse = lireNombre(document.getElementById("reponseSucre").value);
+  const elRetour = document.getElementById("retourSucre");
+  if (isNaN(reponse)) {
+    afficherMessage(elRetour, "Écris un nombre.", "ko");
+  } else if (reponse === 200) {
+    afficherMessage(elRetour, "🎉 Bravo ! 10 cuillères (200 g) se dissolvent, la 11e reste au fond.", "ok");
+    document.getElementById("bilanSucre").hidden = false;
+  } else {
+    afficherMessage(elRetour, "Pas tout à fait. Regarde ton tableau : à partir de quelle cuillère le sucre reste-t-il au fond ? (expérience à 20 °C)", "ko");
+  }
+});
+
+/* ==========================================================
+   PARTIE 2 : MASSE VOLUMIQUE – L'OBJET MYSTÈRE
+   ========================================================== */
+const materiaux = [
+  { nom: "Liège", rho: 0.25 },
+  { nom: "Bois de pin", rho: 0.5 },
+  { nom: "PVC (plastique)", rho: 1.4 },
+  { nom: "Verre", rho: 2.5 },
+  { nom: "Aluminium", rho: 2.7 },
+  { nom: "Fer", rho: 7.9 },
+  { nom: "Cuivre", rho: 8.9 },
+  { nom: "Plomb", rho: 11.3 },
+  { nom: "Or", rho: 19.3 }
+];
+// Objets possibles (masse en g, volume en cm³). Vérification : masse ÷ volume = ρ du matériau
+const objetsMysteres = [
+  { materiau: "Liège",           masse: 5,   volume: 20 },
+  { materiau: "Bois de pin",     masse: 10,  volume: 20 },
+  { materiau: "PVC (plastique)", masse: 28,  volume: 20 },
+  { materiau: "Verre",           masse: 75,  volume: 30 },
+  { materiau: "Aluminium",       masse: 54,  volume: 20 },
+  { materiau: "Fer",             masse: 79,  volume: 10 },
+  { materiau: "Cuivre",          masse: 89,  volume: 10 },
+  { materiau: "Plomb",           masse: 113, volume: 10 },
+  { materiau: "Or",              masse: 193, volume: 10 }
+];
+const NIVEAU_INITIAL = 50; // mL d'eau dans l'éprouvette
+
+let objetCourant = null;
+let masseMesuree = false;
+let volumeMesure = false;
+
+const elSurBalance = document.getElementById("surBalance");
+const elEcranBalance = document.getElementById("ecranBalance");
+const elEauEprouvette = document.getElementById("eauEprouvette");
+const elObjetEprouvette = document.getElementById("objetEprouvette");
+const elNiveauEau = document.getElementById("niveauEau");
+const elRetourCalcul = document.getElementById("retourCalcul");
+const elRetourIdentif = document.getElementById("retourIdentif");
+const elChoixMateriau = document.getElementById("choixMateriau");
+const elZoneSeau = document.getElementById("zoneSeau");
+const elObjetSeau = document.getElementById("objetSeau");
+
+// Remplit le tableau de référence et la liste déroulante
+function initialiserReferences() {
+  const corpsTableau = document.getElementById("tableauReference");
+  elChoixMateriau.innerHTML = '<option value="">-- choisir --</option>';
+  materiaux.forEach(m => {
+    corpsTableau.insertAdjacentHTML("beforeend", `<tr><td>${m.nom}</td><td>${formater(m.rho, 2)}</td></tr>`);
+    elChoixMateriau.insertAdjacentHTML("beforeend", `<option value="${m.nom}">${m.nom}</option>`);
+  });
+}
+
+// Tire un nouvel objet (différent du précédent) et remet le labo à zéro
+function nouvelObjet() {
+  let tirage;
+  do {
+    tirage = objetsMysteres[Math.floor(Math.random() * objetsMysteres.length)];
+  } while (tirage === objetCourant);
+  objetCourant = tirage;
+  masseMesuree = false;
+  volumeMesure = false;
+
+  elSurBalance.innerHTML = "";
+  elEcranBalance.textContent = "0,0 g";
+  elEauEprouvette.style.height = NIVEAU_INITIAL + "%";
+  elObjetEprouvette.style.display = "none";
+  elNiveauEau.textContent = NIVEAU_INITIAL;
+  document.getElementById("reponseVolume").value = "";
+  document.getElementById("reponseRho").value = "";
+  elChoixMateriau.value = "";
+  document.querySelectorAll('input[name="prevision"]').forEach(r => { r.checked = false; });
+  afficherMessage(elRetourCalcul, "", "info");
+  afficherMessage(elRetourIdentif, "", "info");
+  elZoneSeau.hidden = true;
+}
+
+// Étape 1 : pesée
+document.getElementById("btnPeser").addEventListener("click", () => {
+  elSurBalance.innerHTML = '<div class="objet-mystere" aria-label="Objet mystère"></div>';
+  elEcranBalance.textContent = formater(objetCourant.masse, 1) + " g";
+  masseMesuree = true;
+});
+
+// Étape 2 : déplacement d'eau dans l'éprouvette
+document.getElementById("btnPlonger").addEventListener("click", () => {
+  const niveauFinal = NIVEAU_INITIAL + objetCourant.volume;
+  elObjetEprouvette.style.display = "block";
+  elEauEprouvette.style.height = niveauFinal + "%";
+  elNiveauEau.textContent = niveauFinal;
+  volumeMesure = true;
+});
+
+// Étape 3 : vérification du calcul
+document.getElementById("btnVerifCalcul").addEventListener("click", () => {
+  if (!masseMesuree || !volumeMesure) {
+    afficherMessage(elRetourCalcul, "⚠️ Fais d'abord les mesures : pèse l'objet (étape 1) et plonge-le dans l'éprouvette (étape 2).", "ko");
+    return;
+  }
+  const volumeEleve = lireNombre(document.getElementById("reponseVolume").value);
+  const rhoEleve = lireNombre(document.getElementById("reponseRho").value);
+  const rhoJuste = objetCourant.masse / objetCourant.volume;
+  const tolerance = Math.max(0.02, rhoJuste * 0.03);
+
+  if (isNaN(volumeEleve) || volumeEleve !== objetCourant.volume) {
+    afficherMessage(elRetourCalcul,
+      `❌ Volume incorrect. Le niveau passe de ${NIVEAU_INITIAL} mL à ${NIVEAU_INITIAL + objetCourant.volume} mL. Calcule la <strong>différence</strong>.`, "ko");
+  } else if (isNaN(rhoEleve) || Math.abs(rhoEleve - rhoJuste) > tolerance) {
+    afficherMessage(elRetourCalcul,
+      `✅ Le volume est juste !<br>❌ La masse volumique ne l'est pas. Calcule ρ = m ÷ V = ${formater(objetCourant.masse, 0)} ÷ ${objetCourant.volume}.`, "ko");
+  } else {
+    afficherMessage(elRetourCalcul,
+      `🎉 Bravo ! ρ = ${objetCourant.masse} ÷ ${objetCourant.volume} = <strong>${formater(rhoJuste, 2)} g/cm³</strong>. Compare avec le tableau de l'étape 4.`, "ok");
+  }
+});
+
+// Étape 4 : identification et prévision, puis expérience du seau
+document.getElementById("btnVerifIdentif").addEventListener("click", () => {
+  const choix = elChoixMateriau.value;
+  const prevision = document.querySelector('input[name="prevision"]:checked');
+  if (!choix || !prevision) {
+    afficherMessage(elRetourIdentif, "Choisis un matériau <strong>et</strong> fais ta prévision.", "ko");
+    return;
+  }
+  const rhoObjet = objetCourant.masse / objetCourant.volume;
+  const comportementJuste = rhoObjet < 1 ? "flotte" : "coule";
+  const bonMateriau = choix === objetCourant.materiau;
+  const bonnePrevision = prevision.value === comportementJuste;
+
+  let texte = bonMateriau
+    ? `✅ C'est bien du <strong>${objetCourant.materiau}</strong> !`
+    : "❌ Ce n'est pas le bon matériau. Cherche dans le tableau la masse volumique la plus proche de ton calcul.";
+  texte += "<br>";
+  texte += bonnePrevision
+    ? `✅ Bonne prévision : ρ = ${formater(rhoObjet, 2)} g/cm³ est ${rhoObjet < 1 ? "plus petite" : "plus grande"} que celle de l'eau (1 g/cm³), donc il ${comportementJuste}.`
+    : "❌ Mauvaise prévision. Compare la masse volumique de l'objet avec celle de l'eau (1 g/cm³).";
+  afficherMessage(elRetourIdentif, texte, bonMateriau && bonnePrevision ? "ok" : "ko");
+
+  // Vérification expérimentale dans le seau
+  if (bonMateriau && bonnePrevision) {
+    elZoneSeau.hidden = false;
+    elObjetSeau.style.transition = "none";
+    elObjetSeau.style.top = "-4rem";
+    void elObjetSeau.offsetWidth; // force le navigateur à repartir du haut
+    elObjetSeau.style.transition = "";
+    elObjetSeau.style.top = comportementJuste === "flotte" ? "0.4rem" : "calc(100% - 3.2rem)";
+  }
+});
+
+document.getElementById("btnNouvelObjet").addEventListener("click", nouvelObjet);
+initialiserReferences();
+nouvelObjet();
+
+/* ==========================================================
+   PARTIE 3 : TOUR DE DENSITÉ
+   ========================================================== */
+// Liquides (ρ en g/cm³) et couleur de la couche
+const liquides = [
+  { nom: "Miel",               rho: 1.42, couleur: "var(--orange)" },
+  { nom: "Sirop de grenadine", rho: 1.30, couleur: "var(--rouge)" },
+  { nom: "Liquide vaisselle",  rho: 1.06, couleur: "var(--vert)" },
+  { nom: "Lait",               rho: 1.03, couleur: "var(--gris)" },
+  { nom: "Eau",                rho: 1.00, couleur: "var(--bleu)" },
+  { nom: "Huile",              rho: 0.92, couleur: "var(--jaune)" },
+  { nom: "Alcool coloré",      rho: 0.83, couleur: "var(--violet)" }
+];
+// Ordre correct, du BAS (le plus dense) vers le HAUT
+const ordreCorrect = [...liquides].sort((a, b) => b.rho - a.rho);
+
+// Objets à lâcher dans la tour
+const objetsTour = [
+  { nom: "Bouchon en liège",       symbole: "🟤", rho: 0.25 },
+  { nom: "Bouchon en plastique",   symbole: "🔴", rho: 0.90 },
+  { nom: "Bille en plastique",     symbole: "⚪", rho: 0.95 },
+  { nom: "Grain de raisin",        symbole: "🍇", rho: 1.10 },
+  { nom: "Bille en verre",         symbole: "🔵", rho: 2.50 }
+];
+
+let prediction = [];
+let tourRemplie = false;
+
+const elBoutonsLiquides = document.getElementById("boutonsLiquides");
+const elListePrediction = document.getElementById("listePrediction");
+const elBtnVerser = document.getElementById("btnVerser");
+const elTour = document.getElementById("tour");
+const elRetourTour = document.getElementById("retourTour");
+const elZoneObjetsTour = document.getElementById("boutonsObjetsTour");
+const elRetourObjet = document.getElementById("retourObjet");
+
+// Crée les boutons des liquides dans un ordre mélangé
+function afficherBoutonsLiquides() {
+  elBoutonsLiquides.innerHTML = "";
+  melanger(liquides).forEach(liquide => {
+    const bouton = document.createElement("button");
+    bouton.className = "btn-liquide";
+    bouton.innerHTML = `<span class="pastille" style="background:${liquide.couleur}"></span>${liquide.nom}`;
+    bouton.addEventListener("click", () => {
+      prediction.push(liquide);
+      bouton.disabled = true;
+      afficherPrediction();
+    });
+    elBoutonsLiquides.appendChild(bouton);
+  });
+}
+
+// Affiche la prévision : le 1er cliqué est en bas (liste inversée en CSS)
+function afficherPrediction(verifiee = false) {
+  elListePrediction.innerHTML = "";
+  prediction.forEach((liquide, position) => {
+    const ligne = document.createElement("li");
+    let marque = "";
+    if (verifiee) {
+      const juste = liquide === ordreCorrect[position];
+      ligne.classList.add(juste ? "juste" : "faux");
+      marque = juste ? " ✅" : " ❌";
+    }
+    ligne.innerHTML = `<span class="pastille" style="background:${liquide.couleur}"></span> ${liquide.nom}${marque}`;
+    elListePrediction.appendChild(ligne);
+  });
+  elBtnVerser.disabled = verifiee || prediction.length !== liquides.length;
+}
+
+// Verse les liquides dans le verre (dans le bon ordre physique)
+function verserLiquides() {
+  elTour.innerHTML = "";
+  ordreCorrect.forEach((liquide, position) => {
+    const couche = document.createElement("div");
+    couche.className = "couche";
+    couche.style.background = liquide.couleur;
+    couche.style.animationDelay = (position * 0.35) + "s";
+    couche.innerHTML = `<span class="etiquette-couche">${liquide.nom} : ${formater(liquide.rho, 2)}</span>`;
+    elTour.appendChild(couche);
+  });
+  tourRemplie = true;
+
+  afficherPrediction(true);
+  const nbJustes = prediction.filter((l, i) => l === ordreCorrect[i]).length;
+  if (nbJustes === liquides.length) {
+    afficherMessage(elRetourTour, "🎉 Parfait ! Les 7 couches sont bien placées.", "ok");
+  } else {
+    afficherMessage(elRetourTour,
+      `${nbJustes} / 7 bien placées. Regarde les masses volumiques sur les couches : où se trouve le liquide le plus dense ?`, "ko");
+  }
+  document.getElementById("bilanTour").hidden = false;
+  afficherZoneObjets();
+}
+
+// Zone pour lâcher des objets : choisir l'objet, prévoir, lâcher
+function afficherZoneObjets() {
+  if (!tourRemplie) {
+    elZoneObjetsTour.innerHTML = "<p><em>Verse d'abord les liquides dans le verre.</em></p>";
+    return;
+  }
+  const optionsObjets = objetsTour.map((o, i) => `<option value="${i}">${o.symbole} ${o.nom} (ρ = ${formater(o.rho, 2)})</option>`).join("");
+  const optionsPosition = ['<option value="">-- je prévois --</option>']
+    .concat([...ordreCorrect].reverse().map(l => `<option value="${l.nom}">posé sur : ${l.nom}</option>`))
+    .concat('<option value="fond">au fond du verre</option>')
+    .join("");
+  elZoneObjetsTour.innerHTML = `
+    <div style="width:100%">
+      <label for="choixObjetTour">Objet :</label>
+      <select id="choixObjetTour">${optionsObjets}</select>
+      <label for="previsionObjetTour">Il va s'arrêter :</label>
+      <select id="previsionObjetTour">${optionsPosition}</select>
+      <br><button class="btn btn-action" id="btnLacher">⬇️ Lâcher l'objet</button>
+    </div>`;
+  document.getElementById("btnLacher").addEventListener("click", lacherObjet);
+}
+
+// Calcule où l'objet s'arrête et l'anime
+function lacherObjet() {
+  const objet = objetsTour[Number(document.getElementById("choixObjetTour").value)];
+  const previsionEleve = document.getElementById("previsionObjetTour").value;
+  if (!previsionEleve) {
+    afficherMessage(elRetourObjet, "Fais d'abord ta prévision !", "ko");
+    return;
+  }
+  // Nombre de couches moins denses que l'objet : il les traverse
+  const nbCouchesTraversees = liquides.filter(l => l.rho < objet.rho).length;
+  const nbCouches = liquides.length;
+  const indexSupport = nbCouches - nbCouchesTraversees - 1; // couche sur laquelle il se pose (-1 = fond)
+  const reponseJuste = indexSupport < 0 ? "fond" : ordreCorrect[indexSupport].nom;
+
+  // Position finale (en % de hauteur depuis le bas)
+  let hauteurFinale = ((nbCouches - nbCouchesTraversees) / nbCouches) * 100;
+  hauteurFinale = Math.min(Math.max(hauteurFinale, 3), 97);
+
+  // Supprime une éventuelle ancienne copie de cet objet
+  const ancien = elTour.querySelector(`[data-objet="${objet.nom}"]`);
+  if (ancien) ancien.remove();
+
+  const elObjet = document.createElement("span");
+  elObjet.className = "objet-tour";
+  elObjet.dataset.objet = objet.nom;
+  elObjet.textContent = objet.symbole;
+  elObjet.setAttribute("aria-label", objet.nom);
+  elObjet.style.left = (25 + Math.random() * 50) + "%";
+  elObjet.style.bottom = "100%";
+  elTour.appendChild(elObjet);
+  void elObjet.offsetWidth; // déclenche la transition
+  elObjet.style.bottom = hauteurFinale + "%";
+
+  const lieu = reponseJuste === "fond" ? "au fond du verre" : `sur la couche « ${reponseJuste} »`;
+  const explication = reponseJuste === "fond"
+    ? `Sa masse volumique (${formater(objet.rho, 2)}) est plus grande que celle de tous les liquides.`
+    : `Il traverse les liquides moins denses que lui et s'arrête sur le premier liquide plus dense (${formater(ordreCorrect[indexSupport].rho, 2)} > ${formater(objet.rho, 2)}).`;
+
+  afficherMessage(elRetourObjet,
+    (previsionEleve === reponseJuste ? "✅ Bonne prévision ! " : "❌ Pas tout à fait. ") +
+    `${objet.symbole} ${objet.nom} s'arrête ${lieu}.<br>${explication}`,
+    previsionEleve === reponseJuste ? "ok" : "ko");
+}
+
+// Remise à zéro de la tour
+function recommencerTour() {
+  prediction = [];
+  tourRemplie = false;
+  elTour.innerHTML = "";
+  afficherMessage(elRetourTour, "", "info");
+  afficherMessage(elRetourObjet, "", "info");
+  document.getElementById("bilanTour").hidden = true;
+  afficherBoutonsLiquides();
+  afficherPrediction();
+  afficherZoneObjets();
+}
+
+elBtnVerser.addEventListener("click", verserLiquides);
+document.getElementById("btnRecommencerTour").addEventListener("click", recommencerTour);
+recommencerTour();
+</script>
+
+</body>
+</html>
