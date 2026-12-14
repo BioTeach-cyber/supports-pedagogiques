@@ -105,6 +105,19 @@ button { font: inherit; }
 .network-legend-item { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: .92rem; }
 .network-legend-marker { display: inline-block; width: 30px; height: 30px; flex: 0 0 auto; border: 3px solid var(--node-color); border-radius: 50%; }
 .evaluation-legend-marker { border-style: dotted; }
+.course-view-controls { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 18px; }
+.course-view-controls button[aria-pressed="true"] { background: var(--course-color); color: #fff; }
+.course-view[hidden], .course-cards-view[hidden] { display: none; }
+.course-chapter-section { margin-top: 30px; }
+.course-chapter-section:first-child { margin-top: 0; }
+.course-chapter-section .section-title { margin-bottom: 14px; }
+.course-activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.course-activity-card { --chapter-color: var(--course-color); display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; border: 2px solid var(--chapter-color); border-radius: 8px; background: #fff; color: var(--ink); font-weight: 700; line-height: 1.4; text-align: center; text-decoration: none; box-shadow: 0 3px 12px #18253210; }
+.course-activity-card:hover, .course-activity-card:focus-visible { box-shadow: 0 5px 18px #1825321c; }
+.course-activity-card.evaluation-card { border-style: dotted; }
+.course-activity-card[aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
+.course-activity-icon { display: grid; width: 115px; height: 115px; place-items: center; }
+.course-activity-icon svg { max-width: 100%; max-height: 100%; }
 .course-network, .network-lotties { position: absolute; inset: 0; width: 100%; height: 100%; }
 .network-lotties { pointer-events: none; overflow: hidden; }
 .timeline-section { margin-top: 48px; padding-top: 28px; border-top: 10px solid var(--course-color); }
@@ -181,6 +194,11 @@ button { font: inherit; }
   .page-content { min-height: 72vh; padding: 20px 14px; }
   .site-footer { flex-direction: column; padding: 14px; }
   .network-tools { align-items: flex-start; flex-direction: column; }
+  .course-view-controls { justify-content: stretch; }
+  .course-view-controls button { flex: 1; padding-right: 8px; padding-left: 8px; }
+  .course-activity-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .course-activity-card { min-height: 160px; padding: 12px; }
+  .course-activity-icon { width: 100px; height: 100px; }
   .reseau-section { grid-template-columns: 1fr; }
   .network-shell { height: 58vh; min-height: 400px; }
   .course-network-shell { min-height: 460px; }

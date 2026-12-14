@@ -252,7 +252,7 @@
 
   const renderCourseList = async () => {
     pageTitle.textContent = 'Cours';
-    document.title = 'Cours — Mes ressources pédagogiques';
+    document.title = 'Cours - Mes ressources pédagogiques';
     setTheme();
     const response = await fetch(new URL('cours/catalogue.json', ROOT));
     if (!response.ok) throw new Error('Le catalogue des cours est introuvable.');
@@ -271,7 +271,7 @@
         if (Array.isArray(course.annees) && !course.annees.includes(year)) continue;
         const card = element('a', 'course-card');
         card.href = courseUrl(courseId);
-        card.setAttribute('aria-label', `${(course.classes || []).join(' ')} — ${course.titre}`);
+        card.setAttribute('aria-label', `${(course.classes || []).join(' ')} - ${course.titre}`);
         card.style.setProperty('--course-color', course.couleur || '#7fbc48');
         const visual = element('span', 'course-card-lottie');
         visual.setAttribute('aria-hidden', 'true');
@@ -319,14 +319,14 @@
       ...(chapter.evaluationsSecondaires || []).filter(isActive).map((evaluation, index) => ({
         ...evaluation,
         id: `evaluation-secondary-${chapter.id || chapterIndex}-${index}`,
-        titre: `${chapter.id || `Chapitre ${chapterIndex + 1}`} — ${evaluation.titre || evaluation.type || 'Évaluation'}`,
+        titre: `${chapter.id || `Chapitre ${chapterIndex + 1}`} - ${evaluation.titre || evaluation.type || 'Évaluation'}`,
         type: 'evaluation',
         source: 'cours'
       })),
       ...(chapter.evaluationFinale && isActive(chapter.evaluationFinale) ? [{
         ...chapter.evaluationFinale,
         id: `evaluation-final-${chapter.id || chapterIndex}`,
-        titre: `${chapter.id || `Chapitre ${chapterIndex + 1}`} — ${chapter.evaluationFinale.titre || chapter.evaluationFinale.type || 'Évaluation finale'}`,
+        titre: `${chapter.id || `Chapitre ${chapterIndex + 1}`} - ${chapter.evaluationFinale.titre || chapter.evaluationFinale.type || 'Évaluation finale'}`,
         type: 'evaluation',
         source: 'cours'
       }] : [])
@@ -652,8 +652,19 @@
   const renderNetwork = async (course, courseId) => {
     const color = setTheme(course);
     pageTitle.textContent = course.titre;
-    document.title = `${course.titre} — Mes ressources pédagogiques`;
+    document.title = `${course.titre} - Mes ressources pédagogiques`;
     await mountLottie(document.getElementById('brand-animation'), course.lottie, color);
+    const viewControls = element('div', 'course-view-controls');
+    viewControls.setAttribute('role', 'group');
+    viewControls.setAttribute('aria-label', 'Mode de représentation du cours');
+    const networkButton = element('button', 'secondary-button', 'Réseau');
+    networkButton.type = 'button';
+    networkButton.setAttribute('aria-pressed', 'true');
+    const cardsButton = element('button', 'secondary-button', 'Cartes par chapitre');
+    cardsButton.type = 'button';
+    cardsButton.setAttribute('aria-pressed', 'false');
+    viewControls.append(networkButton, cardsButton);
+    const networkView = element('div', 'course-view');
     const networkSection = element('section', 'network-shell course-network-shell');
     networkSection.setAttribute('aria-label', `Réseau du cours ${course.titre}`);
     const networkHost = element('div', 'course-network');
@@ -672,6 +683,69 @@
     evaluationMarker.style.setProperty('--node-color', color);
     evaluationLegend.append(evaluationMarker, element('span', '', 'Evaluations'));
     legend.append(supportLegend, evaluationLegend);
+    networkView.append(networkSection);
+    const cardsView = element('div', 'course-cards-view');
+    cardsView.hidden = true;
+    const activeChapters = (course.chapitres || []).filter(isActive);
+    if (!activeChapters.length) cardsView.append(element('p', 'empty-state', 'Aucun chapitre actif pour ce cours.'));
+    activeChapters.forEach((chapter) => {
+      const chapterSection = element('section', 'course-chapter-section');
+      chapterSection.append(element('h2', 'section-title', [chapter.id, chapter.titre].filter(Boolean).join(' - ')));
+      if (chapter.type === 'tutoriel' && chapter.page) {
+        const tutorialCard = element('a', 'course-activity-card', chapter.titre || chapter.id);
+        tutorialCard.href = courseDataUrl(courseId, chapter.page);
+        tutorialCard.style.setProperty('--chapter-color', chapter.couleur || color);
+        chapterSection.append(tutorialCard);
+      } else {
+        const activityGrid = element('div', 'course-activity-grid');
+        const activities = (chapter.activité || chapter.activites || []).filter(isActive);
+        activities.forEach((activity, index) => {
+          const activityCard = element('a', 'course-activity-card', activity.titre || `Activité ${index + 1}`);
+          activityCard.href = activity.page
+            ? courseDataUrl(courseId, activity.page)
+            : courseUrl(courseId, chapter.id, activity.id || `activite-${index + 1}`);
+          activityCard.style.setProperty('--chapter-color', chapter.couleur || color);
+          if (activity.lottie) {
+            const icon = element('span', 'course-activity-icon');
+            activityCard.prepend(icon);
+            mountLottie(icon, activity.lottie, chapter.couleur || color);
+          }
+          activityGrid.append(activityCard);
+        });
+        const evaluations = [
+          ...(chapter.evaluationsSecondaires || []).filter(isActive),
+          ...(chapter.evaluationFinale && isActive(chapter.evaluationFinale) ? [chapter.evaluationFinale] : [])
+        ];
+        evaluations.forEach((evaluation) => {
+          const evaluationCard = element('a', 'course-activity-card evaluation-card', evaluation.type || 'Évaluation');
+          const evaluationPage = evaluation.page || evaluation.component;
+          if (evaluationPage) evaluationCard.href = courseDataUrl(courseId, evaluationPage);
+          else {
+            evaluationCard.removeAttribute('href');
+            evaluationCard.setAttribute('aria-disabled', 'true');
+          }
+          evaluationCard.style.setProperty('--chapter-color', chapter.couleur || color);
+          if (evaluation.lottie) {
+            const icon = element('span', 'course-activity-icon');
+            evaluationCard.prepend(icon);
+            mountLottie(icon, evaluation.lottie, chapter.couleur || color);
+          }
+          activityGrid.append(evaluationCard);
+        });
+        if (!activities.length && !evaluations.length) activityGrid.append(element('p', 'empty-state', 'Aucune activité disponible.'));
+        chapterSection.append(activityGrid);
+      }
+      cardsView.append(chapterSection);
+    });
+    const setView = (view) => {
+      const showNetwork = view === 'network';
+      networkView.hidden = !showNetwork;
+      cardsView.hidden = showNetwork;
+      networkButton.setAttribute('aria-pressed', String(showNetwork));
+      cardsButton.setAttribute('aria-pressed', String(!showNetwork));
+    };
+    networkButton.addEventListener('click', () => setView('network'));
+    cardsButton.addEventListener('click', () => setView('cards'));
     const timelineSection = element('section', 'timeline-section');
     timelineSection.setAttribute('aria-label', 'Calendrier du cours');
     timelineSection.setAttribute('role', 'separator');
@@ -679,7 +753,7 @@
     const timelineHost = element('div', 'course-timeline');
     timelineHost.setAttribute('aria-label', `Calendrier du cours ${course.titre}`);
     timelineSection.append(timelineMessage, timelineHost);
-    content.append(networkSection, legend, timelineSection);
+    content.append(viewControls, legend, networkView, cardsView, timelineSection);
 
     const visNetwork = window.vis?.Network || window.Network || globalThis.Network;
     const visDataSet = window.vis?.DataSet || window.DataSet || globalThis.DataSet;
@@ -958,7 +1032,7 @@
   const renderActivity = async (course, courseId, chapter, activity, index) => {
     const color = setTheme(course);
     pageTitle.textContent = activity.titre;
-    document.title = `${activity.titre} — ${course.titre}`;
+    document.title = `${activity.titre} - ${course.titre}`;
     await mountLottie(document.getElementById('brand-animation'), activity.lottie, color);
     const back = element('a', 'back-link', `← ${chapter.titre}`);
     back.href = courseUrl(courseId, chapter.id);
